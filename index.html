@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="NabilKasmiLive: streams, fan-quiz, YouTube en socials van Nabil.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>NabilKasmiLive</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky white nav; crumpled-foil hero (like Nabil's YouTube avatar) holding the title and the fan quiz;
+   red ticker; orange streams band; white YouTube band with real thumbnails; foil socials; white rules; red closing band; black footer.
+   Single committed look taken from his thumbnails: crinkled chrome foil, hot orange, thumbnail red, white, black. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#121212;
+  --soft:#4a4a4a;
+  --orange:#ff6a00;
+  --orangel:#fff0e3;
+  --red:#e3141b;
+  --grey:#f1f1f1;
+  --ok:#3ccf5b;
+  --display:"Lilita One",Impact,"Arial Black",sans-serif;
+  --text:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.55 var(--text);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,50px)}
+h3{font-size:24px}
+.band{padding-block:clamp(32px,5vw,72px)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.foil{background:#3a3a3c linear-gradient(120deg,#2b2b2d,#8d8f93 30%,#e9eaec 45%,#5d5f63 60%,#cfd1d4 80%,#3a3a3c);background-size:cover}
+.orange{background:var(--orange)}
+.red{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:4px solid var(--ink)}
+nav .wrap{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-size:24px}
+.brand svg{width:56px;height:28px}
+.brand em{font-style:normal;color:var(--red)}
+.links{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:800;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{background:var(--orangel)}
+.links a.donate{background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:8px 20px;margin-left:8px;box-shadow:0 4px 0 var(--ink);font-weight:900}
+.links a.donate:hover{background:var(--red);transform:translateY(-2px)}
+.btn.don{background:#fff;color:var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:10px 24px;border-radius:999px;border:3px solid var(--ink);background:var(--red);color:#fff;font:900 17px var(--text);text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.org{background:var(--orange);color:var(--ink)}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+
+.hero{padding-bottom:0}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 40px;align-items:center}
+.top h1{font-size:clamp(46px,8.5vw,108px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.top h1 span{display:inline-block;background:var(--red);color:#fff;-webkit-text-stroke:0;text-shadow:none;padding:.02em .22em .08em;border:4px solid var(--ink);border-radius:16px;transform:rotate(-3deg);box-shadow:0 6px 0 var(--ink)}
+.intro{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:20px;box-shadow:0 6px 0 var(--ink)}
+.intro p{font-size:18px;margin:0 0 16px}
+
+.quiz{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);margin-top:clamp(24px,4vw,40px);background:#fff;border:4px solid var(--ink);border-bottom:0;border-radius:28px 28px 0 0;padding:clamp(18px,3vw,36px)}
+.qside{display:grid;align-content:start;gap:14px}
+.badge{justify-self:start;background:var(--orange);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:900}
+.qside h2{font-size:clamp(30px,4vw,44px)}
+.qside p{margin:0;color:var(--soft)}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--red)}
+.dots i.now{background:var(--orange)}
+.score{font-family:var(--display);font-size:clamp(40px,6vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.qmain{display:grid;gap:14px;align-content:start}
+.qnum{font-weight:900;color:var(--soft)}
+.qtext{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{min-height:64px;text-align:left;padding:12px 16px;border:3px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font:800 18px var(--text);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,background .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px);background:var(--orangel)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok)}
+.opt.no{background:var(--red);color:#fff}
+.fb{min-height:28px;font-weight:800}
+.end{display:grid;gap:12px;background:var(--orange);border:3px solid var(--ink);border-radius:22px;padding:22px}
+.end b{font-family:var(--display);font-weight:400;font-size:clamp(30px,4.2vw,44px);line-height:1.05}
+.end p{margin:0}
+
+.strip{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;border-block:4px solid var(--ink)}
+.strip div{display:inline-block;padding:12px 0;font-family:var(--display);font-size:22px;animation:roll 30s linear infinite}
+@keyframes roll{to{transform:translateX(-50%)}}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sub{margin:8px 0 20px;font-size:16px;font-weight:700}
+.list{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:8px 20px;box-shadow:0 6px 0 var(--ink)}
+.sched{list-style:none;margin:0;padding:0}
+.sched li+li{border-top:2px dashed #d6d6d6}
+.sched a{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:13px 8px;margin:0 -8px;border-radius:12px;text-decoration:none}
+.sched a:hover{background:var(--orangel)}
+.sched .d{font-family:var(--display);font-size:20px;white-space:nowrap;color:var(--red)}
+.sched .w{font-weight:900}
+.sched .w span{display:block;font-weight:600;color:var(--soft);font-size:15px}
+.sched .t{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.sched .w .tag,.tag{display:inline-block;background:var(--orange);color:var(--ink);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:900;margin-left:6px;vertical-align:middle}
+.all{display:inline-block;margin-top:16px;font-weight:900}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:24px;box-shadow:0 6px 0 var(--ink)}
+.card p{margin:12px 0 0}
+.quote{font-family:var(--display);font-size:clamp(26px,3.4vw,34px);line-height:1.1;color:var(--red)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:12px;margin-top:18px}
+.facts div{background:var(--orangel);border:2px solid var(--ink);border-radius:14px;padding:12px}
+.facts b{display:block;font-family:var(--display);font-weight:400;font-size:22px}
+.goal{margin-top:18px}
+.goal .lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900}
+.goal .lbl span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:20px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--red))}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+
+.yt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:24px;margin-top:22px}
+.vid{display:block;background:#fff;border:3px solid var(--ink);border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:0 6px 0 var(--ink);transition:transform .12s}
+.vid:hover{transform:translateY(-4px)}
+.vid .thumb{position:relative;aspect-ratio:16/9;background:var(--grey);border-bottom:3px solid var(--ink)}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid .play{position:absolute;right:14px;bottom:14px;width:58px;height:40px;border-radius:12px;background:var(--red);border:3px solid var(--ink);display:grid;place-items:center}
+.vid .play i{width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.vid .meta{padding:14px 18px 18px}
+.vid b{display:block;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.15}
+.vid span{color:var(--soft);font-weight:700;font-size:15px}
+
+.socials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:16px;margin-top:22px}
+.soc{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:72px;background:#fff;border:3px solid var(--ink);border-radius:20px;text-decoration:none;box-shadow:0 5px 0 var(--ink);transition:transform .12s}
+.soc:hover{transform:translateY(-3px)}
+.soc i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;border:2px solid var(--ink);font:400 22px var(--display);font-style:normal}
+.soc b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.1}
+.soc span{color:var(--soft);font-weight:700;overflow-wrap:anywhere}
+.plate{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 16px;box-shadow:0 5px 0 var(--ink)}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:18px;margin-top:22px}
+.rule{background:var(--grey);border:3px solid var(--ink);border-radius:20px;padding:20px}
+.rule svg{width:64px;height:32px;display:block;margin-bottom:8px}
+.rule p{margin:6px 0 0;color:var(--soft)}
+.final{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.final h2{max-width:14em}
+footer{background:var(--ink);color:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-block:28px}
+footer svg{width:48px;height:24px;vertical-align:middle;margin-right:8px}
+footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(max-width:820px){.top,.grid2,.quiz{grid-template-columns:minmax(0,1fr)}.links a.hide{display:none}}
+@media(max-width:600px){.links{margin-left:0;width:100%}.opts{grid-template-columns:minmax(0,1fr)}.sched a{grid-template-columns:minmax(0,1fr) auto}.sched .d{grid-column:1/-1;font-size:17px}.top h1{-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}}
+@media(prefers-reduced-motion:reduce){.strip div{animation:none}html{scroll-behavior:auto}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="half" d="M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z"/>
+    <g id="stache"><use href="#half"/><use href="#half" transform="scale(-1,1)"/></g>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="var(--ink)"/></svg>NabilKasmi<em>Live</em></a>
+    <div class="links">
+      <a href="#quiz" class="hide">Quiz</a>
+      <a href="#streams">Streams</a>
+      <a href="#youtube">YouTube</a>
+      <a href="#socials" class="hide">Socials</a>
+      <a href="https://www.twitch.tv/nabilkasmilive">Twitch ↗</a>
+      <a class="donate" href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneren</a>
+    </div>
+  </div>
+</nav>
+
+<header class="band foil hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <h1>NabilKasmi <span>Live</span></h1>
+      <div class="intro">
+        <p>Lekker chatten, GTA 6, Fortnite met de boys en Barça-watchparties. Weet ik niet wat ik ga doen? Dan bepalen jullie het.</p>
+        <div class="cta">
+          <a class="btn" href="https://www.twitch.tv/nabilkasmilive">Kijk op Twitch</a>
+          <a class="btn org" href="https://discord.gg/RREVn3RNSN">Join de Discord</a>
+          <a class="btn don" href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneer &amp; steun mij</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz" id="quiz">
+      <div class="qside">
+        <span class="badge">Fan-quiz</span>
+        <h2>Hoe goed ken jij Nabil?</h2>
+        <p>7 vragen over Nabil en de streams. Elke dag nieuwe vragen. Ben jij een echte leeuw?</p>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <div><span class="score" id="score">0</span> <b>punten</b></div>
+      </div>
+      <div class="qmain" id="qmain" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip" aria-hidden="true"><div id="roll"></div></div>
+
+<section class="band orange" id="streams">
+  <div class="wrap grid2">
+    <div>
+      <h2>Laatste streams</h2>
+      <p class="sub">Gemist? Klik op een stream om hem terug te kijken op Twitch.</p>
+      <div class="list">
+        <ul class="sched" id="sched"></ul>
+      </div>
+      <a class="all" href="https://www.twitch.tv/nabilkasmilive/videos">Alle video's bekijken ↗</a>
+    </div>
+    <div class="card" id="over">
+      <h3>Over Nabil</h3>
+      <p class="quote">"Alleen echte leeuwen volgen mij."</p>
+      <p>Hoi, ik ben Nabil en ik ben 24 jaar. Ik hou van streamen, en dat doe ik sinds 5 januari 2026. Live gaan, kletsen met jullie en samen lachen: daar word ik blij van.</p>
+      <p>Naast streamen maak ik TikToks. Daar vind je mijn grappigste momenten en nog meer van mij. Volg me op <a href="https://www.tiktok.com/@nabilkasmilive6"><b>@nabilkasmilive6</b></a>.</p>
+      <p>Op stream is het meestal lekker chatten, en vaak bepalen jullie wat ik doe. Nu is dat vooral GTA 6, maar ook Fortnite en slijm maken.</p>
+      <div class="facts">
+        <div><b>24 jaar</b>oud en nog steeds een leeuw</div>
+        <div><b id="days">325 dagen</b>streamer, sinds 5 januari 2026</div>
+        <div><b id="fShort">5,3K</b>volgers op Twitch</div>
+      </div>
+      <div class="goal">
+        <div class="lbl"><span id="fGoalTxt">Op weg naar 10.000 volgers</span> <span id="fNums">5.317 / 10.000</span></div>
+        <div class="bar" id="fBar" role="img" aria-label="5317 van 10000 volgers"><i id="fFill" style="width:53.2%"></i></div>
+      </div>
+      <p class="note" id="fNote">Cijfers van Twitch, stand 26 november 2026. Wordt elke dag bijgewerkt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="youtube">
+  <div class="wrap">
+    <h2>Op YouTube</h2>
+    <p class="sub">NABIL KASMI LIVE, met de beste momenten om terug te kijken.</p>
+    <div class="yt">
+      <a class="vid" href="https://www.youtube.com/watch?v=EDlvX0zJWzs"><div class="thumb"><img src="img/EDlvX0zJWzs.jpg" alt="Thumbnail: IQ test van Rania" loading="lazy"><span class="play"><i></i></span></div><div class="meta"><b>RANIA DOET EEN IQ TEST (help mij)</b><span>Bekijk op YouTube ↗</span></div></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=HUXxnjfPiyk"><div class="thumb"><img src="img/HUXxnjfPiyk.jpg" alt="Thumbnail: Barça vs PSG kijken" loading="lazy"><span class="play"><i></i></span></div><div class="meta"><b>BARCA VS PSG KIJKEN! (niet leuk)</b><span>Bekijk op YouTube ↗</span></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="band foil" id="socials">
+  <div class="wrap">
+    <h2 class="plate">Volg de snor overal</h2>
+    <div class="socials">
+      <a class="soc" href="https://www.youtube.com/@Nabilkasmirsb"><i style="background:var(--red)">Y</i><div><b>YouTube</b><span>NABIL KASMI LIVE</span></div></a>
+      <a class="soc" href="https://www.tiktok.com/@nabilkasmilive6"><i style="background:var(--ink)">T</i><div><b>TikTok</b><span>@nabilkasmilive6</span></div></a>
+      <a class="soc" href="https://www.instagram.com/nabilkasmirsb49"><i style="background:var(--orange)">I</i><div><b>Instagram</b><span>@nabilkasmirsb49</span></div></a>
+      <a class="soc" href="https://www.snapchat.com/add/nabilkasmilive"><i style="background:#ffe14a;color:var(--ink)">S</i><div><b>Snapchat</b><span>nabilkasmilive</span></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="regels">
+  <div class="wrap">
+    <h2>Chatregels</h2>
+    <div class="rules" id="rules"></div>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap final">
+    <h2>Word een echte leeuw. Volg de snor.</h2>
+    <div class="cta">
+      <a class="btn alt" href="https://www.twitch.tv/nabilkasmilive">Volg op Twitch</a>
+      <a class="btn org" href="https://discord.gg/RREVn3RNSN">NABIL COMMUNITY op Discord</a>
+      <a class="btn alt" href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneren</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="#fff"/></svg><b>NabilKasmiLive</b></span>
+    <span class="fl">
+      <a href="https://www.twitch.tv/nabilkasmilive">Twitch</a>
+      <a href="https://www.youtube.com/@Nabilkasmirsb">YouTube</a>
+      <a href="https://www.tiktok.com/@nabilkasmilive6">TikTok</a>
+      <a href="https://www.instagram.com/nabilkasmirsb49">Instagram</a>
+      <a href="https://www.snapchat.com/add/nabilkasmilive">Snapchat</a>
+      <a href="https://discord.gg/RREVn3RNSN">Discord</a>
+      <a href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneren</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+{
+  /* Always open at the top: drop any #section left in the link, and scroll in-page without changing the link. */
+  try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
+  if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  const toTop=()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0);document.documentElement.style.scrollBehavior=''};
+  toTop();addEventListener('load',toTop);addEventListener('pageshow',toTop);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));
+
+  /* FOLLOWERS — updated daily by Claude. Keep this exact one-line format. */
+  const FOLLOWERS={count:5317,goal:10000,date:"26 november 2026"};
+  {
+    const f=FOLLOWERS,nl=n=>n.toLocaleString('nl-NL'),pct=Math.min(100,f.count/f.goal*100);
+    document.getElementById('fShort').textContent=f.count>=1000?(f.count/1000).toLocaleString('nl-NL',{maximumFractionDigits:1})+'K':String(f.count);
+    document.getElementById('fGoalTxt').textContent=f.count>=f.goal?'Doel bereikt! '+nl(f.goal)+' volgers':'Op weg naar '+nl(f.goal)+' volgers';
+    document.getElementById('fNums').textContent=nl(f.count)+' / '+nl(f.goal);
+    document.getElementById('fFill').style.width=pct.toFixed(1)+'%';
+    document.getElementById('fBar').setAttribute('aria-label',f.count+' van '+f.goal+' volgers');
+    document.getElementById('fNote').textContent='Cijfers van Twitch, stand '+f.date+'. Wordt elke dag bijgewerkt.';
+  }
+
+  {
+    const d=Math.floor((Date.now()-new Date(2026,0,5).getTime())/864e5);
+    if(d>0)document.getElementById('days').textContent=d.toLocaleString('nl-NL')+(d===1?' dag':' dagen');
+  }
+
+  /* Crumpled aluminium foil, drawn once as faceted triangles (like the foil behind Nabil's avatar). */
+  const foil=(W,H,seed)=>{
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;
+    const G=38,cols=Math.ceil(W/G)+2,rows=Math.ceil(H/G)+2,P=[];
+    for(let j=0;j<rows;j++){P[j]=[];for(let i=0;i<cols;i++)P[j][i]=[(i-1)*G+(r()-.5)*G*.95,(j-1)*G+(r()-.5)*G*.95,(r()-.5)*70+Math.sin(i*.5+j*.3)*30+Math.cos(j*.45-i*.2)*25];}
+    const L=[-.45,-.6,.66],ll=Math.hypot(L[0],L[1],L[2]);for(let k=0;k<3;k++)L[k]/=ll;
+    const H2=[L[0],L[1],L[2]+1],hl=Math.hypot(H2[0],H2[1],H2[2]);
+    const tri=(a,b,d)=>{
+      const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+      let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const m=Math.hypot(n[0],n[1],n[2])||1;n=n.map(q=>q/m);if(n[2]<0)n=n.map(q=>-q);
+      const dif=Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
+      const spec=Math.pow(Math.max(0,(n[0]*H2[0]+n[1]*H2[1]+n[2]*H2[2])/hl),36);
+      let g=40+Math.pow(dif,1.7)*190+spec*255+r()*20;g=Math.max(26,Math.min(255,g));
+      const gr=x.createLinearGradient(a[0],a[1],d[0],d[1]);
+      gr.addColorStop(0,`rgb(${g|0},${g|0},${Math.min(255,g+6)|0})`);gr.addColorStop(1,`rgb(${(g*.8)|0},${(g*.8)|0},${(g*.83)|0})`);
+      x.fillStyle=gr;x.strokeStyle=`rgba(255,255,255,${.08+spec*.5})`;x.lineWidth=.8;
+      x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(d[0],d[1]);x.closePath();x.fill();x.stroke();
+    };
+    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){const p=P[j][i],q=P[j][i+1],t=P[j+1][i],w=P[j+1][i+1];if(r()<.5){tri(p,q,w);tri(p,w,t)}else{tri(p,q,t);tri(q,w,t)}}
+    return c.toDataURL('image/jpeg',.82);
+  };
+  try{
+    const url=foil(1400,900,7);
+    document.querySelectorAll('.foil').forEach(el=>{el.style.backgroundImage=`url(${url})`;el.style.backgroundSize='cover';el.style.backgroundPosition='center'});
+  }catch(e){}
+
+  /* Question pool: every day 7 different questions are picked, the same for everyone that day. */
+  const POOL=[
+    ['Wie volgen Nabil volgens zijn Twitch-bio?',['Alleen echte leeuwen','Alleen tijgers','Iedereen met een snor','Alleen zijn moeder'],0,'Alleen echte leeuwen volgen hem.'],
+    ['In welke categorie streamt Nabil het vaakst?',['Fortnite','Lekker chatten','Minecraft','FIFA'],1,'Lekker chatten, bijna elke stream.'],
+    ['Met wie speelde Nabil Fortnite?',['Anas','Younes','Rino','Momine'],2,'Fortnite met Rino!!!'],
+    ['Wat maakte Nabil samen met Younes?',['Pannenkoeken','Slijm','Een TikTok-dans','Een snor van papier'],1,'Slijm maken met Younes!!!'],
+    ['Welke game speelde Nabil op 20 november voor het eerst?',['GTA 6','Fortnite','Chained Together','GTA 5'],0,'Voor het eerst GTA 6!'],
+    ['Welke club zie je in elke watchparty-titel?',['Real Madrid','PSG','Ajax','Barça'],3,'Barça vs Real en Barça vs PSG.'],
+    ['Wie doet een IQ-test in Nabils YouTube-video?',['Anas','Rania','Rino','Nabil zelf'],1,'RANIA DOET EEN IQ TEST (help mij).'],
+    ['Hoe oud is Nabil?',['21','22','24','27'],2,'Nabil is 24 jaar.'],
+    ['Sinds wanneer streamt Nabil?',['5 januari 2026','1 maart 2025','5 mei 2026','24 december 2025'],0,'Sinds 5 januari 2026.'],
+    ['Wat is Nabils TikTok-naam?',['@nabilkasmi','@nabilkasmilive6','@nabil.live','@snornabil'],1,'@nabilkasmilive6.'],
+    ['Hoe heet Nabils Discord-server?',['Snor Squad','Leeuwen Club','NABIL COMMUNITY','Kasmi Gang'],2,'NABIL COMMUNITY 🍊'],
+    ['Wat is het logo van NabilKasmiLive?',['Een leeuw','Een snor','Een kroon','Een controller'],1,'Een snor, natuurlijk.'],
+    ['Met wie speelde Nabil Chained Together?',['Momine','Rino','Rania','Younes'],0,'Chained Together met Momine.'],
+    ['Met wie deed Nabil GTA RP?',['Younes','Anas','Rino','Momine'],1,'GTA RP met Anas!!!'],
+    ['Wat ging Anas doen in Scam With Your Friends?',['Auto\'s stelen','Klanten scammen','Pizza bezorgen','Huizen verkopen'],1,'Anas gaat klanten scammen!!!'],
+    ['Welk pakket opende Nabil live?',['Een Mogu Mogu-pakket','Een Lego-pakket','Een Pokémon-pakket','Een mysterybox'],0,'Mogu Mogu pakket openen!!!'],
+    ['Welke vraag zette Nabil vaak in zijn streamtitel?',['Wie wint er vandaag?','Wat moet ik vandaag doen?','Waar is mijn snor?','Wie is de beste?'],1,'WAT MOET IK VANDAAG DOEN!!!'],
+    ['Hoe lang duurde Nabils eerste GTA 6-stream ongeveer?',['1 uur','2 uur','3 uur','5 uur'],3,'Ruim 5 uur: 5:07.'],
+    ['Van welke game nam Nabil afscheid met "Laatste keer"?',['Fortnite','GTA 5','Minecraft','FIFA'],1,'Laatste keer GTA 5!!'],
+    ['Hoe heet Nabils YouTube-kanaal?',['NABIL KASMI LIVE','Nabil Vlogs','Snor TV','Kasmi Gaming'],0,'NABIL KASMI LIVE.'],
+    ['Wat is Nabils Instagram?',['@nabilkasmilive','@nabilkasmirsb49','@nabil.snor','@kasmi24'],1,'@nabilkasmirsb49.'],
+    ['Hoe heette de stream waarin Nabil \'s avonds laat live ging?',['Midnight madness','Late night live!!!','Nachtstream','Na het slapengaan'],1,'Late night live!!!']
+  ];
+  const today=new Date(),dayKey=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
+  const Q=(()=>{let s=dayKey%2147483646+1;const rnd=()=>(s=s*16807%2147483647)/2147483647;const a=POOL.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a.slice(0,7)})();
+  const ranks=[[7,'Echte leeuw!','Jij kent Nabil beter dan Nabil zelf. Zeg het in de chat.'],[5,'Bijna een leeuw','Nog een paar streams kijken en je hebt alles goed.'],[3,'Welpje','Je bent op de goede weg. Kom vaker in de chat.'],[0,'Nieuwkomer','Welkom! Volg op Twitch en kom snel kijken.']];
+  const qmain=document.getElementById('qmain'),dots=document.getElementById('dots'),scoreEl=document.getElementById('score');
+  let i=0,score=0,res=[];
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const drawDots=()=>{dots.innerHTML=Q.map((_,k)=>`<i class="${res[k]===true?'ok':res[k]===false?'no':k===i?'now':''}"></i>`).join('');scoreEl.textContent=score};
+  const ask=()=>{
+    drawDots();
+    if(i>=Q.length){
+      const rk=ranks.find(x=>score>=x[0]);
+      qmain.innerHTML=`<div class="end"><span class="qnum">Jouw score: ${score} van ${Q.length}</span><b>${esc(rk[1])}</b><p>${esc(rk[2])}</p><div class="cta"><button class="btn" id="again" type="button">Opnieuw spelen</button><a class="btn alt" href="https://www.twitch.tv/nabilkasmilive">Zeg je score in de chat</a></div></div>`;
+      document.getElementById('again').addEventListener('click',()=>{i=0;score=0;res=[];ask()});
+      return;
+    }
+    const q=Q[i];
+    qmain.innerHTML=`<span class="qnum">Vraag ${i+1} van ${Q.length}</span><div class="qtext">${esc(q[0])}</div><div class="opts">${q[1].map((o,k)=>`<button class="opt" type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    qmain.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.k)));
+  };
+  const answer=k=>{
+    const q=Q[i],ok=k===q[2],btns=qmain.querySelectorAll('.opt');
+    btns.forEach(b=>{b.disabled=true});
+    btns[q[2]].classList.add('ok');if(!ok)btns[k].classList.add('no');
+    res[i]=ok;if(ok)score++;
+    document.getElementById('fb').textContent=(ok?'Goed zo! ':'Helaas. ')+q[3];
+    i++;drawDots();
+    const nx=document.createElement('button');nx.className='btn';nx.type='button';nx.textContent=i<Q.length?'Volgende vraag':'Bekijk je score';
+    nx.style.justifySelf='start';nx.addEventListener('click',ask);qmain.appendChild(nx);nx.focus();
+  };
+  ask();
+
+  const streams=[
+    ['21 nov','GTA6!','Lekker chatten','3:54','2936605277',1],
+    ['20 nov','Voor het eerst GTA 6!','Grand Theft Auto VI','5:07','2935350523',1],
+    ['17 nov','Laatste keer GTA 5!!','Lekker chatten','1:45','2931639062'],
+    ['13 nov','Fortnite met Rino!!!','Lekker chatten','1:31','2927937571'],
+    ['9 nov','Wat moet ik vandaag doen!!!','Lekker chatten','1:04','2924299516'],
+    ['okt','Slijm maken met Younes!!!','Lekker chatten','1:26','2916062628'],
+    ['okt','Barça vs Real watchparty!!!','Lekker chatten','2:40','2910715308'],
+    ['okt','Anas gaat klanten scammen!!!','Scam With Your Friends','2:18','2903475221']
+  ];
+  document.getElementById('sched').innerHTML=streams.map(t=>`<li><a href="https://www.twitch.tv/videos/${t[4]}"><span class="d">${t[0]}</span><span class="w">${t[1]}${t[5]?'<span class="tag">GTA 6</span>':''}<span>${t[2]} · terugkijken ↗</span></span><span class="t">${t[3]} uur</span></a></li>`).join('');
+
+  const rules=[
+    ['Wees aardig','Iedereen is welkom. Respect voor elkaar, altijd.'],
+    ['Geen spam','Eén keer typen is genoeg, de snor leest het echt wel.'],
+    ['Geen spoilers','Laat iedereen zelf het verhaal ontdekken.'],
+    ['Heb plezier','Lachen mag, sterker nog: het moet.']
+  ];
+  const cols=['var(--red)','var(--orange)','var(--ink)','var(--orange)'],tilt=[-8,5,-3,7];
+  document.getElementById('rules').innerHTML=rules.map((x,k)=>`<div class="rule"><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="${cols[k]}" transform="rotate(${tilt[k]})"/></svg><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
+
+  const words=['LEKKER CHATTEN','GTA 6','ALLEEN ECHTE LEEUWEN','BARÇA WATCHPARTY','JULLIE BEPALEN','NABIL COMMUNITY'];
+  document.getElementById('roll').innerHTML=words.map(w=>`${w} &nbsp;✦&nbsp; `).join('').repeat(4);
+
+}
+</script>
+
+</body>
+</html>
