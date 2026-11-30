@@ -307,15 +307,19 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 
   /* FOLLOWERS — updated daily by Claude. Keep this exact one-line format. */
   const FOLLOWERS={count:5317,goal:10000,date:"26 november 2026"};
-  {
-    const f=FOLLOWERS,nl=n=>n.toLocaleString('nl-NL'),pct=Math.min(100,f.count/f.goal*100);
+  const applyFollowers=f=>{
+    const nl=n=>n.toLocaleString('nl-NL'),pct=Math.min(100,f.count/f.goal*100);
     document.getElementById('fShort').textContent=f.count>=1000?(f.count/1000).toLocaleString('nl-NL',{maximumFractionDigits:1})+'K':String(f.count);
     document.getElementById('fGoalTxt').textContent=f.count>=f.goal?'Doel bereikt! '+nl(f.goal)+' volgers':'Op weg naar '+nl(f.goal)+' volgers';
     document.getElementById('fNums').textContent=nl(f.count)+' / '+nl(f.goal);
     document.getElementById('fFill').style.width=pct.toFixed(1)+'%';
     document.getElementById('fBar').setAttribute('aria-label',f.count+' van '+f.goal+' volgers');
-    document.getElementById('fNote').textContent='Cijfers van Twitch, stand '+f.date+'. Wordt elke dag bijgewerkt.';
-  }
+    document.getElementById('fNote').textContent='Cijfers van Twitch, stand '+f.date+'. Wordt automatisch bijgewerkt.';
+  };
+  applyFollowers(FOLLOWERS);
+  fetch('data/followers.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(d&&Number.isFinite(d.count)&&d.count>0){const dt=new Date(d.updated);applyFollowers({count:Math.round(d.count),goal:FOLLOWERS.goal,date:isNaN(dt)?FOLLOWERS.date:dt.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})})}
+  }).catch(()=>{});
 
   {
     const d=Math.floor((Date.now()-new Date(2026,0,5).getTime())/864e5);
@@ -405,17 +409,30 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
   };
   ask();
 
-  const streams=[
-    ['21 nov','GTA6!','Lekker chatten','3:54','2936605277',1],
-    ['20 nov','Voor het eerst GTA 6!','Grand Theft Auto VI','5:07','2935350523',1],
-    ['17 nov','Laatste keer GTA 5!!','Lekker chatten','1:45','2931639062'],
-    ['13 nov','Fortnite met Rino!!!','Lekker chatten','1:31','2927937571'],
-    ['9 nov','Wat moet ik vandaag doen!!!','Lekker chatten','1:04','2924299516'],
-    ['okt','Slijm maken met Younes!!!','Lekker chatten','1:26','2916062628'],
-    ['okt','Barça vs Real watchparty!!!','Lekker chatten','2:40','2910715308'],
-    ['okt','Anas gaat klanten scammen!!!','Scam With Your Friends','2:18','2903475221']
+  /* Recent streams: data/streams.json is refreshed automatically from Twitch by a GitHub Action.
+     The list below is only the fallback when that file can't be loaded. */
+  const FALLBACK=[
+    {id:'2936605277',title:'GTA6!',game:'Lekker chatten',date:'2026-11-21',duration:'3:54'},
+    {id:'2935350523',title:'Voor het eerst GTA 6!',game:'Grand Theft Auto VI',date:'2026-11-20',duration:'5:07'},
+    {id:'2931639062',title:'Laatste keer GTA 5!!',game:'Lekker chatten',date:'2026-11-17',duration:'1:45'},
+    {id:'2927937571',title:'Fortnite met Rino!!!',game:'Lekker chatten',date:'2026-11-13',duration:'1:31'},
+    {id:'2924299516',title:'Wat moet ik vandaag doen!!!',game:'Lekker chatten',date:'2026-11-09',duration:'1:04'},
+    {id:'2916062628',title:'Slijm maken met Younes!!!',game:'Lekker chatten',date:'2026-10-30',duration:'1:26'},
+    {id:'2910715308',title:'Barça vs Real watchparty!!!',game:'Lekker chatten',date:'2026-10-26',duration:'2:40'},
+    {id:'2903475221',title:'Anas gaat klanten scammen!!!',game:'Scam With Your Friends',date:'2026-10-18',duration:'2:18'}
   ];
-  document.getElementById('sched').innerHTML=streams.map(t=>`<li><a href="https://www.twitch.tv/videos/${t[4]}"><span class="d">${t[0]}</span><span class="w">${t[1]}${t[5]?'<span class="tag">GTA 6</span>':''}<span>${t[2]} · terugkijken ↗</span></span><span class="t">${t[3]} uur</span></a></li>`).join('');
+  const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtDate=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('nl-NL',{day:'numeric',month:'short'}).replace('.','')};
+  const renderStreams=list=>{
+    document.getElementById('sched').innerHTML=list.slice(0,8).map(s=>{
+      const id=String(s.id).replace(/\D/g,'');
+      const gta=/gta\s?6|grand theft auto vi/i.test((s.title||'')+' '+(s.game||''));
+      const sub=s.game?escH(s.game):(s.views!=null?Number(s.views).toLocaleString('nl-NL')+' keer bekeken':'Twitch-stream');
+      return `<li><a href="https://www.twitch.tv/videos/${id}"><span class="d">${escH(fmtDate(s.date))}</span><span class="w">${escH(s.title||'Stream')}${gta?'<span class="tag">GTA 6</span>':''}<span>${sub} · terugkijken ↗</span></span><span class="t">${escH(s.duration||'')} uur</span></a></li>`;
+    }).join('');
+  };
+  renderStreams(FALLBACK);
+  fetch('data/streams.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.streams)&&d.streams.length)renderStreams(d.streams)}).catch(()=>{});
 
   const rules=[
     ['Wees aardig','Iedereen is welkom. Respect voor elkaar, altijd.'],
