@@ -1,13 +1,65 @@
 {
   "updated": "2026-11-30",
   "streams": [
-    {"id": "2936605277", "title": "GTA6!", "game": "Lekker chatten", "date": "2026-11-21", "duration": "3:54", "views": 1505},
-    {"id": "2935350523", "title": "VOOR HET EERST GTA6!", "game": "Grand Theft Auto VI", "date": "2026-11-20", "duration": "5:07", "views": 988},
-    {"id": "2931639062", "title": "Laatste keer gta 5!!", "game": "Lekker chatten", "date": "2026-11-17", "duration": "1:45", "views": 601},
-    {"id": "2927937571", "title": "FORTNITE MET RINO!!!", "game": "Lekker chatten", "date": "2026-11-13", "duration": "1:31", "views": 612},
-    {"id": "2924299516", "title": "WAT MOET IK VANDAAG DOEN!!!", "game": "Lekker chatten", "date": "2026-11-09", "duration": "1:04", "views": 429},
-    {"id": "2916062628", "title": "SLIJM MAKEN MET YOUNES!!!", "game": "Lekker chatten", "date": "2026-10-30", "duration": "1:26", "views": 684},
-    {"id": "2910715308", "title": "Barca vs Real watchparty!!!", "game": "Lekker chatten", "date": "2026-10-26", "duration": "2:40", "views": 883},
-    {"id": "2903475221", "title": "ANAS GAAT KLANTEN SCAMMEN!!!", "game": "Scam With Your Friends", "date": "2026-10-18", "duration": "2:18", "views": 490}
+    {
+      "id": "2942409371",
+      "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
+      "date": "2026-11-27",
+      "duration": "1:43",
+      "views": 571
+    },
+    {
+      "id": "2942391696",
+      "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
+      "date": "2026-11-27",
+      "duration": "0:19",
+      "views": 146
+    },
+    {
+      "id": "2941561619",
+      "title": "GTA 6 STREAM!",
+      "date": "2026-11-26",
+      "duration": "1:58",
+      "views": 529
+    },
+    {
+      "id": "2939620055",
+      "title": "GTA 6 STREAM!",
+      "date": "2026-11-24",
+      "duration": "1:47",
+      "views": 588
+    },
+    {
+      "id": "2936605277",
+      "title": "GTA6!",
+      "game": "Lekker chatten",
+      "date": "2026-11-21",
+      "duration": "3:54",
+      "views": 1529
+    },
+    {
+      "id": "2935350523",
+      "title": "VOOR HET EERST GTA6!",
+      "game": "Grand Theft Auto VI",
+      "date": "2026-11-20",
+      "duration": "5:07",
+      "views": 994
+    },
+    {
+      "id": "2931639062",
+      "title": "Laatste keer gta 5!!",
+      "game": "Lekker chatten",
+      "date": "2026-11-17",
+      "duration": "1:45",
+      "views": 607
+    },
+    {
+      "id": "2927937571",
+      "title": "FORTNITE MET RINO!!!",
+      "game": "Lekker chatten",
+      "date": "2026-11-13",
+      "duration": "1:31",
+      "views": 612
+    }
   ]
 }
