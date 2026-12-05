@@ -1,33 +1,40 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "streams": [
+    {
+      "id": "2949176687",
+      "title": "STATIEF KAPOT CAM KAPOT MAAR IK FIX ALLES!",
+      "date": "2026-12-04",
+      "duration": "2:41",
+      "views": 17
+    },
     {
       "id": "2942409371",
       "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
       "date": "2026-11-27",
       "duration": "1:43",
-      "views": 597
+      "views": 616
     },
     {
       "id": "2942391696",
       "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
       "date": "2026-11-27",
       "duration": "0:19",
-      "views": 146
+      "views": 150
     },
     {
       "id": "2941561619",
       "title": "GTA 6 STREAM!",
       "date": "2026-11-26",
       "duration": "1:58",
-      "views": 530
+      "views": 532
     },
     {
       "id": "2939620055",
       "title": "GTA 6 STREAM!",
       "date": "2026-11-24",
       "duration": "1:47",
-      "views": 588
+      "views": 589
     },
     {
       "id": "2936605277",
@@ -35,7 +42,7 @@
       "game": "Lekker chatten",
       "date": "2026-11-21",
       "duration": "3:54",
-      "views": 1529
+      "views": 1532
     },
     {
       "id": "2935350523",
@@ -52,14 +59,6 @@
       "date": "2026-11-17",
       "duration": "1:45",
       "views": 608
-    },
-    {
-      "id": "2927937571",
-      "title": "FORTNITE MET RINO!!!",
-      "game": "Lekker chatten",
-      "date": "2026-11-13",
-      "duration": "1:31",
-      "views": 612
     }
   ]
 }
