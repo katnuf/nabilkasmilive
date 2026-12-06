@@ -1,26 +1,33 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "streams": [
+    {
+      "id": "2950336287",
+      "title": "CHALLENGES DOEN MET RANIA!!!",
+      "date": "2026-12-05",
+      "duration": "1:40",
+      "views": 1830
+    },
     {
       "id": "2949176687",
       "title": "STATIEF KAPOT CAM KAPOT MAAR IK FIX ALLES!",
       "date": "2026-12-04",
       "duration": "2:41",
-      "views": 4716
+      "views": 4725
     },
     {
       "id": "2942409371",
       "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
       "date": "2026-11-27",
       "duration": "1:43",
-      "views": 617
+      "views": 618
     },
     {
       "id": "2942391696",
       "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
       "date": "2026-11-27",
       "duration": "0:19",
-      "views": 150
+      "views": 151
     },
     {
       "id": "2941561619",
@@ -50,15 +57,7 @@
       "game": "Grand Theft Auto VI",
       "date": "2026-11-20",
       "duration": "5:07",
-      "views": 994
-    },
-    {
-      "id": "2931639062",
-      "title": "Laatste keer gta 5!!",
-      "game": "Lekker chatten",
-      "date": "2026-11-17",
-      "duration": "1:45",
-      "views": 608
+      "views": 995
     }
   ]
 }
