@@ -209,6 +209,15 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
   .sf{grid-template-columns:minmax(0,1fr)}
 }
 
+/* Mustache easter egg button (top right) + rain canvas */
+.snorbtn{flex:none;margin-left:10px;width:52px;height:44px;border:0;background:none;padding:4px;cursor:pointer;border-radius:12px}
+.snorbtn svg{width:100%;height:100%;display:block}
+.snorbtn:hover{background:var(--orangel)}
+.snorbtn.wig{animation:snorwig .35s ease}
+@keyframes snorwig{25%{transform:rotate(-14deg) scale(1.15)}75%{transform:rotate(14deg) scale(1.15)}}
+#snorRain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media(max-width:600px){.snorbtn{position:absolute;right:calc(max(16px,env(safe-area-inset-right,0px)) + 112px);top:6px;width:46px;height:40px;margin:0}}
+
 /* LIVE bar: only shown while Nabil is live */
 .livebar{background:var(--red);color:#fff;border-bottom:4px solid var(--ink)}
 .livebar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px;flex-wrap:wrap}
@@ -280,6 +289,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       <a href="https://www.twitch.tv/nabilkasmilive">Twitch ↗</a>
       <a class="donate" href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneren</a>
     </div>
+    <button type="button" class="snorbtn" id="snorBtn" aria-label="Snor"><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="var(--ink)"/></svg></button>
   </div>
 </nav>
 
@@ -584,6 +594,40 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 
   const words=['LEKKER CHATTEN','GTA 6','ALLEEN ECHTE LEEUWEN','BARÇA WATCHPARTY','JULLIE BEPALEN','NABIL COMMUNITY'];
   document.getElementById('roll').innerHTML=words.map(w=>`${w} &nbsp;✦&nbsp; `).join('').repeat(4);
+
+  /* ---------- Easter egg: click the mustache top right 5 times quickly -> mustache rain ---------- */
+  {
+    const btn=document.getElementById('snorBtn');
+    const P=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
+    const cols=['#121212','#121212','#e3141b','#ff6a00','#5a3418'];
+    let clicks=0,timer=null,raining=false;
+    const rain=()=>{
+      if(raining)return;raining=true;
+      const cv=document.createElement('canvas');cv.id='snorRain';document.body.appendChild(cv);
+      const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
+      cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const n=reduce?25:Math.round(Math.min(160,W/6));
+      const bits=Array.from({length:n},()=>({x:Math.random()*W,y:-Math.random()*H*1.2-40,v:2.2+Math.random()*4,s:.18+Math.random()*.4,r:Math.random()*6.28,vr:(Math.random()-.5)*.12,w:Math.random()*6.28,c:cols[Math.random()*cols.length|0]}));
+      const t0=performance.now(),dur=reduce?2000:4800;
+      const frame=t=>{
+        const el=t-t0;x.clearRect(0,0,W,H);
+        x.globalAlpha=el>dur-800?Math.max(0,(dur-el)/800):1;
+        for(const b of bits){
+          b.y+=b.v;b.r+=b.vr;b.w+=.05;
+          x.save();x.translate(b.x+Math.sin(b.w)*14,b.y);x.rotate(Math.sin(b.r)*.6);x.scale(b.s,b.s);
+          x.fillStyle=b.c;x.fill(P);x.scale(-1,1);x.fill(P);x.restore();
+        }
+        if(el<dur)requestAnimationFrame(frame);else{cv.remove();raining=false}
+      };
+      requestAnimationFrame(frame);
+    };
+    btn.addEventListener('click',()=>{
+      btn.classList.remove('wig');void btn.offsetWidth;btn.classList.add('wig');
+      clicks++;clearTimeout(timer);timer=setTimeout(()=>{clicks=0},1500);
+      if(clicks>=5){clicks=0;rain()}
+    });
+  }
 
   /* ---------- LIVE bar: data/live.json is written by the "Live-status" GitHub Action every ~5 min ---------- */
   const liveBar=document.getElementById('liveBar'),liveTitle=document.getElementById('liveTitle');
