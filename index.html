@@ -218,6 +218,25 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 #snorRain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @media(max-width:600px){.snorbtn{position:absolute;right:calc(max(16px,env(safe-area-inset-right,0px)) + 112px);top:6px;width:46px;height:40px;margin:0}}
 
+[hidden]{display:none!important}
+.gtip{display:inline-block;margin-top:16px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--ink)}
+
+/* Game: Vang de snor */
+.game{margin-top:22px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--ink)}
+.game canvas{display:block;width:100%;height:min(520px,68vh);border-radius:14px;touch-action:none;cursor:none;background:#1b1b1f}
+.gbar{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;padding:10px 6px 2px;font-weight:900}
+.gbar .btn{min-height:44px;padding:8px 18px;font-size:16px}
+
+/* Echte-leeuwenkaart */
+.lk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+.lkcard{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--ink)}
+.lkcard canvas{display:block;width:100%;height:auto;border-radius:14px}
+.lkctl{display:grid;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+.lkctl label{font-weight:900;display:grid;gap:6px}
+.lkctl input[type=text]{font:700 17px var(--text);padding:12px 14px;border:3px solid var(--ink);border-radius:12px;min-height:48px;width:100%}
+.lkctl .btn{width:100%}
+@media(max-width:820px){.lk{grid-template-columns:minmax(0,1fr)}}
+
 /* LIVE bar: only shown while Nabil is live */
 .livebar{background:var(--red);color:#fff;border-bottom:4px solid var(--ink)}
 .livebar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px;flex-wrap:wrap}
@@ -284,6 +303,8 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       <a href="#streams">Streams</a>
       <a href="#clips" class="hide">Clips</a>
       <a href="#snorfilter">Snorfilter</a>
+      <a href="#game">Game</a>
+      <a href="#leeuwenkaart" class="hide">Leeuwenkaart</a>
       <a href="#youtube" class="hide">YouTube</a>
       <a href="#socials" class="hide">Socials</a>
       <a href="https://www.twitch.tv/nabilkasmilive">Twitch ↗</a>
@@ -384,6 +405,39 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
         <p class="sfnote">Of sleep de snor met je vinger of muis naar de juiste plek.</p>
         <button class="btn" type="button" id="sfSave">Download je foto</button>
         <button class="btn alt" type="button" id="sfShare" hidden>Deel je foto</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band foil" id="game">
+  <div class="wrap">
+    <h2 class="plate">Vang de snor</h2>
+    <div class="game">
+      <canvas id="gCanvas" aria-label="Spel Vang de snor. Beweeg het bakje met je muis, vinger of pijltjestoetsen."></canvas>
+      <div class="gbar">
+        <span>Score: <span id="gScore">0</span> · Record: <span id="gBest">0</span></span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="button" id="gStart">Start</button>
+          <button class="btn alt" type="button" id="gShare" hidden>Kopieer je score</button>
+        </span>
+      </div>
+    </div>
+    <p class="gtip">Vang de snorren (+1), de gouden snor is +5. Pas op voor het scheermes: drie keer geraakt en je snor is eraf.</p>
+  </div>
+</section>
+
+<section class="band" id="leeuwenkaart">
+  <div class="wrap">
+    <h2>Haal je echte-leeuwenkaart</h2>
+    <p class="sub">Vul je naam in en download je officiële lidkaart. Deel hem op Snap of TikTok.</p>
+    <div class="lk">
+      <div class="lkcard"><canvas id="lkCanvas" width="1200" height="750" aria-label="Je echte-leeuwenkaart"></canvas></div>
+      <div class="lkctl">
+        <label for="lkName">Je naam (of Twitch-naam)<input type="text" id="lkName" maxlength="22" placeholder="Bijv. jaybotta99" autocomplete="nickname"></label>
+        <button class="btn" type="button" id="lkSave">Download je kaart</button>
+        <button class="btn alt" type="button" id="lkShare" hidden>Deel je kaart</button>
+        <p class="sfnote">Je lidnummer hoort bij je naam: dezelfde naam geeft altijd hetzelfde nummer.</p>
       </div>
     </div>
   </div>
@@ -627,6 +681,108 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       clicks++;clearTimeout(timer);timer=setTimeout(()=>{clicks=0},1500);
       if(clicks>=5){clicks=0;rain()}
     });
+  }
+
+  /* ---------- Game: Vang de snor ---------- */
+  {
+    const cv=document.getElementById('gCanvas'),x=cv.getContext('2d');
+    const P=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
+    const scoreEl=document.getElementById('gScore'),bestEl=document.getElementById('gBest'),startBtn=document.getElementById('gStart'),shareBtn=document.getElementById('gShare');
+    let W=600,H=400,best=0,running=false,over=false,items=[],bx=300,lives=3,score=0,spawnT=0,last=0,flash=0,raf=0;
+    try{best=+(localStorage.getItem('snorBest')||0)}catch(e){}
+    bestEl.textContent=best;
+    const snor=(cx,cy,s,col,rot=0)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);x.fillStyle=col;x.fill(P);x.scale(-1,1);x.fill(P);x.restore()};
+    const razor=(cx,cy,s,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);
+      x.fillStyle='#e3141b';x.beginPath();x.roundRect(-9,6,18,46,7);x.fill();
+      x.fillStyle='#dfe3e8';x.beginPath();x.roundRect(-38,-18,76,26,5);x.fill();
+      x.fillStyle='#8a929c';x.fillRect(-38,4,76,5);x.fillStyle='#fff';x.fillRect(-30,-12,40,4);x.restore()};
+    const bg=()=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1f1f27');g.addColorStop(1,'#3a1410');x.fillStyle=g;x.fillRect(0,0,W,H)};
+    const bowl=()=>{const bw=Math.max(96,W*0.17),bh=bw*0.42,by=H-bh-12;
+      x.fillStyle='#ff6a00';x.beginPath();x.moveTo(bx-bw/2,by);x.lineTo(bx+bw/2,by);x.lineTo(bx+bw*0.38,by+bh);x.lineTo(bx-bw*0.38,by+bh);x.closePath();x.fill();
+      x.lineWidth=4;x.strokeStyle='#fff';x.stroke();
+      x.fillStyle='#121212';x.font=`400 ${Math.round(bh*0.5)}px "Lilita One", Impact, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('NABIL',bx,by+bh*0.52);
+      return {bw,by}};
+    const hud=()=>{for(let i=0;i<3;i++)snor(28+i*44,26,0.2,i<lives?'#fff':'rgba(255,255,255,.18)');
+      x.fillStyle='#fff';x.font='400 30px "Lilita One", Impact, sans-serif';x.textAlign='right';x.textBaseline='top';x.fillText(String(score),W-16,10)};
+    const center=(big,small)=>{x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+      x.font=`400 ${Math.round(Math.min(64,W/9))}px "Lilita One", Impact, sans-serif`;x.fillText(big,W/2,H*0.42);
+      x.font=`800 ${Math.round(Math.min(22,W/22))}px Nunito, sans-serif`;x.fillText(small,W/2,H*0.42+Math.min(56,W/12))};
+    const idle=()=>{bg();for(let i=0;i<9;i++)snor(W*(0.08+i*0.11),H*(0.2+((i*37)%50)/100),0.22,i%3?'#121212':'#ff6a00',(i%2?.3:-.3));
+      x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,0,W,H);bowl();center('VANG DE SNOR','Druk op Start en beweeg het bakje')};
+    const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);bx=Math.min(Math.max(bx,40),W-40);if(!running&&!over)idle()};
+    new ResizeObserver(fit).observe(cv);
+    const end=()=>{running=false;over=true;cancelAnimationFrame(raf);
+      if(score>best){best=score;try{localStorage.setItem('snorBest',String(best))}catch(e){}bestEl.textContent=best}
+      bg();bowl();hud();center('GAME OVER',score>=best&&score>0?`Nieuw record: ${score} snorren!`:`Je ving ${score} snorren`);
+      startBtn.textContent='Opnieuw';shareBtn.hidden=false};
+    const loop=t=>{
+      const dt=Math.min(0.05,(t-last)/1000||0);last=t;
+      const speed=Math.min(560,170+score*5);
+      spawnT-=dt;if(spawnT<=0){spawnT=Math.max(0.32,0.95-score*0.012);
+        const r=Math.random(),razorP=Math.min(0.32,0.16+score/400);
+        items.push({x:30+Math.random()*(W-60),y:-30,k:r<0.07?'gold':r<0.07+razorP?'razor':'snor',rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2,v:speed*(0.85+Math.random()*0.3)})}
+      bg();
+      const {bw,by}=bowl();
+      for(const it of items){it.y+=it.v*dt;it.rot+=it.vr*dt;
+        if(it.k==='razor')razor(it.x,it.y,0.55,it.rot);else snor(it.x,it.y,0.24,it.k==='gold'?'#ffc21a':'#f4f4f4',it.rot);
+        if(!it.done&&it.y>by-6&&it.y<by+24&&Math.abs(it.x-bx)<bw/2){it.done=true;
+          if(it.k==='razor'){lives--;flash=0.35}else score+=it.k==='gold'?5:1;
+          scoreEl.textContent=score}}
+      items=items.filter(it=>!it.done&&it.y<H+40);
+      bowl();hud();
+      if(flash>0){flash-=dt;x.fillStyle=`rgba(227,20,27,${flash})`;x.fillRect(0,0,W,H)}
+      if(lives<=0){end();return}
+      raf=requestAnimationFrame(loop)};
+    const start=()=>{fit();items=[];lives=3;score=0;spawnT=0.4;flash=0;over=false;running=true;scoreEl.textContent=0;shareBtn.hidden=true;startBtn.textContent='Herstart';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+    startBtn.addEventListener('click',start);
+    const move=e=>{const r=cv.getBoundingClientRect();bx=Math.min(Math.max(e.clientX-r.left,30),W-30)};
+    cv.addEventListener('pointermove',move);cv.addEventListener('pointerdown',e=>{move(e);if(!running)start()});
+    addEventListener('keydown',e=>{if(!running)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();bx=Math.min(Math.max(bx+(e.key==='ArrowLeft'?-34:34),30),W-30)}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){cancelAnimationFrame(raf);running=false;bg();bowl();hud();center('PAUZE','Druk op Start om opnieuw te beginnen');startBtn.textContent='Start'}});
+    shareBtn.addEventListener('click',async()=>{const txt=`Ik heb ${score} snorren gevangen op nabilkasmilive.nl 🥸 Kun jij dat verslaan?`;
+      try{await navigator.clipboard.writeText(txt);shareBtn.textContent='Gekopieerd!'}catch(e){shareBtn.textContent=txt}
+      setTimeout(()=>{shareBtn.textContent='Kopieer je score'},2500)});
+    document.fonts&&document.fonts.ready.then(()=>{if(!running&&!over)idle()});
+  }
+
+  /* ---------- Echte-leeuwenkaart ---------- */
+  {
+    const cv=document.getElementById('lkCanvas'),x=cv.getContext('2d'),nameEl=document.getElementById('lkName');
+    const P=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
+    const bg=new Image();let bgOk=false;
+    try{bg.onload=()=>{bgOk=true;draw()};bg.src=foil(1200,750,3)}catch(e){}
+    const num=n=>{let h=2166136261;for(const ch of n.toLowerCase())h=Math.imul(h^ch.charCodeAt(0),16777619);return 1000+((h>>>0)%9000)};
+    const today=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+    function draw(){
+      const W=1200,H=750,name=(nameEl.value.trim()||'Jouw naam').slice(0,22);
+      x.clearRect(0,0,W,H);x.save();x.beginPath();x.roundRect(0,0,W,H,40);x.clip();
+      if(bgOk)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#777';x.fillRect(0,0,W,H)}
+      x.fillStyle='#e3141b';x.fillRect(0,0,W,120);
+      x.fillStyle='#fff';x.font='400 58px "Lilita One", Impact, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('OFFICIËLE LIDKAART',48,62);
+      x.textAlign='right';x.font='800 30px Nunito, sans-serif';x.fillText('nabilkasmilive.nl',W-48,62);
+      // big mustache
+      x.save();x.translate(W-300,300);x.rotate(-0.08);x.scale(2.6,2.6);x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#121212';x.fill(P);x.scale(-1,1);x.fill(P);x.restore();
+      // white panel
+      x.fillStyle='#fff';x.beginPath();x.roundRect(48,420,W-96,282,28);x.fill();x.lineWidth=6;x.strokeStyle='#121212';x.stroke();
+      x.textAlign='left';x.fillStyle='#e3141b';x.font='400 44px "Lilita One", Impact, sans-serif';x.fillText('ECHTE LEEUW',84,478);
+      x.fillStyle='#121212';let s=96;x.font=`400 ${s}px "Lilita One", Impact, sans-serif`;while(x.measureText(name).width>W-420&&s>40){s-=4;x.font=`400 ${s}px "Lilita One", Impact, sans-serif`}
+      x.fillText(name,84,560);
+      x.font='800 30px Nunito, sans-serif';x.fillStyle='#4a4a4a';x.fillText('Lid sinds '+today,84,650);
+      x.textAlign='right';x.fillStyle='#ff6a00';x.font='400 84px "Lilita One", Impact, sans-serif';x.fillText('#'+num(name),W-84,560);
+      x.fillStyle='#4a4a4a';x.font='800 26px Nunito, sans-serif';x.fillText('Alleen echte leeuwen volgen Nabil',W-84,650);
+      // sticker
+      x.save();x.translate(150,250);x.rotate(-0.07);x.fillStyle='#e3141b';x.beginPath();x.roundRect(-110,-62,220,124,22);x.fill();x.lineWidth=7;x.strokeStyle='#121212';x.stroke();
+      x.fillStyle='#fff';x.textAlign='center';x.font='400 76px "Lilita One", Impact, sans-serif';x.fillText('Live',0,6);x.restore();
+      x.restore();
+    }
+    nameEl.addEventListener('input',draw);
+    const getBlob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+    const fname=()=>'leeuwenkaart-'+(nameEl.value.trim().replace(/[^\w-]+/g,'-')||'echte-leeuw')+'.png';
+    document.getElementById('lkSave').addEventListener('click',async()=>{const b=await getBlob();if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname();document.body.appendChild(a);a.click();a.remove()});
+    const sh=document.getElementById('lkShare');
+    try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))sh.hidden=false}catch(e){}
+    sh.addEventListener('click',async()=>{const b=await getBlob();if(!b)return;try{await navigator.share({files:[new File([b],fname(),{type:'image/png'})],title:'Mijn echte-leeuwenkaart',text:'Haal de jouwe op nabilkasmilive.nl'})}catch(e){}});
+    draw();document.fonts&&document.fonts.ready.then(draw);
   }
 
   /* ---------- LIVE bar: data/live.json is written by the "Live-status" GitHub Action every ~5 min ---------- */
