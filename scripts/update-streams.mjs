@@ -52,6 +52,19 @@ if (streams.length) {
   console.log('No streams returned; kept the old file.');
 }
 
+// best clips (Twitch returns them most-viewed first)
+try {
+  const c = (await helix(`clips?broadcaster_id=${user.id}&first=12`)).data || [];
+  if (c.length) {
+    const clips = c.map(x => ({
+      id: x.id, url: x.url, title: x.title, thumb: x.thumbnail_url,
+      views: x.view_count, date: x.created_at.slice(0, 10), duration: Math.round(x.duration), creator: x.creator_name
+    }));
+    await writeFile('data/clips.json', JSON.stringify({ updated: new Date().toISOString().slice(0, 10), clips }, null, 2) + '\n');
+    console.log('Wrote', clips.length, 'clips');
+  } else console.log('No clips returned; kept the old file.');
+} catch (e) { console.log('Clips not available:', e.message); }
+
 try {
   const f = await helix('channels/followers?broadcaster_id=' + user.id + '&first=1');
   if (typeof f.total === 'number') {
