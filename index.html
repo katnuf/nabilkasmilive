@@ -204,7 +204,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
   .livebar .wrap{flex-direction:column;align-items:stretch;text-align:center}
   .livebar .lv{font-size:28px;justify-content:center}
   .livebar .btn{width:100%}
-  .clips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .clips{grid-template-columns:minmax(0,1fr);gap:14px}
   .clip b{font-size:15px}
   .sf{grid-template-columns:minmax(0,1fr)}
 }
@@ -219,7 +219,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 .livebar small{display:block;font:700 16px var(--text);opacity:.9;margin-top:4px}
 
 /* Clip wall */
-.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:18px;margin-top:22px}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
 .clip{display:block;background:#fff;border:3px solid var(--ink);border-radius:18px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 var(--ink);transition:transform .12s}
 .clip:hover{transform:translateY(-3px)}
 .clip .ct{position:relative;aspect-ratio:16/9;background:var(--grey);border-bottom:3px solid var(--ink)}
@@ -344,7 +344,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 
 <section class="band" id="clips" hidden>
   <div class="wrap">
-    <h2>Beste clips</h2>
+    <h2>Top 3 clips</h2>
     <p class="sub">De meest bekeken momenten van de stream. Wordt automatisch bijgewerkt.</p>
     <div class="clips" id="clipGrid"></div>
     <a class="all" href="https://www.twitch.tv/nabilkasmilive/clips?filter=clips&range=all">Alle clips bekijken ↗</a>
@@ -600,7 +600,9 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 
   /* ---------- Clip wall: data/clips.json is written by the "Streams bijwerken" GitHub Action ---------- */
   fetch('data/clips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
-    const list=d&&Array.isArray(d.clips)?d.clips.filter(c=>/^https:\/\//.test(c.url||'')):[];
+    /* only the top 3, and never clips about these names */
+    const BLOCK=/yasser|isae/i;
+    const list=(d&&Array.isArray(d.clips)?d.clips.filter(c=>/^https:\/\//.test(c.url||'')&&!BLOCK.test((c.title||'')+' '+(c.creator||''))):[]).slice(0,3);
     if(!list.length)return;
     const sec=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
     document.getElementById('clipGrid').innerHTML=list.slice(0,12).map((c,i)=>{
