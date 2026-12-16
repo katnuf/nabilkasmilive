@@ -423,7 +423,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
         </span>
       </div>
     </div>
-    <p class="gtip">Vang de snorren (+1), de gouden snor is +5. Pas op voor het scheermes: drie keer geraakt en je snor is eraf.</p>
+    <p class="gtip">Speel met de pijltjestoetsen ← →, je muis of je vinger. Vang de snorren (+1), de gouden snor is +5. Pas op voor het scheermes: drie keer geraakt en je snor is eraf.</p>
   </div>
 </section>
 
@@ -434,10 +434,11 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     <div class="lk">
       <div class="lkcard"><canvas id="lkCanvas" width="1200" height="750" aria-label="Je echte-leeuwenkaart"></canvas></div>
       <div class="lkctl">
-        <label for="lkName">Je naam (of Twitch-naam)<input type="text" id="lkName" maxlength="22" placeholder="Bijv. jaybotta99" autocomplete="nickname"></label>
-        <button class="btn" type="button" id="lkSave">Download je kaart</button>
+        <label for="lkName">Je naam (of Twitch-naam)<input type="text" id="lkName" maxlength="22" placeholder="Bijv. Nabilkasmilive" autocomplete="nickname"></label>
+        <button class="btn org" type="button" id="lkMake">Maak mijn kaart</button>
+        <button class="btn" type="button" id="lkSave" hidden>Download je kaart</button>
         <button class="btn alt" type="button" id="lkShare" hidden>Deel je kaart</button>
-        <p class="sfnote">Je lidnummer hoort bij je naam: dezelfde naam geeft altijd hetzelfde nummer.</p>
+        <p class="sfnote" id="lkInfo">Elke nieuwe kaart krijgt het volgende lidnummer: de eerste leeuw is #1.</p>
       </div>
     </div>
   </div>
@@ -717,6 +718,8 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       startBtn.textContent='Opnieuw';shareBtn.hidden=false};
     const loop=t=>{
       const dt=Math.min(0.05,(t-last)/1000||0);last=t;
+      const kdir=(keys.right?1:0)-(keys.left?1:0);
+      if(kdir)bx=Math.min(Math.max(bx+kdir*Math.max(420,W*1.1)*dt,30),W-30);
       const speed=Math.min(560,170+score*5);
       spawnT-=dt;if(spawnT<=0){spawnT=Math.max(0.32,0.95-score*0.012);
         const r=Math.random(),razorP=Math.min(0.32,0.16+score/400);
@@ -737,7 +740,19 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     startBtn.addEventListener('click',start);
     const move=e=>{const r=cv.getBoundingClientRect();bx=Math.min(Math.max(e.clientX-r.left,30),W-30)};
     cv.addEventListener('pointermove',move);cv.addEventListener('pointerdown',e=>{move(e);if(!running)start()});
-    addEventListener('keydown',e=>{if(!running)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();bx=Math.min(Math.max(bx+(e.key==='ArrowLeft'?-34:34),30),W-30)}});
+    /* arrow keys: hold to move smoothly; arrows/space start the game when it's on screen */
+    const keys={left:false,right:false};
+    const inView=()=>{const r=cv.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60};
+    addEventListener('keydown',e=>{
+      const k=e.key;
+      const arrow=k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d';
+      if(!running){if((arrow||k===' ')&&inView()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();start()}else return}
+      if(k==='ArrowLeft'||k==='a')keys.left=true;
+      if(k==='ArrowRight'||k==='d')keys.right=true;
+      if(arrow||k==='ArrowUp'||k==='ArrowDown'||k===' ')e.preventDefault();
+    });
+    addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a')keys.left=false;if(k==='ArrowRight'||k==='d')keys.right=false});
+    addEventListener('blur',()=>{keys.left=keys.right=false});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){cancelAnimationFrame(raf);running=false;bg();bowl();hud();center('PAUZE','Druk op Start om opnieuw te beginnen');startBtn.textContent='Start'}});
     shareBtn.addEventListener('click',async()=>{const txt=`Ik heb ${score} snorren gevangen op nabilkasmilive.nl 🥸 Kun jij dat verslaan?`;
       try{await navigator.clipboard.writeText(txt);shareBtn.textContent='Gekopieerd!'}catch(e){shareBtn.textContent=txt}
@@ -751,7 +766,12 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     const P=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
     const bg=new Image();let bgOk=false;
     try{bg.onload=()=>{bgOk=true;draw()};bg.src=foil(1200,750,3)}catch(e){}
-    const num=n=>{let h=2166136261;for(const ch of n.toLowerCase())h=Math.imul(h^ch.charCodeAt(0),16777619);return 1000+((h>>>0)%9000)};
+    /* Member numbers: a shared anonymous counter (Abacus) counts every new card: #1, #2, #3 ...
+       Only the count is stored there, no names. A name keeps its number on this device. */
+    const COUNTER='https://abacus.jasoncameron.dev',NS='nklcardstfxj52daec',KEY='cards';
+    let nums={};try{nums=JSON.parse(localStorage.getItem('lkNums')||'{}')||{}}catch(e){}
+    const keyOf=n=>n.trim().toLowerCase();
+    let cardNo=null;
     const today=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
     function draw(){
       const W=1200,H=750,name=(nameEl.value.trim()||'Jouw naam').slice(0,22);
@@ -768,19 +788,42 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       x.fillStyle='#121212';let s=96;x.font=`400 ${s}px "Lilita One", Impact, sans-serif`;while(x.measureText(name).width>W-420&&s>40){s-=4;x.font=`400 ${s}px "Lilita One", Impact, sans-serif`}
       x.fillText(name,84,560);
       x.font='800 30px Nunito, sans-serif';x.fillStyle='#4a4a4a';x.fillText('Lid sinds '+today,84,650);
-      x.textAlign='right';x.fillStyle='#ff6a00';x.font='400 84px "Lilita One", Impact, sans-serif';x.fillText('#'+num(name),W-84,560);
+      x.textAlign='right';x.fillStyle='#ff6a00';x.font='400 84px "Lilita One", Impact, sans-serif';x.fillText(cardNo?'#'+cardNo:'#?',W-84,560);
       x.fillStyle='#4a4a4a';x.font='800 26px Nunito, sans-serif';x.fillText('Alleen echte leeuwen volgen Nabil',W-84,650);
       // sticker
       x.save();x.translate(150,250);x.rotate(-0.07);x.fillStyle='#e3141b';x.beginPath();x.roundRect(-110,-62,220,124,22);x.fill();x.lineWidth=7;x.strokeStyle='#121212';x.stroke();
       x.fillStyle='#fff';x.textAlign='center';x.font='400 76px "Lilita One", Impact, sans-serif';x.fillText('Live',0,6);x.restore();
       x.restore();
     }
-    nameEl.addEventListener('input',draw);
+    const makeBtn=document.getElementById('lkMake'),saveBtn=document.getElementById('lkSave'),info=document.getElementById('lkInfo');
+    let canShareFiles=false;
+    try{canShareFiles=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))}catch(e){}
+    const syncButtons=()=>{const has=!!cardNo;makeBtn.hidden=has;saveBtn.hidden=!has;document.getElementById('lkShare').hidden=!(has&&canShareFiles)};
+    nameEl.addEventListener('input',()=>{cardNo=nums[keyOf(nameEl.value)]||null;syncButtons();draw()});
+    fetch(`${COUNTER}/get/${NS}/${KEY}`).then(r=>r.ok?r.json():null).then(d=>{
+      const v=d&&Number(d.value);if(v>0)info.textContent=`Al ${v.toLocaleString('nl-NL')} echte ${v===1?'leeuw heeft':'leeuwen hebben'} een kaart. De volgende is #${(v+1).toLocaleString('nl-NL')}.`;
+    }).catch(()=>{});
+    makeBtn.addEventListener('click',async()=>{
+      const n=nameEl.value.trim();
+      if(!n){nameEl.focus();info.textContent='Vul eerst je naam in.';return}
+      const k=keyOf(n);
+      if(nums[k]){cardNo=nums[k]}
+      else{
+        makeBtn.disabled=true;makeBtn.textContent='Nummer ophalen…';
+        try{
+          const r=await fetch(`${COUNTER}/hit/${NS}/${KEY}`);const d=r.ok?await r.json():null;
+          const v=d&&Number(d.value);if(!(v>0))throw new Error('no value');
+          cardNo=v;nums[k]=v;try{localStorage.setItem('lkNums',JSON.stringify(nums))}catch(e){}
+          info.textContent=`Welkom bij de leeuwen! Jij bent echte leeuw #${v.toLocaleString('nl-NL')}.`;
+        }catch(e){info.textContent='Het lidnummer kon niet worden opgehaald. Probeer het zo nog eens.'}
+        makeBtn.disabled=false;makeBtn.textContent='Maak mijn kaart';
+      }
+      syncButtons();draw();
+    });
     const getBlob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
     const fname=()=>'leeuwenkaart-'+(nameEl.value.trim().replace(/[^\w-]+/g,'-')||'echte-leeuw')+'.png';
     document.getElementById('lkSave').addEventListener('click',async()=>{const b=await getBlob();if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname();document.body.appendChild(a);a.click();a.remove()});
     const sh=document.getElementById('lkShare');
-    try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))sh.hidden=false}catch(e){}
     sh.addEventListener('click',async()=>{const b=await getBlob();if(!b)return;try{await navigator.share({files:[new File([b],fname(),{type:'image/png'})],title:'Mijn echte-leeuwenkaart',text:'Haal de jouwe op nabilkasmilive.nl'})}catch(e){}});
     draw();document.fonts&&document.fonts.ready.then(draw);
   }
