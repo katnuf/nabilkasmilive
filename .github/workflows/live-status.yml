@@ -1,0 +1,39 @@
+name: Live-status
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # elke 5 minuten (GitHub kan soms een paar minuten later starten)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-status
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Kijken of Nabil live is
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: node scripts/live-status.mjs
+      - name: Opslaan als de status veranderd is
+        run: |
+          git config user.name "live-bot"
+          git config user.email "live-bot@users.noreply.github.com"
+          git add data/live.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Geen verandering."
+          else
+            git commit -m "Live-status bijgewerkt"
+            git pull --rebase
+            git push
+          fi

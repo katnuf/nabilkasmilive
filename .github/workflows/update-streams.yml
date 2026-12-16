@@ -30,5 +30,6 @@ jobs:
             echo "Geen nieuwe streams."
           else
             git commit -m "Streams bijgewerkt"
+            git pull --rebase
             git push
           fi
