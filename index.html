@@ -235,6 +235,13 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 .lkctl label{font-weight:900;display:grid;gap:6px}
 .lkctl input[type=text]{font:700 17px var(--text);padding:12px 14px;border:3px solid var(--ink);border-radius:12px;min-height:48px;width:100%}
 .lkctl .btn{width:100%}
+.lkfoto{display:grid;gap:8px}
+.lkfoto .lbl{font-weight:900}
+.lkfoto .lbl span{font-weight:700;color:var(--soft)}
+.lkfoto .row{display:flex;gap:10px;flex-wrap:wrap}
+.lkfoto .row .btn{flex:1 1 10em;width:auto;min-height:44px;font-size:16px;padding:8px 16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#lkFile:focus-visible+label{outline:3px solid var(--orange);outline-offset:3px}
 @media(max-width:820px){.lk{grid-template-columns:minmax(0,1fr)}}
 
 /* LIVE bar: only shown while Nabil is live */
@@ -435,10 +442,19 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       <div class="lkcard"><canvas id="lkCanvas" width="1200" height="750" aria-label="Je echte-leeuwenkaart"></canvas></div>
       <div class="lkctl">
         <label for="lkName">Je naam (of Twitch-naam)<input type="text" id="lkName" maxlength="22" placeholder="Bijv. Nabilkasmilive" autocomplete="nickname"></label>
+        <div class="lkfoto">
+          <span class="lbl">Foto <span>(mag, hoeft niet)</span></span>
+          <div class="row">
+            <input type="file" id="lkFile" accept="image/*" class="vh">
+            <label class="btn alt" for="lkFile" id="lkFileLbl" style="cursor:pointer">Foto toevoegen</label>
+            <button class="btn alt" type="button" id="lkNoFoto" hidden>Zonder foto</button>
+          </div>
+        </div>
         <button class="btn org" type="button" id="lkMake">Maak mijn kaart</button>
         <button class="btn" type="button" id="lkSave" hidden>Download je kaart</button>
         <button class="btn alt" type="button" id="lkShare" hidden>Deel je kaart</button>
         <p class="sfnote" id="lkInfo">Elke nieuwe kaart krijgt het volgende lidnummer: de eerste leeuw is #1.</p>
+        <p class="sfnote">Je foto blijft op je eigen toestel: er wordt niets geüpload.</p>
       </div>
     </div>
   </div>
@@ -771,7 +787,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     const COUNTER='https://abacus.jasoncameron.dev',NS='nklcardstfxj52daec',KEY='cards';
     let nums={};try{nums=JSON.parse(localStorage.getItem('lkNums')||'{}')||{}}catch(e){}
     const keyOf=n=>n.trim().toLowerCase();
-    let cardNo=null;
+    let cardNo=null,photo=null;
     const today=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
     function draw(){
       const W=1200,H=750,name=(nameEl.value.trim()||'Jouw naam').slice(0,22);
@@ -780,8 +796,19 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       x.fillStyle='#e3141b';x.fillRect(0,0,W,120);
       x.fillStyle='#fff';x.font='400 58px "Lilita One", Impact, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('OFFICIËLE LIDKAART',48,62);
       x.textAlign='right';x.font='800 30px Nunito, sans-serif';x.fillText('nabilkasmilive.nl',W-48,62);
+      if(photo){
+        // optional photo: round frame where the big mustache was, with a small mustache badge under it
+        const cx0=W-250,cy0=262,R=122,iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,sc=Math.max(2*R/iw,2*R/ih);
+        x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#121212';x.beginPath();x.arc(cx0,cy0,R+14,0,Math.PI*2);x.fill();x.restore();
+        x.fillStyle='#ff6a00';x.beginPath();x.arc(cx0,cy0,R+8,0,Math.PI*2);x.fill();
+        x.save();x.beginPath();x.arc(cx0,cy0,R,0,Math.PI*2);x.clip();x.fillStyle='#fff';x.fillRect(cx0-R,cy0-R,2*R,2*R);
+        x.drawImage(photo,cx0-iw*sc/2,cy0-ih*sc/2,iw*sc,ih*sc);x.restore();
+        x.lineWidth=5;x.strokeStyle='#121212';x.beginPath();x.arc(cx0,cy0,R,0,Math.PI*2);x.stroke();
+        x.save();x.translate(cx0,cy0+R+10);x.rotate(-0.06);x.scale(1.05,1.05);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=4;x.fillStyle='#121212';x.fill(P);x.scale(-1,1);x.fill(P);x.restore();
+      }else{
       // big mustache
       x.save();x.translate(W-300,300);x.rotate(-0.08);x.scale(2.6,2.6);x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#121212';x.fill(P);x.scale(-1,1);x.fill(P);x.restore();
+      }
       // white panel
       x.fillStyle='#fff';x.beginPath();x.roundRect(48,420,W-96,282,28);x.fill();x.lineWidth=6;x.strokeStyle='#121212';x.stroke();
       x.textAlign='left';x.fillStyle='#e3141b';x.font='400 44px "Lilita One", Impact, sans-serif';x.fillText('ECHTE LEEUW',84,478);
@@ -799,6 +826,18 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     let canShareFiles=false;
     try{canShareFiles=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))}catch(e){}
     const syncButtons=()=>{const has=!!cardNo;makeBtn.hidden=has;saveBtn.hidden=!has;document.getElementById('lkShare').hidden=!(has&&canShareFiles)};
+    /* Optional photo: stays on this device, only drawn onto the card. */
+    const fileEl=document.getElementById('lkFile'),fileLbl=document.getElementById('lkFileLbl'),noFoto=document.getElementById('lkNoFoto');
+    let photoUrl=null;
+    const setPhoto=img=>{photo=img;fileLbl.textContent=img?'Andere foto':'Foto toevoegen';noFoto.hidden=!img;draw()};
+    fileEl.addEventListener('change',()=>{
+      const f=fileEl.files&&fileEl.files[0];if(!f)return;
+      const img=new Image(),url=URL.createObjectURL(f);
+      img.onload=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=url;setPhoto(img)};
+      img.onerror=()=>{URL.revokeObjectURL(url);info.textContent='Deze foto kan niet worden geopend. Kies een andere.'};
+      img.src=url;fileEl.value='';
+    });
+    noFoto.addEventListener('click',()=>{if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl=null}setPhoto(null);fileEl.focus()});
     nameEl.addEventListener('input',()=>{cardNo=nums[keyOf(nameEl.value)]||null;syncButtons();draw()});
     fetch(`${COUNTER}/get/${NS}/${KEY}`).then(r=>r.ok?r.json():null).then(d=>{
       const v=d&&Number(d.value);if(v>0)info.textContent=`Al ${v.toLocaleString('nl-NL')} echte ${v===1?'leeuw heeft':'leeuwen hebben'} een kaart. De volgende is #${(v+1).toLocaleString('nl-NL')}.`;
