@@ -752,10 +752,13 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
         const m=member(),nm=m?encName(m.name):[0,0,0];
         await setK('score',sc);await Promise.all([setK('card',m?m.no:0),setK('name1',nm[0]),setK('name2',nm[1]),setK('name3',nm[2])]);
         top={score:sc,card:m?m.no:0,name:m?decName(nm):''};showTop();return true}catch(e){return false}};
-    loadTop();
+    /* load the all-time record; if this device's own record (also from before the all-time record existed) is higher, send it in */
+    let syncing=false;
+    const syncTop=async()=>{if(syncing)return;syncing=true;try{await loadTop();if(best>top.score&&!running)await saveTop(best)}finally{syncing=false}};
+    syncTop();
     /* refresh the all-time record every minute while the page is visible, and right away when you come back */
-    setInterval(()=>{if(!document.hidden)loadTop()},60000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTop()});
+    setInterval(()=>{if(!document.hidden)syncTop()},60000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTop()});
     const end=()=>{running=false;over=true;cancelAnimationFrame(raf);
       if(score>best){best=score;try{localStorage.setItem('snorBest',String(best))}catch(e){}bestEl.textContent=best}
       const msg=()=>score>=best&&score>0?`Nieuw record: ${score} snorren!`:`Je ving ${score} snorren`;
