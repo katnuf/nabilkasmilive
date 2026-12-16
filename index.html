@@ -226,6 +226,9 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 .game canvas{display:block;width:100%;height:min(520px,68vh);border-radius:14px;touch-action:none;cursor:none;background:#1b1b1f}
 .gbar{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;padding:10px 6px 2px;font-weight:900}
 .gbar .btn{min-height:44px;padding:8px 18px;font-size:16px}
+.gtop{white-space:nowrap}
+.gtop #gTop{color:var(--red)}
+.gtop small{font:900 15px var(--text);color:var(--ink);background:var(--orangel);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;margin-left:6px}
 
 /* Echte-leeuwenkaart */
 .lk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
@@ -423,14 +426,14 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     <div class="game">
       <canvas id="gCanvas" aria-label="Spel Vang de snor. Beweeg het bakje met je muis, vinger of pijltjestoetsen."></canvas>
       <div class="gbar">
-        <span>Score: <span id="gScore">0</span> · Record: <span id="gBest">0</span></span>
+        <span>Score: <span id="gScore">0</span> · Record: <span id="gBest">0</span> · <span class="gtop">All-time record: <span id="gTop">…</span></span></span>
         <span style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn" type="button" id="gStart">Start</button>
           <button class="btn alt" type="button" id="gShare" hidden>Kopieer je score</button>
         </span>
       </div>
     </div>
-    <p class="gtip">Speel met de pijltjestoetsen ← →, je muis of je vinger. Vang de snorren (+1), de gouden snor is +5. Pas op voor het scheermes: drie keer geraakt en je snor is eraf.</p>
+    <p class="gtip">Speel met de pijltjestoetsen ← →, je muis of je vinger. Vang de snorren (+1), de gouden snor is +5. Pas op voor het scheermes: drie keer geraakt en je snor is eraf. Verbreek je het all-time record en heb je een <a href="#leeuwenkaart">leeuwenkaart</a>? Dan komt je naam erbij te staan.</p>
   </div>
 </section>
 
@@ -728,10 +731,35 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,0,W,H);bowl();center('VANG DE SNOR','Druk op Start en beweeg het bakje')};
     const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);bx=Math.min(Math.max(bx,40),W-40);if(!running&&!over)idle()};
     new ResizeObserver(fit).observe(cv);
+    /* ALL-TIME RECORD: shared Abacus counters (score, card number, name in 3 parts).
+       The name is only stored when the player has an echte-leeuwenkaart on this device. */
+    const TOP={api:'https://abacus.jasoncameron.dev',ns:'nklrecj1afob7n',keys:{score:'e9a3fdbf-86c0-4c46-ac43-42d305e1eaea',card:'b9e5ebed-948e-4454-a306-effc8247f0d6',name1:'533458de-b907-49a4-8f5a-5c739ba9cd66',name2:'4baf4907-fe1f-4bbc-918a-98ebe071437f',name3:'0f264d74-dec7-42c6-a3f8-87c8b128c996'}};
+    const ABC=' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-.',BASE=ABC.length+1;
+    const encName=n=>{const s=[...n.normalize('NFD').replace(/[̀-ͯ]/g,'')].map(c=>ABC.includes(c)?c:'_').join('').slice(0,24),out=[];
+      for(let p=0;p<3;p++){let v=0;const part=s.slice(p*8,p*8+8);for(let j=part.length-1;j>=0;j--)v=v*BASE+ABC.indexOf(part[j])+1;out.push(v)}return out};
+    const decName=vs=>vs.map(v=>{let t='';v=Math.floor(Number(v)||0);while(v>0){const d=v%BASE;v=Math.floor(v/BASE);t+=d?ABC[d-1]:''}return t}).join('').trim();
+    const topEl=document.getElementById('gTop');let top={score:0,card:0,name:''};
+    const getK=k=>fetch(`${TOP.api}/get/${TOP.ns}/${k}?t=${Date.now()}`,{cache:'no-store'}).then(r=>r.ok?r.json():{value:0}).then(d=>Number(d.value)||0);
+    const setK=(k,v)=>fetch(`${TOP.api}/set/${TOP.ns}/${k}?value=${v}`,{method:'POST',headers:{Authorization:'Bearer '+TOP.keys[k]}});
+    const esc2=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const showTop=()=>{topEl.innerHTML=top.score?`${top.score}${top.name?` <small>${esc2(top.name)}${top.card?' #'+top.card:''}</small>`:''}`:'nog niemand'};
+    const loadTop=async()=>{try{const [s,c,a,b,d]=await Promise.all(['score','card','name1','name2','name3'].map(getK));top={score:s,card:c,name:decName([a,b,d])};showTop()}catch(e){topEl.textContent='–'}};
+    /* who is playing: the leeuwenkaart made on this device (most recent card) */
+    const member=()=>{try{const me=JSON.parse(localStorage.getItem('lkMe')||'null');if(me&&me.no)return me;
+      const nums=JSON.parse(localStorage.getItem('lkNums')||'{}')||{};let bestE=null;for(const [n,no] of Object.entries(nums))if(!bestE||no>bestE.no)bestE={name:n,no};return bestE}catch(e){return null}};
+    const saveTop=async sc=>{
+      try{const cur=await getK('score');if(sc<=cur){top.score=cur;return false}
+        const m=member(),nm=m?encName(m.name):[0,0,0];
+        await setK('score',sc);await Promise.all([setK('card',m?m.no:0),setK('name1',nm[0]),setK('name2',nm[1]),setK('name3',nm[2])]);
+        top={score:sc,card:m?m.no:0,name:m?decName(nm):''};showTop();return true}catch(e){return false}};
+    loadTop();
     const end=()=>{running=false;over=true;cancelAnimationFrame(raf);
       if(score>best){best=score;try{localStorage.setItem('snorBest',String(best))}catch(e){}bestEl.textContent=best}
-      bg();bowl();hud();center('GAME OVER',score>=best&&score>0?`Nieuw record: ${score} snorren!`:`Je ving ${score} snorren`);
-      startBtn.textContent='Opnieuw';shareBtn.hidden=false};
+      const msg=()=>score>=best&&score>0?`Nieuw record: ${score} snorren!`:`Je ving ${score} snorren`;
+      bg();bowl();hud();center('GAME OVER',msg());
+      startBtn.textContent='Opnieuw';shareBtn.hidden=false;
+      if(score>top.score)saveTop(score).then(ok=>{if(ok&&over&&!running){bg();bowl();hud();center('ALL-TIME RECORD!',`${score} snorren: niemand deed het beter`)}else loadTop()});
+      else loadTop()};
     const loop=t=>{
       const dt=Math.min(0.05,(t-last)/1000||0);last=t;
       const kdir=(keys.right?1:0)-(keys.left?1:0);
@@ -857,6 +885,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
         }catch(e){info.textContent='Het lidnummer kon niet worden opgehaald. Probeer het zo nog eens.'}
         makeBtn.disabled=false;makeBtn.textContent='Maak mijn kaart';
       }
+      if(cardNo){try{localStorage.setItem('lkMe',JSON.stringify({name:n.slice(0,22),no:cardNo}))}catch(e){}}
       syncButtons();draw();
     });
     const getBlob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
