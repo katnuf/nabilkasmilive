@@ -158,6 +158,21 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 @media(max-width:820px){.top,.grid2,.quiz{grid-template-columns:minmax(0,1fr)}.links a.hide{display:none}}
 @media(max-width:600px){.links{margin-left:0;width:100%}.opts{grid-template-columns:minmax(0,1fr)}.sched a{grid-template-columns:minmax(0,1fr) auto}.sched .d{grid-column:1/-1;font-size:17px}.top h1{-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}}
 @media(prefers-reduced-motion:reduce){.strip div{animation:none}html{scroll-behavior:auto}}
+/* Easter eggs */
+.brand.gold use{fill:#ffc21a}
+.brand.gold svg{animation:spin 1.2s ease-in-out 2;filter:drop-shadow(0 2px 0 var(--ink))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:50;background:var(--ink);color:#fff;border:3px solid #fff;border-radius:18px;padding:12px 20px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.35);max-width:min(92vw,30em);text-align:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.toast.on{transform:translate(-50%,0)}
+.hsnor{border:0;background:none;padding:6px;margin:0 0 0 4px;cursor:pointer;vertical-align:middle;line-height:0;opacity:.22;transition:opacity .2s}
+.hsnor:hover,.hsnor:focus-visible{opacity:.5}
+.hsnor svg{width:22px;height:11px;display:block}
+.barca nav{border-bottom-color:#004d98}
+.barca .strip{background:linear-gradient(90deg,#004d98 0 50%,#a50044 50% 100%);background-size:80px 100%}
+.barca .brand em{color:#a50044}
+.barcafx{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;transition:opacity .6s}
+.barcafx b{font-family:var(--display);font-weight:400;font-size:clamp(40px,10vw,120px);color:#ffed02;-webkit-text-stroke:4px #004d98;paint-order:stroke fill;text-shadow:0 8px 0 #a50044;transform:rotate(-6deg);text-align:center;line-height:1}
+.barcafx canvas{position:absolute;inset:0;width:100%;height:100%}
 /* Phone layout: compact sticky header, full-width buttons, tidier tiles and rules */
 @media(max-width:600px){
   nav .wrap{position:relative;gap:4px 0;padding-block:8px 4px}
@@ -466,7 +481,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 <section class="band" id="youtube">
   <div class="wrap">
     <h2>Op YouTube</h2>
-    <p class="sub">NABIL KASMI LIVE, met de beste momenten om terug te kijken.</p>
+    <p class="sub">NABIL KASMI LIVE, met de beste momenten om terug te kijken.<button class="hsnor" type="button" id="hSnor" aria-label="Een kleine snor"><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="var(--ink)"/></svg></button></p>
     <div class="yt">
       <a class="vid" href="https://www.youtube.com/watch?v=EDlvX0zJWzs"><div class="thumb"><img src="img/EDlvX0zJWzs.jpg" alt="Thumbnail: IQ test van Rania" loading="lazy"><span class="play"><i></i></span></div><div class="meta"><b>RANIA DOET EEN IQ TEST (help mij)</b><span>Bekijk op YouTube ↗</span></div></a>
       <a class="vid" href="https://www.youtube.com/watch?v=HUXxnjfPiyk"><div class="thumb"><img src="img/HUXxnjfPiyk.jpg" alt="Thumbnail: Barça vs PSG kijken" loading="lazy"><span class="play"><i></i></span></div><div class="meta"><b>BARCA VS PSG KIJKEN! (niet leuk)</b><span>Bekijk op YouTube ↗</span></div></a>
@@ -708,7 +723,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
     const cv=document.getElementById('gCanvas'),x=cv.getContext('2d');
     const P=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
     const scoreEl=document.getElementById('gScore'),bestEl=document.getElementById('gBest'),startBtn=document.getElementById('gStart'),shareBtn=document.getElementById('gShare');
-    let W=600,H=400,best=0,running=false,over=false,items=[],bx=300,lives=3,score=0,spawnT=0,last=0,flash=0,raf=0;
+    let W=600,H=400,best=0,running=false,over=false,items=[],bx=300,lives=3,score=0,spawnT=0,last=0,flash=0,raf=0,slow=0,pops=[];
     try{best=+(localStorage.getItem('snorBest')||0)}catch(e){}
     bestEl.textContent=best;
     const snor=(cx,cy,s,col,rot=0)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);x.fillStyle=col;x.fill(P);x.scale(-1,1);x.fill(P);x.restore()};
@@ -716,6 +731,13 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       x.fillStyle='#e3141b';x.beginPath();x.roundRect(-9,6,18,46,7);x.fill();
       x.fillStyle='#dfe3e8';x.beginPath();x.roundRect(-38,-18,76,26,5);x.fill();
       x.fillStyle='#8a929c';x.fillRect(-38,4,76,5);x.fillStyle='#fff';x.fillRect(-30,-12,40,4);x.restore()};
+    /* easter egg: a rare Mogu Mogu bottle (+25 and a few seconds of slow motion) */
+    const mogu=(cx,cy,s,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);
+      x.fillStyle='rgba(255,140,190,.9)';x.beginPath();x.roundRect(-18,-14,36,58,10);x.fill();
+      x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.roundRect(-18,-14,36,58,10);x.lineWidth=3;x.strokeStyle='#fff';x.stroke();
+      x.fillStyle='#fff';x.fillRect(-10,-26,20,14);x.fillStyle='#ff4f9a';x.beginPath();x.roundRect(-13,-40,26,16,5);x.fill();
+      x.fillStyle='#fff';x.fillRect(-18,6,36,18);x.fillStyle='#ff4f9a';x.font='400 11px "Lilita One", Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MOGU',0,11);x.fillText('MOGU',0,20);
+      x.fillStyle='rgba(255,255,255,.5)';x.fillRect(-12,-8,5,40);x.restore()};
     const bg=()=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1f1f27');g.addColorStop(1,'#3a1410');x.fillStyle=g;x.fillRect(0,0,W,H)};
     const bowl=()=>{const bw=Math.max(96,W*0.17),bh=bw*0.42,by=H-bh-12;
       x.fillStyle='#ff6a00';x.beginPath();x.moveTo(bx-bw/2,by);x.lineTo(bx+bw/2,by);x.lineTo(bx+bw*0.38,by+bh);x.lineTo(bx-bw*0.38,by+bh);x.closePath();x.fill();
@@ -767,26 +789,34 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       if(score>top.score)saveTop(score).then(ok=>{if(ok&&over&&!running){bg();bowl();hud();center('ALL-TIME RECORD!',`${score} snorren: niemand deed het beter`)}else loadTop()});
       else loadTop()};
     const loop=t=>{
-      const dt=Math.min(0.05,(t-last)/1000||0);last=t;
+      const rdt=Math.min(0.05,(t-last)/1000||0);last=t;
+      if(slow>0)slow-=rdt;const dt=slow>0?rdt*0.4:rdt;
       const kdir=(keys.right?1:0)-(keys.left?1:0);
-      if(kdir)bx=Math.min(Math.max(bx+kdir*Math.max(420,W*1.1)*dt,30),W-30);
+      if(kdir)bx=Math.min(Math.max(bx+kdir*Math.max(420,W*1.1)*rdt,30),W-30);
       const speed=Math.min(560,170+score*5);
       spawnT-=dt;if(spawnT<=0){spawnT=Math.max(0.32,0.95-score*0.012);
         const r=Math.random(),razorP=Math.min(0.32,0.16+score/400);
-        items.push({x:30+Math.random()*(W-60),y:-30,k:r<0.07?'gold':r<0.07+razorP?'razor':'snor',rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2,v:speed*(0.85+Math.random()*0.3)})}
+        const k=score>=10&&Math.random()<0.012?'mogu':r<0.07?'gold':r<0.07+razorP?'razor':'snor';
+        items.push({x:30+Math.random()*(W-60),y:-30,k,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*2,v:speed*(0.85+Math.random()*0.3)*(k==='mogu'?0.8:1)})}
       bg();
+      if(slow>0){x.fillStyle=`rgba(255,79,154,${Math.min(.22,slow*.1)})`;x.fillRect(0,0,W,H)}
       const {bw,by}=bowl();
       for(const it of items){it.y+=it.v*dt;it.rot+=it.vr*dt;
-        if(it.k==='razor')razor(it.x,it.y,0.55,it.rot);else snor(it.x,it.y,0.24,it.k==='gold'?'#ffc21a':'#f4f4f4',it.rot);
+        if(it.k==='razor')razor(it.x,it.y,0.55,it.rot);else if(it.k==='mogu')mogu(it.x,it.y,0.9,it.rot*.5);else snor(it.x,it.y,0.24,it.k==='gold'?'#ffc21a':'#f4f4f4',it.rot);
         if(!it.done&&it.y>by-6&&it.y<by+24&&Math.abs(it.x-bx)<bw/2){it.done=true;
-          if(it.k==='razor'){lives--;flash=0.35}else score+=it.k==='gold'?5:1;
+          if(it.k==='razor'){lives--;flash=0.35}
+          else if(it.k==='mogu'){score+=25;slow=4;pops.push({x:it.x,y:by-30,t:1.6,txt:'MOGU MOGU! +25'})}
+          else score+=it.k==='gold'?5:1;
           scoreEl.textContent=score}}
       items=items.filter(it=>!it.done&&it.y<H+40);
       bowl();hud();
+      for(const p of pops){p.t-=rdt;p.y-=40*rdt;x.globalAlpha=Math.max(0,Math.min(1,p.t));x.fillStyle='#ff4f9a';x.strokeStyle='#fff';x.lineWidth=5;x.textAlign='center';x.textBaseline='middle';x.font=`400 ${Math.round(Math.min(40,W/14))}px "Lilita One", Impact, sans-serif`;x.strokeText(p.txt,Math.min(Math.max(p.x,W*0.25),W*0.75),p.y);x.fillText(p.txt,Math.min(Math.max(p.x,W*0.25),W*0.75),p.y);x.globalAlpha=1}
+      pops=pops.filter(p=>p.t>0);
+      if(slow>0){x.fillStyle='#fff';x.font='800 16px Nunito, sans-serif';x.textAlign='center';x.textBaseline='top';x.fillText('SLOW MOTION',W/2,12)}
       if(flash>0){flash-=dt;x.fillStyle=`rgba(227,20,27,${flash})`;x.fillRect(0,0,W,H)}
       if(lives<=0){end();return}
       raf=requestAnimationFrame(loop)};
-    const start=()=>{fit();items=[];lives=3;score=0;spawnT=0.4;flash=0;over=false;running=true;scoreEl.textContent=0;shareBtn.hidden=true;startBtn.textContent='Herstart';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+    const start=()=>{fit();items=[];lives=3;score=0;spawnT=0.4;flash=0;slow=0;pops=[];over=false;running=true;scoreEl.textContent=0;shareBtn.hidden=true;startBtn.textContent='Herstart';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
     startBtn.addEventListener('click',start);
     const move=e=>{const r=cv.getBoundingClientRect();bx=Math.min(Math.max(e.clientX-r.left,30),W-30)};
     cv.addEventListener('pointermove',move);cv.addEventListener('pointerdown',e=>{move(e);if(!running)start()});
@@ -854,8 +884,13 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       // sticker
       x.save();x.translate(150,250);x.rotate(-0.07);x.fillStyle='#e3141b';x.beginPath();x.roundRect(-110,-62,220,124,22);x.fill();x.lineWidth=7;x.strokeStyle='#121212';x.stroke();
       x.fillStyle='#fff';x.textAlign='center';x.font='400 76px "Lilita One", Impact, sans-serif';x.fillText('Live',0,6);x.restore();
+      // easter egg badge: found the hidden mustache
+      let zoeker=false;try{zoeker=localStorage.getItem('snorzoeker')==='1'}catch(e){}
+      if(zoeker){x.save();x.translate(190,368);x.rotate(0.04);x.fillStyle='#ffc21a';x.beginPath();x.roundRect(-140,-30,280,60,30);x.fill();x.lineWidth=5;x.strokeStyle='#121212';x.stroke();
+        x.fillStyle='#121212';x.textAlign='center';x.textBaseline='middle';x.font='400 34px "Lilita One", Impact, sans-serif';x.fillText('🔍 SNORZOEKER',0,3);x.restore()}
       x.restore();
     }
+    addEventListener('snorzoeker',()=>draw());
     const makeBtn=document.getElementById('lkMake'),saveBtn=document.getElementById('lkSave'),info=document.getElementById('lkInfo');
     let canShareFiles=false;
     try{canShareFiles=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))}catch(e){}
@@ -1007,6 +1042,58 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
       try{await navigator.share({files:[new File([b],'echte-leeuw.png',{type:'image/png'})],title:'Ik ben een echte leeuw',text:'Gemaakt op nabilkasmilive.nl'})}catch(e){}
     });
     document.fonts&&document.fonts.ready.then(draw);draw();
+  }
+
+  /* ---------- Easter eggs ---------- */
+  {
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tEl=null,tT=0;
+    const toast=msg=>{if(!tEl){tEl=document.createElement('div');tEl.className='toast';tEl.setAttribute('role','status');document.body.appendChild(tEl)}
+      tEl.textContent=msg;requestAnimationFrame(()=>tEl.classList.add('on'));clearTimeout(tT);tT=setTimeout(()=>tEl.classList.remove('on'),4200)};
+
+    /* 1. Click the mustache logo 7 times: it turns gold and spins */
+    {
+      const brand=document.querySelector('nav .brand');let n=0,t0=0;
+      brand.addEventListener('click',()=>{const now=Date.now();if(now-t0>4000)n=0;t0=now;n++;
+        if(n===7){n=0;brand.classList.remove('gold');void brand.offsetWidth;brand.classList.add('gold');toast('Je bent een échte leeuw 🦁 De snor is nu van goud!')}});
+    }
+
+    /* 2. Type "visca barca": blaugrana mode with confetti */
+    {
+      let buf='',busy=false;
+      const roll=document.getElementById('roll');
+      const confetti=cv=>{const x=cv.getContext('2d'),d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.scale(d,d);
+        const cols=['#004d98','#a50044','#ffed02','#ffffff'],P=Array.from({length:170},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*6,c:cols[Math.random()*4|0]}));
+        const t0=performance.now();const step=t=>{x.clearRect(0,0,innerWidth,innerHeight);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+          if(t-t0<5500)requestAnimationFrame(step)};requestAnimationFrame(step)};
+      const go=()=>{if(busy)return;busy=true;
+        const old=roll.innerHTML;roll.innerHTML='VISCA EL BARÇA &nbsp;✦&nbsp; MÉS QUE UN CLUB &nbsp;✦&nbsp; '.repeat(6);
+        document.documentElement.classList.add('barca');
+        const fx=document.createElement('div');fx.className='barcafx';fx.innerHTML='<b>VISCA EL<br>BARÇA!</b>';
+        if(!calm){const cv=document.createElement('canvas');fx.prepend(cv);confetti(cv)}
+        document.body.appendChild(fx);
+        setTimeout(()=>{fx.style.opacity='0'},3200);setTimeout(()=>fx.remove(),4000);
+        setTimeout(()=>{document.documentElement.classList.remove('barca');roll.innerHTML=old;busy=false},10000)};
+      addEventListener('keydown',e=>{
+        if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;
+        if(e.key.length!==1)return;
+        buf=(buf+e.key.toLowerCase()).replace(/[^a-zç]/g,'').slice(-12);
+        if(/viscabar[cç]a$/.test(buf)){buf='';go()}
+      });
+    }
+
+    /* 3. Hidden mustache near "Op YouTube": find it to get the Snorzoeker badge on your leeuwenkaart */
+    {
+      const b=document.getElementById('hSnor');
+      let found=false;try{found=localStorage.getItem('snorzoeker')==='1'}catch(e){}
+      if(found)b.style.opacity='.5';
+      b.addEventListener('click',()=>{
+        if(found){toast('Deze snor had je al gevonden. Snorzoeker 🔍 staat op je leeuwenkaart.');return}
+        found=true;try{localStorage.setItem('snorzoeker','1')}catch(e){}
+        b.style.opacity='.5';
+        dispatchEvent(new Event('snorzoeker'));
+        toast('Je vond de geheime snor! 🔍 Je leeuwenkaart heeft nu de badge Snorzoeker.')});
+    }
   }
 
 }
