@@ -200,7 +200,57 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
   .final{gap:16px}
   .final .cta .btn{flex:1 1 100%}
   footer .wrap{flex-direction:column;align-items:flex-start}
+  .facts b{flex:none}
+  .livebar .wrap{flex-direction:column;align-items:stretch;text-align:center}
+  .livebar .lv{font-size:28px;justify-content:center}
+  .livebar .btn{width:100%}
+  .clips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .clip b{font-size:15px}
+  .sf{grid-template-columns:minmax(0,1fr)}
 }
+
+/* LIVE bar: only shown while Nabil is live */
+.livebar{background:var(--red);color:#fff;border-bottom:4px solid var(--ink)}
+.livebar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:14px;flex-wrap:wrap}
+.livebar .lv{display:flex;align-items:center;gap:14px;font:400 clamp(28px,4.4vw,52px)/1.05 var(--display);letter-spacing:.01em}
+.livebar .dot{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:livepulse 1.4s ease-out infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.livebar .btn{background:#fff;color:var(--red);font-size:19px;min-height:56px;padding:12px 28px}
+.livebar small{display:block;font:700 16px var(--text);opacity:.9;margin-top:4px}
+
+/* Clip wall */
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:18px;margin-top:22px}
+.clip{display:block;background:#fff;border:3px solid var(--ink);border-radius:18px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 var(--ink);transition:transform .12s}
+.clip:hover{transform:translateY(-3px)}
+.clip .ct{position:relative;aspect-ratio:16/9;background:var(--grey);border-bottom:3px solid var(--ink)}
+.clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip .len{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font:800 13px var(--text);padding:2px 7px;border-radius:6px}
+.clip .cm{padding:10px 12px 12px}
+.clip b{display:block;font-weight:900;line-height:1.25;font-size:16px}
+.clip span{color:var(--soft);font-size:14px;font-weight:700}
+.top1{position:absolute;left:8px;top:8px;background:var(--orange);color:var(--ink);font:900 13px var(--text);padding:2px 8px;border-radius:6px;border:2px solid var(--ink)}
+
+/* Mustache filter */
+.sf{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+.sfcanvas{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--ink)}
+.sfcanvas canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;cursor:grab;background:var(--grey)}
+.sfcanvas canvas:active{cursor:grabbing}
+.sfctl{display:grid;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+.sfctl label{font-weight:900;display:grid;gap:6px}
+.sfctl input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.sfctl .row{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.swatch[aria-pressed=true]{outline:3px solid var(--orange);outline-offset:2px}
+.sfctl .btn{width:100%}
+.sfnote{font-size:14px;color:var(--soft);margin:0}
+#sfFile{position:absolute;width:1px;height:1px;opacity:0}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:6px;justify-content:start}
+.mv{border:3px solid var(--ink);border-radius:12px;background:var(--orangel);font:900 20px var(--text);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);touch-action:manipulation;user-select:none}
+.mv:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.mv[data-dy="-1"]{grid-column:2;grid-row:1}
+.mv[data-dx="-1"]{grid-column:1;grid-row:2}
+.mv[data-dx="1"]{grid-column:3;grid-row:2}
+.mv[data-dy="1"]{grid-column:2;grid-row:3}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -210,13 +260,22 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
   </defs>
 </svg>
 
+<div class="livebar" id="liveBar" hidden>
+  <div class="wrap">
+    <div class="lv"><span class="dot" aria-hidden="true"></span><div>NABIL IS NU LIVE OP TWITCH<small id="liveTitle"></small></div></div>
+    <a class="btn" href="https://www.twitch.tv/nabilkasmilive">Kijk nu mee ↗</a>
+  </div>
+</div>
+
 <nav>
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache" fill="var(--ink)"/></svg>NabilKasmi<em>Live</em></a>
     <div class="links">
       <a href="#quiz" class="hide">Quiz</a>
       <a href="#streams">Streams</a>
-      <a href="#youtube">YouTube</a>
+      <a href="#clips" class="hide">Clips</a>
+      <a href="#snorfilter">Snorfilter</a>
+      <a href="#youtube" class="hide">YouTube</a>
       <a href="#socials" class="hide">Socials</a>
       <a href="https://www.twitch.tv/nabilkasmilive">Twitch ↗</a>
       <a class="donate" href="https://www.tipeeestream.com/nabilkasmirsb49/donation">Doneren</a>
@@ -279,6 +338,43 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
         <div class="bar" id="fBar" role="img" aria-label="5317 van 10000 volgers"><i id="fFill" style="width:53.2%"></i></div>
       </div>
       <p class="note" id="fNote">Cijfers van Twitch, stand 26 november 2026. Wordt elke dag bijgewerkt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="clips" hidden>
+  <div class="wrap">
+    <h2>Beste clips</h2>
+    <p class="sub">De meest bekeken momenten van de stream. Wordt automatisch bijgewerkt.</p>
+    <div class="clips" id="clipGrid"></div>
+    <a class="all" href="https://www.twitch.tv/nabilkasmilive/clips?filter=clips&range=all">Alle clips bekijken ↗</a>
+  </div>
+</section>
+
+<section class="band orange" id="snorfilter">
+  <div class="wrap">
+    <h2>Word een echte leeuw</h2>
+    <p class="sub">Zet de snor van Nabil op je eigen foto. Je foto blijft op je eigen toestel, er wordt niets geüpload.</p>
+    <div class="sf">
+      <div class="sfcanvas"><canvas id="sfCanvas" width="900" height="900" aria-label="Je foto met snor. Sleep de snor naar de juiste plek."></canvas></div>
+      <div class="sfctl">
+        <label class="btn org" for="sfFile" style="cursor:pointer">Kies een foto</label>
+        <input type="file" id="sfFile" accept="image/*">
+        <label for="sfSize">Grootte<input type="range" id="sfSize" min="10" max="90" value="38"></label>
+        <label for="sfRot">Draaien<input type="range" id="sfRot" min="-40" max="40" value="0"></label>
+        <div><b>Kleur</b><div class="row" id="sfColors" style="margin-top:6px"></div></div>
+        <div><b>Verplaatsen</b>
+          <div class="pad" style="margin-top:6px">
+            <button type="button" class="mv" data-dx="0" data-dy="-1" aria-label="Snor omhoog">▲</button>
+            <button type="button" class="mv" data-dx="-1" data-dy="0" aria-label="Snor naar links">◀</button>
+            <button type="button" class="mv" data-dx="1" data-dy="0" aria-label="Snor naar rechts">▶</button>
+            <button type="button" class="mv" data-dx="0" data-dy="1" aria-label="Snor omlaag">▼</button>
+          </div>
+        </div>
+        <p class="sfnote">Of sleep de snor met je vinger of muis naar de juiste plek.</p>
+        <button class="btn" type="button" id="sfSave">Download je foto</button>
+        <button class="btn alt" type="button" id="sfShare" hidden>Deel je foto</button>
+      </div>
     </div>
   </div>
 </section>
@@ -488,6 +584,111 @@ footer .fl{display:flex;flex-wrap:wrap;gap:4px 14px}
 
   const words=['LEKKER CHATTEN','GTA 6','ALLEEN ECHTE LEEUWEN','BARÇA WATCHPARTY','JULLIE BEPALEN','NABIL COMMUNITY'];
   document.getElementById('roll').innerHTML=words.map(w=>`${w} &nbsp;✦&nbsp; `).join('').repeat(4);
+
+  /* ---------- LIVE bar: data/live.json is written by the "Live-status" GitHub Action every ~5 min ---------- */
+  const liveBar=document.getElementById('liveBar'),liveTitle=document.getElementById('liveTitle');
+  const checkLive=()=>{
+    fetch('https://raw.githubusercontent.com/katnuf/nabilkasmilive/main/data/live.json?t='+Date.now(),{cache:'no-store'})
+      .then(r=>r.ok?r.json():null)
+      .then(d=>{
+        const on=!!(d&&d.live===true);
+        liveBar.hidden=!on;
+        liveTitle.textContent=on?[d.title,d.game].filter(Boolean).join(' · '):'';
+      }).catch(()=>{});
+  };
+  checkLive();setInterval(checkLive,120000);
+
+  /* ---------- Clip wall: data/clips.json is written by the "Streams bijwerken" GitHub Action ---------- */
+  fetch('data/clips.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    const list=d&&Array.isArray(d.clips)?d.clips.filter(c=>/^https:\/\//.test(c.url||'')):[];
+    if(!list.length)return;
+    const sec=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+    document.getElementById('clipGrid').innerHTML=list.slice(0,12).map((c,i)=>{
+      const img=/^https:\/\//.test(c.thumb||'')?`<img src="${escH(c.thumb)}" alt="" loading="lazy">`:'';
+      return `<a class="clip" href="${escH(c.url)}"><div class="ct">${img}${i===0?'<span class="top1">Meest bekeken</span>':''}<span class="len">${sec(Math.round(+c.duration||0))}</span></div><div class="cm"><b>${escH(c.title||'Clip')}</b><span>${Number(c.views||0).toLocaleString('nl-NL')} keer bekeken</span></div></a>`;
+    }).join('');
+    document.getElementById('clips').hidden=false;
+  }).catch(()=>{});
+
+  /* ---------- Mustache filter: everything happens on the visitor's device ---------- */
+  {
+    const cv=document.getElementById('sfCanvas'),cx=cv.getContext('2d');
+    const half=new Path2D('M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z');
+    const colors=[['#111111','Zwart'],['#5a3418','Bruin'],['#e3141b','Rood'],['#ff6a00','Oranje'],['#f4f4f4','Wit']];
+    const st={img:null,x:450,y:560,size:38,rot:0,color:'#111111'};
+    const sizeEl=document.getElementById('sfSize'),rotEl=document.getElementById('sfRot');
+    const drawPlaceholder=()=>{
+      const W=cv.width,H=cv.height;
+      const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ff8a2b');g.addColorStop(1,'#e3141b');
+      cx.fillStyle=g;cx.fillRect(0,0,W,H);
+      cx.fillStyle='#f2c29b';cx.beginPath();cx.ellipse(W/2,H*0.52,W*0.28,H*0.34,0,0,Math.PI*2);cx.fill();
+      cx.fillStyle='#2a1a12';cx.beginPath();cx.ellipse(W/2,H*0.26,W*0.29,H*0.13,0,Math.PI,0);cx.fill();
+      cx.fillStyle='#2a1a12';[[-1],[1]].forEach(([s])=>{cx.beginPath();cx.arc(W/2+s*W*0.1,H*0.47,W*0.022,0,Math.PI*2);cx.fill()});
+      cx.strokeStyle='#8a4a2a';cx.lineWidth=W*0.012;cx.lineCap='round';cx.beginPath();cx.arc(W/2,H*0.66,W*0.07,0.15*Math.PI,0.85*Math.PI);cx.stroke();
+      cx.fillStyle='#fff';cx.font=`800 ${Math.round(W*0.045)}px Nunito, sans-serif`;cx.textAlign='center';cx.fillText('Kies een foto om te beginnen',W/2,H*0.95);
+    };
+    const draw=()=>{
+      const W=cv.width,H=cv.height;
+      cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);
+      if(st.img)cx.drawImage(st.img,0,0,W,H);else drawPlaceholder();
+      const w=W*st.size/100,s=w/184;
+      cx.save();cx.translate(st.x,st.y);cx.rotate(st.rot*Math.PI/180);cx.scale(s,s);
+      cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=10;cx.shadowOffsetY=4;
+      cx.fillStyle=st.color;cx.fill(half);cx.scale(-1,1);cx.fill(half);cx.restore();
+      if(st.img){
+        const fs=Math.max(14,Math.round(W*0.028)),txt='nabilkasmilive.nl';
+        cx.font=`900 ${fs}px Nunito, sans-serif`;const tw=cx.measureText(txt).width;
+        const px=W-tw-fs*1.4,py=H-fs*1.2;
+        cx.fillStyle='rgba(227,20,27,.92)';cx.beginPath();cx.roundRect(px-fs*0.6,py-fs*1.05,tw+fs*1.2,fs*1.5,fs*0.75);cx.fill();
+        cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(txt,px,py);
+      }
+    };
+    document.getElementById('sfColors').innerHTML=colors.map(([c,n],i)=>`<button type="button" class="swatch" style="background:${c}" aria-label="${n}" aria-pressed="${i===0}" data-c="${c}"></button>`).join('');
+    document.getElementById('sfColors').addEventListener('click',e=>{
+      const b=e.target.closest('.swatch');if(!b)return;
+      st.color=b.dataset.c;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();
+    });
+    sizeEl.addEventListener('input',()=>{st.size=+sizeEl.value;draw()});
+    rotEl.addEventListener('input',()=>{st.rot=+rotEl.value;draw()});
+    document.getElementById('sfFile').addEventListener('change',e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      const url=URL.createObjectURL(f),im=new Image();
+      im.onload=()=>{
+        const max=1080,k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+        cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+        st.img=im;st.x=cv.width/2;st.y=cv.height*0.6;st.size=+sizeEl.value;draw();
+      };
+      im.src=url;
+    });
+    /* arrow buttons: tap moves a little, hold keeps moving */
+    let mvTimer=null;
+    const nudge=(dx,dy)=>{const step=Math.max(2,Math.round(Math.min(cv.width,cv.height)*0.012));st.x=Math.min(cv.width,Math.max(0,st.x+dx*step));st.y=Math.min(cv.height,Math.max(0,st.y+dy*step));draw()};
+    document.querySelectorAll('.mv').forEach(b=>{
+      const dx=+b.dataset.dx,dy=+b.dataset.dy;
+      const startMv=e=>{e.preventDefault();nudge(dx,dy);clearInterval(mvTimer);mvTimer=setInterval(()=>nudge(dx,dy),60)};
+      const endMv=()=>{clearInterval(mvTimer);mvTimer=null};
+      b.addEventListener('pointerdown',startMv);
+      ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,endMv));
+      b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nudge(dx,dy)}});
+    });
+    let drag=null;
+    const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',e=>{const [px,py]=pos(e);drag=[px-st.x,py-st.y];cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!drag)return;const [px,py]=pos(e);st.x=px-drag[0];st.y=py-drag[1];draw()});
+    const stop=()=>{drag=null};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+    const getBlob=()=>new Promise(res=>cv.toBlob(res,'image/png'));
+    document.getElementById('sfSave').addEventListener('click',async()=>{
+      const b=await getBlob();if(!b)return;
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='echte-leeuw.png';document.body.appendChild(a);a.click();a.remove();
+    });
+    const shareBtn=document.getElementById('sfShare');
+    try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]}))shareBtn.hidden=false}catch(e){}
+    shareBtn.addEventListener('click',async()=>{
+      const b=await getBlob();if(!b)return;
+      try{await navigator.share({files:[new File([b],'echte-leeuw.png',{type:'image/png'})],title:'Ik ben een echte leeuw',text:'Gemaakt op nabilkasmilive.nl'})}catch(e){}
+    });
+    document.fonts&&document.fonts.ready.then(draw);draw();
+  }
 
 }
 </script>
