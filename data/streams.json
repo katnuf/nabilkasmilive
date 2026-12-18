@@ -2,32 +2,46 @@
   "updated": "2026-12-18",
   "streams": [
     {
+      "id": "2961541238",
+      "title": "GAMEN MET ANAS!!!",
+      "date": "2026-12-17",
+      "duration": "1:43",
+      "views": 1353
+    },
+    {
+      "id": "2960661840",
+      "title": "EERSTE STREAM MET NIEUWE SETUP!!!",
+      "date": "2026-12-16",
+      "duration": "2:50",
+      "views": 1143
+    },
+    {
       "id": "2959993400",
       "title": "TEST STREAM MET ANAS!!!",
       "date": "2026-12-16",
       "duration": "0:19",
-      "views": 167
+      "views": 171
     },
     {
       "id": "2950336287",
       "title": "CHALLENGES DOEN MET RANIA!!!",
       "date": "2026-12-05",
       "duration": "1:40",
-      "views": 2001
+      "views": 2003
     },
     {
       "id": "2949176687",
       "title": "STATIEF KAPOT CAM KAPOT MAAR IK FIX ALLES!",
       "date": "2026-12-04",
       "duration": "2:41",
-      "views": 4735
+      "views": 4736
     },
     {
       "id": "2942409371",
       "title": "3 CADEAUS GEKOCHT VOOR MEZELF!",
       "date": "2026-11-27",
       "duration": "1:43",
-      "views": 628
+      "views": 629
     },
     {
       "id": "2941561619",
@@ -42,22 +56,6 @@
       "date": "2026-11-24",
       "duration": "1:47",
       "views": 589
-    },
-    {
-      "id": "2936605277",
-      "title": "GTA6!",
-      "game": "Lekker chatten",
-      "date": "2026-11-21",
-      "duration": "3:54",
-      "views": 1535
-    },
-    {
-      "id": "2935350523",
-      "title": "VOOR HET EERST GTA6!",
-      "game": "Grand Theft Auto VI",
-      "date": "2026-11-20",
-      "duration": "5:07",
-      "views": 996
     }
   ]
 }
