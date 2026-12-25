@@ -2,7 +2,7 @@ import { ready, auth, db, isAdmin } from './kasmi.js';
 import { GAMES } from '../games/games.js';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
-  sendPasswordResetEmail, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
+  sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
   doc, collection, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp
@@ -83,8 +83,9 @@ function onthoud() {
 /* ---------- account ---------- */
 async function stuurMail(user) {
   auth.languageCode = 'nl';
-  try { await sendEmailVerification(user, { url: location.origin + location.pathname }); }
-  catch (e) { if (!/continue-uri/.test(e.code)) throw e; await sendEmailVerification(user); }
+  /* De mail begint met 'Hallo <displayName>'. */
+  if (user.displayName !== 'strijder') await updateProfile(user, { displayName: 'strijder' });
+  await sendEmailVerification(user);
 }
 async function maakProfiel(user, f) {
   const username = f.username.value.trim(), lower = username.toLowerCase(), b = writeBatch(db);

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bevestigen – NabilKasmiLive</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#121212;--soft:#4a4a4a;--orange:#ff6a00;--orangel:#fff0e3;--red:#e3141b;--grey:#f1f1f1;--ok:#3ccf5b;--display:"Lilita One",Impact,"Arial Black",sans-serif;--text:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.5 var(--text);background:#3a3a3c linear-gradient(120deg,#2b2b2d,#8d8f93 30%,#e9eaec 45%,#5d5f63 60%,#cfd1d4 80%,#3a3a3c) fixed}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:28px}h3{font-size:21px}p{margin:0}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+nav{background:#fff;border-bottom:4px solid var(--ink)}
+nav>div{max-width:1000px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 22px var(--display)}
+.brand svg{width:48px;height:24px}.brand em{font-style:normal;color:var(--red)}
+.me{display:flex;align-items:center;gap:8px}
+.me button{white-space:nowrap;background:var(--grey);border:0;border-radius:999px;font:800 15px var(--text);padding:8px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
+main{max-width:1000px;margin:auto;padding:clamp(20px,5vw,48px) 16px}
+.box{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 7px 0 var(--ink);display:grid;gap:18px}
+.small{max-width:500px;margin:auto}
+form{display:grid;gap:14px}
+label{font-weight:900;display:grid;gap:5px}
+label small,.hint{font-weight:700;font-size:14px;color:var(--soft)}
+input:not([type=file]):not([type=checkbox]){font:700 17px var(--text);padding:11px 14px;border:3px solid var(--ink);border-radius:12px;min-height:50px;width:100%;background:#fff;color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:9px 22px;border-radius:999px;border:3px solid var(--ink);background:var(--red);color:#fff;font:900 17px var(--text);text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.alt{background:#fff;color:var(--ink)}.btn.org{background:var(--orange);color:var(--ink)}.btn.ok{background:var(--ok);color:var(--ink)}
+.btn.s{min-height:44px;padding:6px 16px;font-size:15px;box-shadow:0 3px 0 var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.link{background:none;border:0;padding:8px 0;font:800 16px var(--text);text-decoration:underline;cursor:pointer;color:var(--ink);text-align:left}
+.msg{border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:800;background:var(--orangel)}
+.msg.err{background:var(--red);color:#fff}
+.av{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;background:var(--orange);display:grid;place-items:center;font:400 20px var(--display);flex:none;overflow:hidden}
+.av.big{width:92px;height:92px;font-size:40px}
+.stack{display:grid;gap:22px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:16px}
+.g{border:3px solid var(--ink);border-radius:20px;padding:18px;background:var(--orangel);display:grid;gap:12px;align-content:space-between}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:20px}
+.pl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.pl li{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:16px;padding:8px 10px;flex-wrap:wrap}
+.pl b{flex:1 1 7em;overflow-wrap:anywhere}
+.pl .none{border-style:dashed;color:var(--soft);font-weight:700;padding:14px}
+.big{font:400 clamp(34px,7vw,60px)/1.05 var(--display)}
+.live{justify-self:start;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:900}
+iframe{width:100%;height:min(780px,82vh);border:3px solid var(--ink);border-radius:18px;background:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input[type=file]:focus-visible+label{outline:3px solid var(--orange);outline-offset:3px}
+@media(max-width:480px){.me .lang{display:none}.me button{padding:8px 11px;text-transform:capitalize}.brand svg{display:none}.brand{font-size:20px}form .btn{width:100%}}
+</style>
+</head>
+<body>
+<nav><div>
+  <a class="brand" href="./"><svg viewBox="-100 -34 200 64" aria-hidden="true"><path id="h" d="M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z"/><use href="#h" transform="scale(-1,1)"/></svg><span>NabilKasmi<em>Live</em></span></a>
+</div></nav>
+<main>
+  <div class="box small" role="status" aria-live="polite">
+    <h1 id="kop">Even checken…</h1>
+    <p id="tekst">Dit duurt een paar tellen.</p>
+    <form id="nieuwpw" hidden>
+      <label>Nieuw wachtwoord<small>Minimaal 8 tekens</small><input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn">Opslaan</button>
+    </form>
+    <a class="btn" id="verder" href="account.html" hidden>Naar je account</a>
+  </div>
+</main>
+<script type="module" src="js/bevestig.js"></script>
+</body>
+</html>
