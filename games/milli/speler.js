@@ -1,0 +1,95 @@
+// Kant van de kijker. Nabil bepaalt alles: het goede antwoord komt hier pas binnen na het onthullen.
+export default function (spel) {
+  let naam = 'Jij'; try { naam = JSON.parse(localStorage.getItem('kasmiMe')).username || naam; } catch { }
+  let stream, peer, conn, call, hostId = null, S = null, kies = null, laatst = 0, klaar = false, mag = true, tm;
+  const fout = t => { $('foutS').textContent = t; $('foutS').hidden = !t; };
+  const send = m => { if (conn?.open) conn.send(m); };
+  const tekst = (id, t) => { $(id).textContent = t || ''; $(id).hidden = !t; };
+  $('laden').hidden = true; $('formS').hidden = false;
+  $('vSpeler').muted = true; $('vSpeler').classList.add('spiegel');
+
+  // Alleen Nabil kan de stand schrijven, dus dit adres is echt van hem.
+  spel.stand(s => { const id = typeof s?.peer === 'string' ? s.peer : null; if (id === hostId) return; hostId = id; if (peer?.open) maakConn(); });
+
+  const bewaak = () => stream.getTracks().forEach(t => t.addEventListener('ended', camWeg));
+  function camWeg() {
+    send({ t: 'cam', ok: false }); tekst('pSpeler', 'Je camera of microfoon staat uit');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'knop s'; b.textContent = 'Zet weer aan';
+    b.onclick = async () => {
+      try { stream.getTracks().forEach(t => t.stop()); stream = await openCam(); bewaak(); $('vSpeler').srcObject = stream; tekst('pSpeler', ''); send({ t: 'cam', ok: true }); }
+      catch (e) { meld(camFout(e)); }
+    };
+    $('pSpeler').append(b);
+  }
+
+  $('formS').addEventListener('submit', async e => {
+    e.preventDefault(); fout(''); wakeAudio(); volScherm(); $('meeS').disabled = true;
+    try { stream = await openCam(); } catch (err) { $('meeS').disabled = false; return fout(camFout(err)); }
+    bewaak(); $('start').hidden = true; $('zaal').hidden = false; $('vSpeler').srcObject = stream; $('nSpeler').textContent = naam;
+    wacht('Nabil zet de studio klaar…', ''); verbind();
+  });
+
+  function wacht(t, links) {
+    S = null; prev = null; kies = null; tekst('pNabil', links);
+    drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }, 'speler');
+    $('vraag').textContent = t; $('zeker').hidden = $('opnieuw').hidden = true;
+  }
+  function verbind() {
+    peer = new Peer(MILLI.broker);
+    peer.on('open', async id => {
+      // Via het account doorgeven welk adres van mij is, zodat Nabil zeker weet wie ik ben.
+      try { await spel.stuurZet('peer', id); } catch (e) { console.error(e); meld('Je doet niet (meer) mee aan dit spel.'); return; }
+      if (hostId) maakConn();
+    });
+    peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
+    peer.on('error', e => { if (peer.destroyed) setTimeout(verbind, 4000); else if (e.type === 'peer-unavailable') opnieuw(); });
+    peer.on('call', c => {
+      if (c.peer !== hostId) return c.close();   // alleen Nabil mag bellen
+      call?.close(); call = c; c.answer(stream);
+      c.on('stream', s => { $('vNabil').srcObject = s; $('vNabil').play().catch(() => { }); tekst('pNabil', ''); });
+    });
+  }
+  function maakConn() {
+    clearTimeout(tm); const oud = conn; conn = null; try { oud?.close(); } catch { }
+    if (!hostId || !mag) return;
+    const c = conn = peer.connect(hostId, { reliable: true });
+    tm = setTimeout(() => { if (c === conn && !c.open) opnieuw(); }, 20000);
+    c.on('open', () => { clearTimeout(tm); laatst = Date.now(); if (!klaar) c.send({ t: 'join' }); });
+    c.on('data', m => { if (c === conn) ontvang(m); });
+    c.on('close', () => { if (c === conn) opnieuw(); });
+  }
+  function opnieuw() {
+    if (!mag) return; if (S && !klaar) tekst('pNabil', 'Verbinding weg, we proberen het opnieuw…');
+    clearTimeout(tm); tm = setTimeout(() => { if (peer.open) maakConn(); else opnieuw(); }, 3000);
+  }
+  setInterval(() => { if (!conn?.open) return; send({ t: 'hi' }); if (Date.now() - laatst > 20000) { laatst = Date.now(); opnieuw(); } }, 4000);
+  addEventListener('pagehide', () => { try { conn?.close(); } catch { } });
+
+  function ontvang(m) {
+    laatst = Date.now();
+    if (m.t === 'weg') { mag = false; conn.close(); call?.close(); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', ''); $('vNabil').srcObject = null; return; }
+    if (m.t === 'queue') { klaar = false; wacht(m.n > 1 ? `Je bent nummer ${m.pos} van ${m.n}. Blijf hier!` : 'Blijf hier, je kunt zo aan de beurt zijn!', 'Nabil kiest wie er speelt'); }
+    if (m.t === 'S') {
+      klaar = false; if (m.S.naam) $('nSpeler').textContent = m.S.naam;
+      tekst('pNabil', $('vNabil').srcObject ? '' : 'Nabil komt in beeld…');
+      if (!S || S.nr !== m.S.nr || S.phase !== m.S.phase || m.S.busy) kies = null;
+      S = m.S; soundFor(S); teken();
+    }
+    if (m.t === 'klaar') { klaar = true; teken(); call?.close(); call = null; $('vNabil').srcObject = null; tekst('pNabil', 'Bedankt voor het spelen!'); }
+  }
+  function teken() {
+    if (!S) return; drawBoard(S, 'speler');
+    document.querySelectorAll('.opt').forEach((b, i) => { if (S.phase === 'q') b.classList.toggle('sel', kies === i); });
+    $('zeker').hidden = kies === null;
+    if (kies !== null) $('zekerT').textContent = kies === 'stop' ? `Stoppen met ${nl(verdiend(S.right))} snorren?` : typeof kies === 'string' ? `${LIFES.find(l => l[0] === kies)[1]} gebruiken?` : `Is ${LET[kies]} je definitieve antwoord?`;
+    $('opnieuw').hidden = !klaar;
+  }
+  $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { kies = +b.dataset.i; teken(); } });
+  $('lifes').addEventListener('click', e => { const b = e.target.closest('.life'); if (b && !b.disabled) { kies = b.dataset.k; teken(); } });
+  $('zNee').onclick = () => { kies = null; teken(); };
+  $('zJa').onclick = () => {
+    if (kies === 'stop') send({ t: 'stop' }); else if (typeof kies === 'number') send({ t: 'pick', i: kies, q: S.nr }); else send({ t: 'life', k: kies, q: S.nr });
+    kies = null; $('zeker').hidden = true;
+  };
+  $('opnieuw').onclick = () => { klaar = false; if (conn?.open) send({ t: 'join' }); else maakConn(); };
+}

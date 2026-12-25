@@ -200,7 +200,7 @@ function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 function frame(host) {
   if (live?.status !== 'playing' || !/^games\/[a-z0-9-]+\/$/.test(live.url || '')) return null;
   const src = live.url + '?sid=' + encodeURIComponent(live.sid);
-  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen' }); f.src = src; f.dataset.src = src; return f;
+  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; return f;
 }
 function plaatsFrame(plek) {
   const n = frame(), oud = plek.firstElementChild;
@@ -213,6 +213,8 @@ function vakken(v) {
   return [v.children[0], v.children[1]];
 }
 
+const logo = g => /^games\/[a-z0-9-]+\/[a-z0-9-]+\.(webp|png|svg)$/.test(g?.logo || '') ? el('img', { class: 'logo', src: g.logo, alt: g.title }) : null;
+
 /* ---------- kijker ---------- */
 function tekenKijker() {
   const [info, spel] = vakken($('v-kijker')), uid = auth.currentUser?.uid; if (!uid) return;
@@ -220,7 +222,7 @@ function tekenKijker() {
   const weg = () => knop('Toch niet meedoen', 'alt s', () => deleteDoc(ref));
   if (!live) uit.push(el('h1', {}, 'Hoi ' + profiel.username + '!'), el('p', {}, 'Er staat nu geen spel klaar. Laat deze pagina open: zodra Nabil een spel start, zie je het hier vanzelf.'), el('div', { class: 'row' }, el('a', { class: 'btn', href: 'https://www.twitch.tv/nabilkasmilive' }, 'Kijk op Twitch')));
   else {
-    uit.push(el('span', { class: 'live' }, live.status === 'playing' ? 'Spel is bezig' : 'Nieuw spel'), el('div', { class: 'big' }, live.title));
+    uit.push(el('span', { class: 'live' }, live.status === 'playing' ? 'Spel is bezig' : 'Nieuw spel'), logo(live) || el('div', { class: 'big' }, live.title));
     if (live.desc) uit.push(el('p', {}, live.desc));
     if (!mijn) uit.push(live.open
       ? el('div', { class: 'row' }, knop('Join game', '', () => setDoc(ref, { username: profiel.username, photo: profiel.photo, status: 'pending', at: serverTimestamp() })))
@@ -237,7 +239,7 @@ function tekenKijker() {
 /* ---------- admin ---------- */
 const liveRef = () => doc(db, 'state', 'live');
 const nieuwSid = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => b.toString(16).padStart(2, '0')).join('');
-const launch = g => setDoc(liveRef(), { sid: nieuwSid(), gameId: g.id, title: g.title, desc: g.desc || '', url: g.url || '', status: 'lobby', open: true, at: serverTimestamp() });
+const launch = g => setDoc(liveRef(), { sid: nieuwSid(), gameId: g.id, title: g.title, desc: g.desc || '', url: g.url || '', logo: g.logo || '', status: 'lobby', open: true, at: serverTimestamp() });
 const zet = (p, status) => updateDoc(doc(db, 'sessions', live.sid, 'players', p.uid), { status });
 async function iedereen(lijst) {
   for (let i = 0; i < lijst.length; i += 400) { const b = writeBatch(db); lijst.slice(i, i + 400).forEach(p => b.update(doc(db, 'sessions', live.sid, 'players', p.uid), { status: 'accepted' })); await b.commit(); }
@@ -254,7 +256,7 @@ function tekenAdmin() {
     const naam = el('input', { id: 'eigen', maxLength: 60, placeholder: 'Bijvoorbeeld: Fortnite met kijkers' });
     v.replaceChildren(el('div', { class: 'box' }, el('h1', {}, 'Kies een spel'), el('p', {}, 'Launch een spel en je kijkers zien meteen de knop Join game.'),
       el('div', { class: 'games' },
-        ...GAMES.map(g => el('div', { class: 'g' }, el('div', {}, el('h3', {}, g.title), el('p', {}, g.desc), !g.url && el('p', { class: 'hint' }, 'Het spelscherm volgt nog. Joinen en accepteren werkt al.')), knop('Launch', '', () => launch(g)))),
+        ...GAMES.map(g => el('div', { class: 'g' }, el('div', {}, logo(g), el('h3', {}, g.title), el('p', {}, g.desc), !g.url && el('p', { class: 'hint' }, 'Het spelscherm volgt nog. Joinen en accepteren werkt al.')), knop('Launch', '', () => launch(g)))),
         el('div', { class: 'g' }, el('label', {}, el('span', {}, 'Eigen spel'), naam), knop('Launch', 'org', () => { if (!naam.value.trim()) throw nl('Vul eerst een naam in voor je spel.'); return launch({ id: 'eigen', title: naam.value.trim() }); }))),
       el('div', { class: 'row' }, knop('Bekijk als kijker', 'alt s', () => { alsKijker = true; return route(); }))));
     return;
