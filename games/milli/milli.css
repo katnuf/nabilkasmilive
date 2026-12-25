@@ -102,6 +102,15 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .regen{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}.regen svg{position:absolute;top:-60px;animation:val 3.6s linear both}
 @keyframes val{to{transform:translateY(112vh) rotate(380deg)}}
 @media(max-width:1000px){.zaal:has(.regie:not([hidden])){flex-direction:column;justify-content:start}.zaal:has(.regie:not([hidden])) .stage{width:100vw}.regie{width:100%;max-height:none}}
+#klaarzone{left:calc(12*var(--u));width:calc(55*var(--u));top:calc(28.6*var(--u));display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;align-items:center;z-index:5;background:#1c0800f5;border:calc(.3*var(--u)) solid var(--goud);border-radius:calc(2*var(--u));padding:calc(1.6*var(--u));box-shadow:0 0 calc(4*var(--u)) #ff7a00}
+#klaarzone b{flex:1 1 100%;text-align:center;font-size:calc(2.6*var(--u))}#klaarzone .knop{font-size:calc(2.2*var(--u));min-height:calc(5.4*var(--u));padding:0 calc(3*var(--u))}
+/* Vergroot: het spel vult het hele scherm, regie wordt een balk bovenin */
+.groot .zaal .stage,.groot .zaal:has(.regie:not([hidden])) .stage{width:min(100vw,177.78dvh)}
+.groot .zaal,.groot .zaal:has(.regie:not([hidden])){flex-direction:row;justify-content:center}
+.groot .regie{position:fixed;top:6px;left:39.5vw;transform:translateX(-50%);width:max-content;max-width:72vw;padding:4px 10px;border-radius:99px;background:#1a0a03d9;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s;overflow:visible}
+.groot.muis .regie,.groot .regie:focus-within{opacity:1;pointer-events:auto}
+.groot .regie>:not(#knoppen){display:none}.groot #knoppen{flex-wrap:nowrap;white-space:nowrap}.groot #knoppen .knop{flex:none}.groot #knoppen .kl{min-width:52px}.groot #knoppen select{width:auto}
+.groot:not(.muis){cursor:none}.groot:not(.muis) .vol{opacity:0}
 /* Telefoon rechtop */
 @media(max-width:700px) and (orientation:portrait){
 .start{grid-template-columns:minmax(0,1fr);align-content:center;padding:20px 16px}.start img{width:min(72%,300px)}.glas{padding:20px}

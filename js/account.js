@@ -200,13 +200,20 @@ function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 function frame(host) {
   if (live?.status !== 'playing' || !/^games\/[a-z0-9-]+\/$/.test(live.url || '')) return null;
   const src = live.url + '?sid=' + encodeURIComponent(live.sid);
-  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; return f;
+  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; return f;
 }
 function plaatsFrame(plek) {
   const n = frame(), oud = plek.firstElementChild;
   if (n && oud?.dataset.src === n.dataset.src) return;
-  plek.replaceChildren(...(n ? [n] : []));
+  plek.replaceChildren(...(n ? [n] : [])); heel(true);
 }
+/* Het spel vult het hele venster. Het spel zelf kan naarLobby() aanroepen. */
+function heel(aan) {
+  const f = document.querySelector('iframe'); f?.classList.toggle('heel', aan);
+  document.body.classList.toggle('speelt', !!f && aan); $('terugSpel').hidden = !f || aan;
+}
+window.naarLobby = () => { heel(false); scrollTo(0, 0); };
+$('terugSpel').onclick = () => heel(true);
 function vakken(v) {
   if (!v.firstElementChild?.dataset.vak) v.replaceChildren(el('div', { class: 'stack' }), el('div', {}));
   v.children[0].dataset.vak = '1';
@@ -233,7 +240,7 @@ function tekenKijker() {
   }
   if (admin) uit.push(el('div', { class: 'row' }, knop('Terug naar admin', 'alt s', () => { alsKijker = false; return route(); })));
   info.replaceChildren(...uit.filter(Boolean));
-  if (mijn?.status === 'accepted') plaatsFrame(spel); else spel.replaceChildren();
+  if (mijn?.status === 'accepted') plaatsFrame(spel); else { spel.replaceChildren(); heel(false); }
 }
 
 /* ---------- admin ---------- */
@@ -251,7 +258,7 @@ function lijstje(titel, lijst, leeg, acties) {
 function tekenAdmin() {
   const v = $('v-admin');
   if (!live) {
-    if (v.dataset.mode === 'kies') return; /* niet overschrijven terwijl je typt */
+    if (v.dataset.mode === 'kies') return; setTimeout(() => heel(false)); /* niet overschrijven terwijl je typt */
     v.dataset.mode = 'kies';
     const naam = el('input', { id: 'eigen', maxLength: 60, placeholder: 'Bijvoorbeeld: Fortnite met kijkers' });
     v.replaceChildren(el('div', { class: 'box' }, el('h1', {}, 'Kies een spel'), el('p', {}, 'Launch een spel en je kijkers zien meteen de knop Join game.'),

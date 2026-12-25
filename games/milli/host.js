@@ -6,8 +6,7 @@ export default async function (spel) {
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
-  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = false;
-  const fout = t => { $('foutH').textContent = t; $('foutH').hidden = !t; };
+  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true;
   const st = (id, ok, t) => { $(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); $(id).textContent = t; };
 
   // Vragenlijst openen met de regiecode
@@ -18,47 +17,84 @@ export default async function (spel) {
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(B.iv) }, key, b(B.d))));
   }
 
-  // Startscherm
+  // Camera en microfoon van Nabil. Is de camera bezet (OBS, Streamlabs), dan de volgende proberen, anders alleen geluid.
   const lijst = async () => {
     try {
       for (const d of await navigator.mediaDevices.enumerateDevices()) {
         const sel = d.kind === 'videoinput' ? $('cam') : d.kind === 'audioinput' ? $('mic') : null;
         if (sel && d.deviceId && d.label && ![...sel.options].some(o => o.value === d.deviceId)) sel.add(new Option(d.label, d.deviceId));
       }
-      const o = ls.get('milli.host') || {}; for (const k of ['cam', 'mic']) if ([...$(k).options].some(x => x.value === o[k])) $(k).value = o[k];
     } catch { }
   };
-  { const o = ls.get('milli.host') || {}; if (o.pw) $('pw').value = o.pw; if (o.relay === false) $('relay').checked = false; for (const k of ['tu', 'tn', 'tw']) $(k).value = o[k] || ''; if (!o.tu) $('tu').value = MILLI.turn; if (!o.tn) document.querySelector('#formH details').open = true; lijst(); }
-  $('laden').hidden = true; $('formH').hidden = false; $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
-  const kant = () => { koppel(); if (stream) rij(); };
-  spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
-
-  $('formH').addEventListener('submit', async e => {
-    e.preventDefault(); fout(''); wakeAudio(); volScherm(); $('meeH').disabled = true;
-    if ($('relay').checked && !($('tn').value.trim() && $('tw').value)) { $('meeH').disabled = false; document.querySelector('#formH details').open = true; $('tn').focus(); return fout('Vul eerst de TURN-gebruikersnaam en het TURN-wachtwoord van metered.ca in. Zonder die gegevens kunnen spelers niet verbinden.'); }
-    try { bank = await open($('pw').value); } catch { $('meeH').disabled = false; return fout('Deze regiecode klopt niet.'); }
-    try { stream = await openCam($('cam').value, $('mic').value); } catch (err) { $('meeH').disabled = false; await lijst(); return fout(camFout(err) + (err?.name === 'NotReadableError' ? ' Gebruik je OBS? Start daar de virtuele camera en kies hier OBS Virtual Camera.' : '')); }
-    const o = { cam: $('cam').value, mic: $('mic').value, relay: $('relay').checked, tu: $('tu').value.trim(), tn: $('tn').value.trim(), tw: $('tw').value.trim() };
-    if ($('onth').checked) o.pw = $('pw').value; ls.set('milli.host', o); lijst();
-    $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; $('vNabil').srcObject = stream;
-    G = ss.get(SK);
-    if (G?.vote?.open) sluitStem(true);
-    if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
-    const servers = o.tu && o.tn ? [{ urls: o.tu.split(/[\s,]+/), username: o.tn, credential: o.tw }] : peerjs.util.defaultConfig.iceServers;
-    const config = { iceServers: servers, iceTransportPolicy: o.relay ? 'relay' : 'all' };
-    ipTest(config, o.relay); start(config); chat(); teken();
+  async function pakCam() {
+    const o = ls.get('milli.host') || {}, md = navigator.mediaDevices;
+    let s; try { s = await openCam(o.cam, o.mic); } catch (e) {
+      if (e?.name === 'NotAllowedError') throw e;
+      const au = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      const a = await md.getUserMedia({ audio: { ...au, ...(o.mic ? { deviceId: { exact: o.mic } } : {}) } }).catch(() => md.getUserMedia({ audio: au }));
+      let v; for (const d of (await md.enumerateDevices()).filter(d => d.kind === 'videoinput')) { try { v = await md.getUserMedia({ video: { deviceId: { exact: d.deviceId }, width: { ideal: 960 }, height: { ideal: 540 } } }); break; } catch { } }
+      s = new MediaStream([...(v?.getTracks() || []), ...a.getTracks()]);
+    }
+    const nietMeer = stream; stream = s; $('vNabil').srcObject = s;
+    const beeld = s.getVideoTracks().length > 0; $('pNabil').textContent = beeld ? '' : 'Camera bezet'; $('pNabil').hidden = beeld;
+    if (!beeld) { $('camInst').open = true; meld('Je camera is in gebruik door een ander programma. Je geluid werkt wel. Zet in OBS of Streamlabs de virtuele camera aan en kies die bij Camera en microfoon.'); }
+    await lijst();
+    for (const [k, t] of [['cam', s.getVideoTracks()[0]], ['mic', s.getAudioTracks()[0]]]) { const id = t?.getSettings().deviceId; if ([...$(k).options].some(x => x.value === id)) $(k).value = id; }
+    if (act?.conn) bel(); nietMeer?.getTracks().forEach(t => t.stop());
+  }
+  const camStuk = e => { $('pNabil').textContent = 'Geen camera en microfoon'; $('pNabil').hidden = false; meld(camFout(e)); console.error(e); };
+  for (const k of ['cam', 'mic']) $(k).onchange = () => { ls.set('milli.host', { ...ls.get('milli.host'), cam: $('cam').value, mic: $('mic').value }); pakCam().catch(camStuk); };
+  $('groot').onclick = () => { wakeAudio(); vergroot(true); };
+  addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); document.activeElement?.blur(); ($('klaarzone').hidden ? document.querySelector('#knoppen .knop:not(.licht):not(.kl)') : document.querySelector('#klaarzone .knop'))?.click(); }
+    if (e.code === 'KeyV' && act?.conn) { zicht = !zicht; laatZien(); }
   });
+
+  // Openen: vragen uit de beveiligde instellingen, niks invullen
+  const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
+  $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
+  const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') L.push([]); else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
+  bank = lees((await spel.leesInstelling('milli'))?.vragen || '');
+  if (!bank) {
+    toon('formH');
+    await new Promise(ok => $('formH').addEventListener('submit', async e => {
+      e.preventDefault(); $('foutH').hidden = true; $('meeH').disabled = true;
+      try { bank = await open($('pw').value); await spel.zetInstelling('milli', { vragen: bank.map((l, i) => '# ' + (i + 1) + '\n' + l.map(q => q.join('|')).join('\n')).join('\n') }); ok(); }
+      catch (err) { console.error(err); $('foutH').textContent = bank ? 'Opslaan lukte niet. Probeer het opnieuw.' : 'Deze regiecode klopt niet.'; $('foutH').hidden = false; }
+      $('meeH').disabled = false;
+    }));
+  }
+  let turn = await spel.leesInstelling('turn');
+  if (!turn && !ls.get('milli.zonderIp')) {
+    toon('ipKeus');
+    await new Promise(ok => {
+      $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); };
+      $('ipDicht').onclick = () => toon('formT'); $('tTerug').onclick = () => toon('ipKeus');
+      $('formT').onsubmit = async e => { e.preventDefault(); turn = { tn: $('tn').value.trim(), tw: $('tw').value.trim() }; try { await spel.zetInstelling('turn', turn); ok(); } catch (err) { console.error(err); meld('Opslaan lukte niet. Probeer het opnieuw.'); } };
+    });
+  }
+  const kant = () => { koppel(); rij(); };
+  spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
+  $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
+  G = ss.get(SK);
+  if (G?.vote?.open) sluitStem(true);
+  if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
+  teken(); chat(); await pakCam().catch(camStuk);
+  const config = turn ? { iceServers: [{ urls: MILLI.turn.split(' '), username: turn.tn, credential: turn.tw }], iceTransportPolicy: 'relay' }
+    : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  ipTest(config, !!turn); start(config);
   addEventListener('beforeunload', e => { if (G && G.phase !== 'end') e.preventDefault(); });
 
   async function ipTest(config, relay) {
-    if (!relay) return st('stIp', false, 'IP-bescherming uit');
+    if (!relay) return st('stIp', null, 'IP-adres niet verborgen');
     let ok = false, pc;
     try {
       pc = new RTCPeerConnection(config); pc.createDataChannel('t');
       await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); });
     } catch { } pc?.close();
     st('stIp', ok, ok ? 'IP-bescherming werkt' : 'Tussenserver onbereikbaar');
-    if (!ok) meld('Spelers kunnen nu niet verbinden: de tussenserver die je IP-adres verbergt is onbereikbaar. Ververs en controleer de TURN-gebruikersnaam en het TURN-wachtwoord.');
+    if (!ok) meld('Spelers kunnen nu niet verbinden: de tussenserver die je IP-adres verbergt is onbereikbaar. Controleer je gegevens op dashboard.metered.ca.');
   }
 
   // Verbinding met spelers
@@ -111,12 +147,12 @@ export default async function (spel) {
   }, 4000);
 
   function bel() {
-    if (!act?.conn) return; act.call?.close();
+    if (!act?.conn || !stream) return; act.call?.close();
     const c = act.call = peer.call(act.conn.peer, stream); if (!c) return;
     $('pSpeler').textContent = 'Camera van de speler laden…'; $('pSpeler').hidden = false;
-    c.on('stream', s => { if (act?.call !== c) return; $('vSpeler').srcObject = s; $('vSpeler').play().catch(() => { }); laatZien(); });
+    c.on('stream', s => { if (act?.call !== c) return; $('vSpeler').srcObject = s; $('vSpeler').play().catch(() => { }); laatZien(); if (G?.phase === 'intro') setTimeout(() => { if (act?.call === c && G?.phase === 'intro') { trek(); bij(); } }, 1500); });
   }
-  function laatZien() { $('camS').classList.toggle('dicht', !zicht); $('vSpeler').muted = !zicht; const p = $('pSpeler'); if (!$('vSpeler').srcObject) return; p.hidden = zicht; if (!zicht) p.textContent = 'Nog verborgen voor de stream'; knoppen(); }
+  function laatZien() { $('camS').classList.toggle('dicht', !zicht); $('vSpeler').muted = !zicht; const p = $('pSpeler'); if (!$('vSpeler').srcObject) return; p.hidden = zicht; if (!zicht) p.textContent = 'Even verborgen'; knoppen(); }
 
   // Het spel
   const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op);
@@ -164,7 +200,7 @@ export default async function (spel) {
   }
   function einde(how) { sluitStem(true); if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; bij(); }
   function kies(x) {
-    if (G) return; queue = queue.filter(y => y !== x); act = x; zicht = false; prev = null; $('vSpeler').srcObject = null;
+    if (G) return; queue = queue.filter(y => y !== x); act = x; zicht = true; wakeAudio(); prev = null; $('vSpeler').srcObject = null;
     G = { uid: x.uid, naam: x.naam, right: 0, level: 0, nr: 0, phase: 'intro', q: null, sel: null, cam: true, vote: null, nabil: null, score: 0, lives: { ff: true, chat: true, nabil: true, pas: true } };
     laatZien(); bel(); rij(); bij();
   }
@@ -192,8 +228,11 @@ export default async function (spel) {
     const uit = spelers.filter(p => p.uid !== act?.uid && !queue.some(x => x.uid === p.uid)).map(p => p.username);
     $('nogUit').textContent = uit.length ? 'Nog geen camera aan: ' + uit.slice(0, 8).join(', ') + (uit.length > 8 ? ` en ${uit.length - 8} anderen` : '') : '';
     $('rijen').hidden = !!G; $('rijen').innerHTML = '';
+    const z = $('klaarzone'); z.hidden = !!G || !queue.length; z.innerHTML = '';
+    if (!z.hidden) { const h = document.createElement('b'); h.textContent = queue.length === 1 ? queue[0].naam + ' is er klaar voor!' : queue.length + ' spelers zijn er klaar voor!'; z.append(h);
+      queue.slice(0, 4).forEach(x => { const a = document.createElement('button'); a.type = 'button'; a.className = 'knop'; a.textContent = 'Start met ' + x.naam; a.onclick = () => kies(x); z.append(a); }); }
     queue.forEach(x => { const li = document.createElement('li'), s = document.createElement('span'), d = document.createElement('div'); s.textContent = x.naam;
-      const a = document.createElement('button'); a.type = 'button'; a.className = 'knop s'; a.textContent = 'Laat spelen'; a.onclick = () => kies(x); d.append(a); li.append(s, d); $('rijen').append(li); });
+      const a = document.createElement('button'); a.type = 'button'; a.className = 'knop s'; a.textContent = 'Start'; a.onclick = () => kies(x); d.append(a); li.append(s, d); $('rijen').append(li); });
     if (!G) knoppen();
   }
   function teken() {
@@ -207,7 +246,7 @@ export default async function (spel) {
     const k = $('knoppen'); k.innerHTML = ''; weg = false;
     const b = (t, f, c = '') => { const x = document.createElement('button'); x.type = 'button'; x.className = 'knop s ' + c; x.textContent = t; x.onclick = f; k.append(x); return x; };
     const p = t => { const x = document.createElement('b'); x.textContent = t; k.append(x); };
-    if (!G) return p(queue.length ? 'Kies wie er mag spelen.' : 'Accepteer spelers in de lobby. Wie zijn camera aanzet, komt hieronder te staan.');
+    if (!G) return p(queue.length ? 'Klik op Start.' : 'Wachten tot een speler zijn camera en geluid aanzet…');
     if (G.phase === 'intro') b('Start vraag 1', () => { trek(); bij(); });
     if (G.phase === 'q') {
       if (G.op) { p('De tijd is om!'); b(`Geef ${MILLI.extraSeconds} seconden extra`, () => { G.op = false; G.tLeft = MILLI.extraSeconds * 1000; bij(); }); b('Stop het spel', () => einde('tijd'), 'licht'); }

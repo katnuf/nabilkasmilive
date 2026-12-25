@@ -56,7 +56,9 @@ input:not([type=file]):not([type=checkbox]){font:700 17px var(--text);padding:11
 .logo{display:block;width:min(100%,340px);height:auto;margin:0 auto}
 .g .logo{width:min(100%,220px);margin-bottom:12px}
 .live{justify-self:start;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:900}
-iframe{width:100%;height:min(780px,82vh);border:3px solid var(--ink);border-radius:18px;background:#fff}
+iframe.heel{position:fixed;inset:0;z-index:50;width:100vw;height:100dvh;border:0;border-radius:0}
+body.speelt{overflow:hidden}
+iframe:not(.heel){width:100%;height:min(780px,82vh);border:3px solid var(--ink);border-radius:18px;background:#fff}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 input[type=file]:focus-visible+label{outline:3px solid var(--orange);outline-offset:3px}
 @media(max-width:480px){.me .lang{display:none}.me button{padding:8px 11px;text-transform:capitalize}.brand svg{display:none}.brand{font-size:20px}form .btn{width:100%}}
@@ -123,6 +125,7 @@ input[type=file]:focus-visible+label{outline:3px solid var(--orange);outline-off
 
   <div class="box" id="v-kijker" hidden></div>
   <div class="stack" id="v-admin" hidden></div>
+  <button type="button" class="btn" id="terugSpel" style="position:fixed;right:18px;bottom:18px;z-index:40" hidden>Terug naar het spel</button>
   <p class="msg small" id="msg" role="alert" style="margin-top:22px" hidden></p>
 </main>
 <script type="module" src="js/account.js"></script>

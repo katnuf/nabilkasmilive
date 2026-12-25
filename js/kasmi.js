@@ -36,6 +36,9 @@ export async function openSpel() {
     zetStand: data => setDoc(at('public', 'stand'), data),
     /* alleen voor de host, bijvoorbeeld het goede antwoord */
     leesGeheim: async () => { const s = await getDoc(at('secret', 'data')); return s.exists() ? s.data() : null; },
+    /* instellingen die voor elk spel blijven staan; alleen admins kunnen ze lezen en schrijven */
+    leesInstelling: async naam => { const s = await getDoc(doc(db, 'sessions', 'instellingen', 'secret', naam)); return s.exists() ? s.data() : null; },
+    zetInstelling: (naam, data) => setDoc(doc(db, 'sessions', 'instellingen', 'secret', naam), data),
     zetGeheim: data => setDoc(at('secret', 'data'), data),
     /* speler stuurt een zet of antwoord; alleen de speler zelf en de host kunnen die lezen */
     stuurZet: (type, value, n = 0) => setDoc(at('moves', uid), { type, value, n, at: serverTimestamp() }),

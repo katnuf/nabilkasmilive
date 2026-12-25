@@ -65,8 +65,18 @@ function drawBoard(S, role) {
   f(); if (S.vote?.open || S.timer?.run) tikT = setInterval(f, 250);
 }
 let tikT;
-$('vol').onclick = () => volScherm(true);
+$('vol').onclick = () => vergroot();
+document.querySelectorAll('[data-lobby]').forEach(b => { b.onclick = () => { vergroot(false); try { parent.naarLobby(); } catch { } }; });
 function volScherm(wissel) { try { if (document.fullscreenElement) { if (wissel) document.exitFullscreen(); } else document.documentElement.requestFullscreen?.().catch(() => { }); } catch { } }
+// Vergroot: alleen het spel in beeld, de regieknoppen verschijnen bovenin als je de muis beweegt.
+function vergroot(aan = !document.body.classList.contains('groot')) {
+  document.body.classList.toggle('groot', aan);
+  if (aan) { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); }
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('groot'); });
+let muisT; const muis = () => { document.body.classList.add('muis'); clearTimeout(muisT); muisT = setTimeout(() => document.body.classList.remove('muis'), 2500); };
+addEventListener('mousemove', muis); addEventListener('touchstart', muis);
 let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearTimeout(mt); const d = document.createElement('div'); d.className = 'melding'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); mt = setTimeout(() => d.remove(), 6000); };
 
 // Korte eigen geluidjes

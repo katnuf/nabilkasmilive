@@ -24,23 +24,30 @@
     <p class="fout" id="foutS" role="alert" hidden></p>
     <button class="knop" id="meeS">Camera en microfoon aan</button>
     <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoor je geen echo.</p>
+    <button type="button" class="knop s licht" data-lobby>Nu niet</button>
   </form>
 
+  <div class="glas" id="ipKeus" hidden>
+    <h1>Hoe wil je verbinden?</h1>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <button type="button" class="knop" id="ipZo">Zo starten</button>
+    <button type="button" class="knop licht" id="ipDicht">Mijn IP-adres verbergen</button>
+    <p class="tip">Je kiest dit één keer op deze computer.</p>
+  </div>
+  <form class="glas" id="formT" hidden>
+    <h1>IP-adres verbergen</h1>
+    <p>Maak een gratis account op dashboard.metered.ca, open TURN Server en maak een credential. Je vult dit één keer in.</p>
+    <label for="tn">Username<input type="password" id="tn" autocomplete="off" required></label>
+    <label for="tw">Password<input type="password" id="tw" autocomplete="off" required></label>
+    <button class="knop">Opslaan</button>
+    <button type="button" class="knop licht" id="tTerug">Terug</button>
+  </form>
   <form class="glas" id="formH" hidden>
-    <h1>Start de show</h1>
-    <label for="pw">Regiecode<input type="password" id="pw" autocomplete="current-password" required></label>
-    <label class="check" for="onth"><input type="checkbox" id="onth" checked><span>Onthoud op deze computer</span></label>
-    <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
-    <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
-    <details><summary>Verbinding en veiligheid</summary><div>
-      <label class="check" for="relay"><input type="checkbox" id="relay" checked><span>Verberg mijn IP-adres voor spelers (aanbevolen)</span></label>
-      <label for="tu">TURN-server<input type="text" id="tu" placeholder="turn:adres:poort" autocomplete="off" spellcheck="false"></label>
-      <label for="tn">TURN-gebruikersnaam<input type="text" id="tn" autocomplete="off" spellcheck="false"></label>
-      <label for="tw">TURN-wachtwoord<input type="password" id="tw" autocomplete="off"></label>
-      <p class="tip">Gratis via dashboard.metered.ca, onder TURN Server. Eén keer invullen, deze computer onthoudt het.</p>
-    </div></details>
+    <h1>Eén keer instellen</h1>
+    <p>Vul de regiecode van de vragenlijst in. Daarna hoeft dit nooit meer.</p>
+    <label for="pw">Regiecode<input type="password" id="pw" autocomplete="off" required></label>
     <p class="fout" id="foutH" role="alert" hidden></p>
-    <button class="knop" id="meeH">Start</button>
+    <button class="knop" id="meeH">Opslaan</button>
   </form>
 </main>
 
@@ -50,6 +57,7 @@
     <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b>Nabil</b></div>
     <div id="hulp" hidden></div>
     <aside class="bord"><div id="lifes"></div><ol id="ladder" aria-label="Snorrenladder"></ol></aside>
+    <div id="klaarzone" hidden></div>
     <div class="klok" id="klok" role="timer" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle id="ring" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="tijd"></b></div>
     <div class="zeker" id="zeker" hidden><span id="zekerT"></span><button type="button" class="knop s" id="zJa">Ja, definitief</button><button type="button" class="knop s licht" id="zNee">Nee, wacht</button></div>
     <div id="stand"></div>
@@ -60,8 +68,15 @@
   </section>
   <aside class="regie" id="regie" hidden>
     <h2>Regie</h2>
+    <button type="button" class="knop" id="groot">Vergroot</button>
     <div id="knoppen"></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
+    <details id="camInst"><summary>Camera en microfoon</summary><div>
+      <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
+      <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+    </div></details>
+    <button type="button" class="knop s licht" data-lobby>Naar de lobby</button>
+    <p class="tip">Spatie = oranje knop. V = speler verbergen.</p>
     <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
   </aside>
 </div>
