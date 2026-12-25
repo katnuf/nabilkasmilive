@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=7">
+<link rel="stylesheet" href="milli.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -37,8 +37,9 @@
   <form class="glas" id="formT" hidden>
     <h1>Verbinding instellen</h1>
     <p>Dit doe je één keer. Daarna kan iedereen meedoen en is je IP-adres verborgen.</p>
-    <p>Log in op <a href="https://dashboard.metered.ca" target="_blank" rel="noopener" style="color:#ffc64a">dashboard.metered.ca</a>, open je TURN-gegevens en kopieer het hele blok met username en credential.</p>
-    <label for="plak">Plak het hier<input type="password" id="plak" autocomplete="off" required></label>
+    <p>Log in op <a href="https://dashboard.metered.ca" target="_blank" rel="noopener" style="color:#ffc64a">dashboard.metered.ca</a>, klik op Copy username en plak hem hieronder. Doe daarna hetzelfde met Copy password.</p>
+    <label for="plak">Username<input type="password" id="plak" autocomplete="off" required></label>
+    <label for="plak2">Password<input type="password" id="plak2" autocomplete="off" required></label>
     <p class="fout" id="foutT" role="alert" hidden></p>
     <button class="knop" id="tOk">Opslaan en testen</button>
     <button type="button" class="knop licht" id="tTerug">Terug</button>
@@ -85,12 +86,12 @@
   </aside>
 </div>
 
-<script src="config.js?v=7"></script><script src="peerjs.min.js"></script><script src="shared.js?v=7"></script>
+<script src="config.js?v=8"></script><script src="peerjs.min.js"></script><script src="shared.js?v=8"></script>
 <script type="module">
 try {
-  const { openSpel } = await import('../../js/kasmi.js?v=7');
+  const { openSpel } = await import('../../js/kasmi.js?v=8');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=7' : './speler.js?v=7');
+  const { default: begin } = await import(spel.host ? './host.js?v=8' : './speler.js?v=8');
   await begin(spel);
 } catch (e) {
   console.error(e);

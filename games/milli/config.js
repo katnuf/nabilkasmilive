@@ -7,6 +7,6 @@ window.MILLI = {
   extraSeconds: 30,            // extra tijd die Nabil kan geven
   voteSeconds: 45,             // hoe lang de chat kan stemmen
   // Tussenserver die Nabils IP-adres verbergt. Gebruikersnaam en wachtwoord vul je in op het startscherm, NOOIT hier.
-  turn: 'turn:standard.relay.metered.ca:80 turn:standard.relay.metered.ca:443 turns:standard.relay.metered.ca:443?transport=tcp',
+  turn: 'turn:global.relay.metered.ca:80 turn:global.relay.metered.ca:80?transport=tcp turn:global.relay.metered.ca:443 turns:global.relay.metered.ca:443?transport=tcp',
   broker: {}                   // leeg = gratis PeerJS-server (alleen om elkaar te vinden)
 };

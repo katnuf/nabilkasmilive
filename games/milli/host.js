@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=7'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=8'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -74,12 +74,7 @@ export default async function (spel) {
       $('meeH').disabled = false;
     }));
   }
-  // Tussenserver: het blok van Metered plakken, testen en veilig opslaan (alleen admins kunnen het lezen)
-  function leesBlok(t) {
-    const pak = k => (t.match(new RegExp('["\']?' + k + '["\']?\\s*[:=]\\s*["\']([^"\']+)["\']', 'i')) || [])[1];
-    const tn = pak('username'), tw = pak('credential') || pak('password'), urls = [...new Set(t.match(/turns?:[^\s"',\]]+/g) || [])];
-    return tn && tw ? { tn, tw, tu: (urls.length ? urls : MILLI.turn.split(' ')).slice(0, 4).join(' ') } : null;
-  }
+  // Tussenserver: username en password van Metered plakken, testen en veilig opslaan (alleen admins kunnen het lezen)
   const ijs = t => ({ iceServers: [{ urls: (t.tu || MILLI.turn).split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
   async function relayOk(config) {
     let ok = false, pc;
@@ -89,14 +84,14 @@ export default async function (spel) {
   }
   function stelIn(terug) {
     const f = t => { $('foutT').textContent = t; $('foutT').hidden = !t; };
-    vergroot(false); $('zaal').hidden = true; $('start').hidden = false; toon('formT'); f(''); $('plak').value = '';
+    vergroot(false); $('zaal').hidden = true; $('start').hidden = false; toon('formT'); f(''); $('plak').value = $('plak2').value = '';
     $('tTerug').onclick = terug;
     $('formT').onsubmit = async e => {
-      e.preventDefault(); f(''); const t = leesBlok($('plak').value);
-      if (!t) return f('Ik vind geen username en credential in wat je plakte. Kopieer het hele blok.');
+      e.preventDefault(); f(''); const t = { tn: $('plak').value.trim(), tw: $('plak2').value.trim(), tu: MILLI.turn };
+      if (!t.tn || !t.tw) return f('Vul allebei de vakjes in.');
       $('tOk').disabled = true; $('tOk').textContent = 'Testen…';
       try {
-        if (!await relayOk(ijs(t))) f('Deze gegevens werken niet. Kopieer het blok opnieuw en probeer het nog eens.');
+        if (!await relayOk(ijs(t))) f('Deze gegevens werken niet. Kopieer ze allebei opnieuw en probeer het nog eens.');
         else { await spel.zetInstelling('turn', t); herlaad = true; location.reload(); return; }
       } catch (err) { console.error(err); f('Opslaan lukte niet. Probeer het opnieuw.'); }
       $('tOk').disabled = false; $('tOk').textContent = 'Opslaan en testen';
