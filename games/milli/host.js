@@ -1,12 +1,12 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=5'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=6'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
-  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true;
+  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true, herlaad = false, stuk = null;
   const st = (id, ok, t) => { $(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); $(id).textContent = t; };
 
   // Vragenlijst openen met de regiecode
@@ -74,13 +74,42 @@ export default async function (spel) {
       $('meeH').disabled = false;
     }));
   }
+  // Tussenserver: het blok van Metered plakken, testen en veilig opslaan (alleen admins kunnen het lezen)
+  function leesBlok(t) {
+    const pak = k => (t.match(new RegExp('["\']?' + k + '["\']?\\s*[:=]\\s*["\']([^"\']+)["\']', 'i')) || [])[1];
+    const tn = pak('username'), tw = pak('credential') || pak('password'), urls = [...new Set(t.match(/turns?:[^\s"',\]]+/g) || [])];
+    return tn && tw ? { tn, tw, tu: (urls.length ? urls : MILLI.turn.split(' ')).slice(0, 4).join(' ') } : null;
+  }
+  const ijs = t => ({ iceServers: [{ urls: (t.tu || MILLI.turn).split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
+  async function relayOk(config) {
+    let ok = false, pc;
+    try { pc = new RTCPeerConnection(config); pc.createDataChannel('t');
+      await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); });
+    } catch (e) { console.error(e); } pc?.close(); return ok;
+  }
+  function stelIn(terug) {
+    const f = t => { $('foutT').textContent = t; $('foutT').hidden = !t; };
+    vergroot(false); $('zaal').hidden = true; $('start').hidden = false; toon('formT'); f(''); $('plak').value = '';
+    $('tTerug').onclick = terug;
+    $('formT').onsubmit = async e => {
+      e.preventDefault(); f(''); const t = leesBlok($('plak').value);
+      if (!t) return f('Ik vind geen username en credential in wat je plakte. Kopieer het hele blok.');
+      $('tOk').disabled = true; $('tOk').textContent = 'Testen…';
+      try {
+        if (!await relayOk(ijs(t))) f('Deze gegevens werken niet. Kopieer het blok opnieuw en probeer het nog eens.');
+        else { await spel.zetInstelling('turn', t); herlaad = true; location.reload(); return; }
+      } catch (err) { console.error(err); f('Opslaan lukte niet. Probeer het opnieuw.'); }
+      $('tOk').disabled = false; $('tOk').textContent = 'Opslaan en testen';
+    };
+  }
+  const naarNet = () => stelIn(() => { $('start').hidden = true; $('zaal').hidden = false; });
+  $('netKnop').onclick = naarNet;
   let turn = await spel.leesInstelling('turn');
   if (!turn && !ls.get('milli.zonderIp')) {
     toon('ipKeus');
     await new Promise(ok => {
       $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); };
-      $('ipDicht').onclick = () => toon('formT'); $('tTerug').onclick = () => toon('ipKeus');
-      $('formT').onsubmit = async e => { e.preventDefault(); turn = { tn: $('tn').value.trim(), tw: $('tw').value.trim() }; try { await spel.zetInstelling('turn', turn); ok(); } catch (err) { console.error(err); meld('Opslaan lukte niet. Probeer het opnieuw.'); } };
+      $('ipDicht').onclick = () => stelIn(() => toon('ipKeus'));
     });
   }
   const kant = () => { koppel(); rij(); };
@@ -90,18 +119,13 @@ export default async function (spel) {
   if (G?.vote?.open) sluitStem(true);
   if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
   teken(); chat();
-  const config = turn ? { iceServers: [{ urls: MILLI.turn.split(' '), username: turn.tn, credential: turn.tw }], iceTransportPolicy: 'relay' }
-    : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  const config = turn ? ijs(turn) : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
   ipTest(config, !!turn); start(config); pakCam().catch(camStuk);
-  addEventListener('beforeunload', e => { if (G && G.phase !== 'end') e.preventDefault(); });
+  addEventListener('beforeunload', e => { if (!herlaad && G && G.phase !== 'end') e.preventDefault(); });
 
   async function ipTest(config, relay) {
     if (!relay) return st('stIp', null, 'IP-adres niet verborgen');
-    let ok = false, pc;
-    try {
-      pc = new RTCPeerConnection(config); pc.createDataChannel('t');
-      await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); });
-    } catch { } pc?.close();
+    const ok = await relayOk(config);
     st('stIp', ok, ok ? 'IP-bescherming werkt' : 'Tussenserver onbereikbaar');
     if (!ok) meld('Spelers kunnen nu niet verbinden: de tussenserver die je IP-adres verbergt is onbereikbaar. Controleer je gegevens op dashboard.metered.ca.');
   }
@@ -117,10 +141,13 @@ export default async function (spel) {
     peer.on('connection', c => {
       conns.add(c); c.seen = Date.now();
       c.on('data', m => { if (m && typeof m === 'object') bericht(c, m); });
+      setTimeout(() => { if (conns.has(c) && !c.open) mislukt(c); }, 9000); c.on('open', () => { if (stuk) { stuk = null; rij(); } });
       c.on('close', () => los(c)); c.on('error', () => los(c));
       setTimeout(() => { if (!c.uid) { c.close(); conns.delete(c); } }, 30000);
     });
   }
+  // Speler is wel gevonden, maar beeld en geluid komen niet door
+  function mislukt(c) { const z = zetten.find(z => z.type === 'peer' && z.value === c.peer), p = z && spelers.find(p => p.uid === z.uid); if (!p || G) return; stuk = { peer: c.peer, naam: p.username }; rij(); }
   // Een verbinding hoort bij een account als die speler (ingelogd en geaccepteerd) zelf dit adres heeft doorgegeven.
   function koppel() {
     for (const c of conns) if (!c.uid) { const z = zetten.find(z => z.type === 'peer' && z.value === c.peer), p = z && spelers.find(p => p.uid === z.uid); if (p) { c.uid = p.uid; if (c.wil) mee(c); } }
@@ -237,8 +264,9 @@ export default async function (spel) {
     const uit = spelers.filter(p => p.uid !== act?.uid && !queue.some(x => x.uid === p.uid)).map(p => p.username);
     $('nogUit').textContent = uit.length ? 'Nog geen camera aan: ' + uit.slice(0, 8).join(', ') + (uit.length > 8 ? ` en ${uit.length - 8} anderen` : '') : '';
     $('rijen').hidden = !!G; $('rijen').innerHTML = '';
-    const z = $('klaarzone'); z.hidden = !!G || !queue.length; z.innerHTML = '';
-    if (!z.hidden) { const h = document.createElement('b'); h.textContent = queue.length === 1 ? queue[0].naam + ' is er klaar voor!' : queue.length + ' spelers zijn er klaar voor!'; z.append(h);
+    const z = $('klaarzone'); z.hidden = !!G || (!queue.length && !stuk); z.innerHTML = '';
+    if (!G && !queue.length && stuk) { const h = document.createElement('b'), a = document.createElement('button'); h.textContent = stuk.naam + ' kan geen verbinding maken'; a.type = 'button'; a.className = 'knop'; a.textContent = 'Verbinding instellen'; a.onclick = naarNet; z.append(h, a); }
+    if (!G && queue.length) { const h = document.createElement('b'); h.textContent = queue.length === 1 ? queue[0].naam + ' is er klaar voor!' : queue.length + ' spelers zijn er klaar voor!'; z.append(h);
       queue.slice(0, 4).forEach(x => { const a = document.createElement('button'); a.type = 'button'; a.className = 'knop'; a.textContent = 'Start met ' + x.naam; a.onclick = () => kies(x); z.append(a); }); }
     queue.forEach(x => { const li = document.createElement('li'), s = document.createElement('span'), d = document.createElement('div'); s.textContent = x.naam;
       const a = document.createElement('button'); a.type = 'button'; a.className = 'knop s'; a.textContent = 'Start'; a.onclick = () => kies(x); d.append(a); li.append(s, d); $('rijen').append(li); });

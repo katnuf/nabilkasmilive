@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=5">
+<link rel="stylesheet" href="milli.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -35,11 +35,12 @@
     <p class="tip">Je kiest dit één keer op deze computer.</p>
   </div>
   <form class="glas" id="formT" hidden>
-    <h1>IP-adres verbergen</h1>
-    <p>Maak een gratis account op dashboard.metered.ca, open TURN Server en maak een credential. Je vult dit één keer in.</p>
-    <label for="tn">Username<input type="password" id="tn" autocomplete="off" required></label>
-    <label for="tw">Password<input type="password" id="tw" autocomplete="off" required></label>
-    <button class="knop">Opslaan</button>
+    <h1>Verbinding instellen</h1>
+    <p>Dit doe je één keer. Daarna kan iedereen meedoen en is je IP-adres verborgen.</p>
+    <p>Log in op <a href="https://dashboard.metered.ca" target="_blank" rel="noopener" style="color:#ffc64a">dashboard.metered.ca</a>, open je TURN-gegevens en kopieer het hele blok met username en credential.</p>
+    <label for="plak">Plak het hier<input type="password" id="plak" autocomplete="off" required></label>
+    <p class="fout" id="foutT" role="alert" hidden></p>
+    <button class="knop" id="tOk">Opslaan en testen</button>
     <button type="button" class="knop licht" id="tTerug">Terug</button>
   </form>
   <form class="glas" id="formH" hidden>
@@ -77,18 +78,19 @@
       <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
       <p class="tip" id="micT"></p>
     </div></details>
+    <button type="button" class="knop s licht" id="netKnop">Verbinding instellen</button>
     <button type="button" class="knop s licht" data-lobby>Naar de lobby</button>
     <p class="tip">Spatie = oranje knop. V = speler verbergen.</p>
     <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
   </aside>
 </div>
 
-<script src="config.js?v=5"></script><script src="peerjs.min.js"></script><script src="shared.js?v=5"></script>
+<script src="config.js?v=6"></script><script src="peerjs.min.js"></script><script src="shared.js?v=6"></script>
 <script type="module">
 try {
-  const { openSpel } = await import('../../js/kasmi.js?v=5');
+  const { openSpel } = await import('../../js/kasmi.js?v=6');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=5' : './speler.js?v=5');
+  const { default: begin } = await import(spel.host ? './host.js?v=6' : './speler.js?v=6');
   await begin(spel);
 } catch (e) {
   console.error(e);

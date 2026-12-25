@@ -53,7 +53,7 @@ export default function (spel) {
     clearTimeout(tm); const oud = conn; conn = null; try { oud?.close(); } catch { }
     if (!hostId || !mag) return;
     const c = conn = peer.connect(hostId, { reliable: true });
-    tm = setTimeout(() => { if (c === conn && !c.open) opnieuw(); }, 20000);
+    tm = setTimeout(() => { if (c === conn && !c.open) { if (!S) $('vraag').textContent = 'Verbinden met Nabil lukt nog niet, we blijven proberen…'; opnieuw(); } }, 12000);
     c.on('open', () => { clearTimeout(tm); laatst = Date.now(); if (!klaar) c.send({ t: 'join' }); });
     c.on('data', m => { if (c === conn) ontvang(m); });
     c.on('close', () => { if (c === conn) opnieuw(); });
