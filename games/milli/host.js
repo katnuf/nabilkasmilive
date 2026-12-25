@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=5'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -40,9 +40,18 @@ export default async function (spel) {
     if (!beeld) { $('camInst').open = true; meld('Je camera is in gebruik door een ander programma. Je geluid werkt wel. Zet in OBS of Streamlabs de virtuele camera aan en kies die bij Camera en microfoon.'); }
     await lijst();
     for (const [k, t] of [['cam', s.getVideoTracks()[0]], ['mic', s.getAudioTracks()[0]]]) { const id = t?.getSettings().deviceId; if ([...$(k).options].some(x => x.value === id)) $(k).value = id; }
+    $('camAan').hidden = beeld; meter(s);
     if (act?.conn) bel(); nietMeer?.getTracks().forEach(t => t.stop());
   }
-  const camStuk = e => { $('pNabil').textContent = 'Geen camera en microfoon'; $('pNabil').hidden = false; meld(camFout(e)); console.error(e); };
+  $('camAan').onclick = () => { wakeAudio(); pakCam().catch(camStuk); };
+  // Laat zien of de microfoon van Nabil geluid oppikt
+  let mt2;
+  function meter(s) {
+    clearInterval(mt2); if (!s.getAudioTracks().length) return; wakeAudio(); if (!ac) return;
+    const an = ac.createAnalyser(), src = ac.createMediaStreamSource(s), d = new Uint8Array(512); an.fftSize = 512; src.connect(an); let top = 0;
+    mt2 = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); top = Math.max(m, top * .8); $('micT').textContent = top > 4 ? 'Je microfoon doet het' : 'Praat even om je microfoon te testen'; }, 200);
+  }
+  const camStuk = e => { $('camInst').open = true; $('camAan').hidden = false; $('pNabil').textContent = 'Geen camera en microfoon'; $('pNabil').hidden = false; meld(camFout(e)); console.error(e); };
   for (const k of ['cam', 'mic']) $(k).onchange = () => { ls.set('milli.host', { ...ls.get('milli.host'), cam: $('cam').value, mic: $('mic').value }); pakCam().catch(camStuk); };
   $('groot').onclick = () => { wakeAudio(); vergroot(true); };
   addEventListener('keydown', e => {
@@ -80,10 +89,10 @@ export default async function (spel) {
   G = ss.get(SK);
   if (G?.vote?.open) sluitStem(true);
   if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
-  teken(); chat(); await pakCam().catch(camStuk);
+  teken(); chat();
   const config = turn ? { iceServers: [{ urls: MILLI.turn.split(' '), username: turn.tn, credential: turn.tw }], iceTransportPolicy: 'relay' }
     : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
-  ipTest(config, !!turn); start(config);
+  ipTest(config, !!turn); start(config); pakCam().catch(camStuk);
   addEventListener('beforeunload', e => { if (G && G.phase !== 'end') e.preventDefault(); });
 
   async function ipTest(config, relay) {

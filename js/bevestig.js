@@ -1,5 +1,5 @@
 /* Pagina achter de links in de mails: account bevestigen of een nieuw wachtwoord kiezen. */
-import { auth } from './kasmi.js';
+import { auth } from './kasmi.js?v=5';
 import { applyActionCode, verifyPasswordResetCode, confirmPasswordReset } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), mode = q.get('mode'), code = q.get('oobCode');

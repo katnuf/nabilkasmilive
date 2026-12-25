@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css">
+<link rel="stylesheet" href="milli.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -71,9 +71,11 @@
     <button type="button" class="knop" id="groot">Vergroot</button>
     <div id="knoppen"></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
-    <details id="camInst"><summary>Camera en microfoon</summary><div>
+    <details id="camInst" open><summary>Jouw camera en microfoon</summary><div>
       <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
       <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+      <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
+      <p class="tip" id="micT"></p>
     </div></details>
     <button type="button" class="knop s licht" data-lobby>Naar de lobby</button>
     <p class="tip">Spatie = oranje knop. V = speler verbergen.</p>
@@ -81,17 +83,20 @@
   </aside>
 </div>
 
-<script src="config.js"></script><script src="peerjs.min.js"></script><script src="shared.js"></script>
+<script src="config.js?v=5"></script><script src="peerjs.min.js"></script><script src="shared.js?v=5"></script>
 <script type="module">
 try {
-  const { openSpel } = await import('../../js/kasmi.js');
+  const { openSpel } = await import('../../js/kasmi.js?v=5');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js' : './speler.js');
-  begin(spel);
+  const { default: begin } = await import(spel.host ? './host.js?v=5' : './speler.js?v=5');
+  await begin(spel);
 } catch (e) {
   console.error(e);
-  $('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina.';
-  $('naarLogin').hidden = false;
+  $('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina met Ctrl + F5. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formT', 'formH', 'formS']) if ($(x)) $(x).hidden = true;
+  $('laden').hidden = false;
+  $('naarLogin').hidden = !/account|ingelogd/.test(e.message);
+  if ($('zaal').hidden) $('start').hidden = false;
 }
 </script>
 </body>
