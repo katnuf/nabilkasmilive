@@ -45,7 +45,7 @@ export default function (spel) {
     peer.on('error', e => { if (peer.destroyed) setTimeout(verbind, 4000); else if (e.type === 'peer-unavailable') opnieuw(); });
     peer.on('call', c => {
       if (c.peer !== hostId) return c.close();   // alleen Nabil mag bellen
-      call?.close(); call = c; c.answer(stream);
+      call?.close(); call = c; c.answer(stream); zuinig(c, 480, 480);
       c.on('stream', s => { $('vNabil').srcObject = s; $('vNabil').play().catch(() => { }); tekst('pNabil', ''); });
     });
   }

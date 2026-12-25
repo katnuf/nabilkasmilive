@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=6'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=7'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -185,6 +185,7 @@ export default async function (spel) {
   function bel() {
     if (!act?.conn || !stream) return; act.call?.close();
     const c = act.call = peer.call(act.conn.peer, stream); if (!c) return;
+    if (turn) zuinig(c, 140, 270);   /* telefoon van de speler toont Nabil klein */
     $('pSpeler').textContent = 'Camera van de speler laden…'; $('pSpeler').hidden = false;
     c.on('stream', s => { if (act?.call !== c) return; $('vSpeler').srcObject = s; $('vSpeler').play().catch(() => { }); laatZien(); if (G?.phase === 'intro') setTimeout(() => { if (act?.call === c && G?.phase === 'intro') { trek(); bij(); } }, 1500); });
   }

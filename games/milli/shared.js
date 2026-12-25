@@ -109,6 +109,18 @@ function snorRegen() {
   document.body.append(d); setTimeout(() => d.remove(), 7000);
 }
 
+// Zuinig met de gratis tussenserver (500 MB per maand): beeld en geluid begrenzen.
+function zuinig(call, kbps, hoogte) {
+  const pc = call?.peerConnection; if (!pc) return;
+  const zet = () => { for (const s of pc.getSenders()) {
+    if (!s.track) continue; const p = s.getParameters(); if (!p.encodings?.length) continue;
+    if (s.track.kind === 'video') { p.encodings[0].maxBitrate = kbps * 1000; p.encodings[0].maxFramerate = 24; const h = s.track.getSettings().height; if (h > hoogte) p.encodings[0].scaleResolutionDownBy = h / hoogte; }
+    else p.encodings[0].maxBitrate = 28000;
+    s.setParameters(p).catch(e => console.warn('Zuinig:', e));
+  } };
+  pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') zet(); }); zet();
+}
+
 // Camera en microfoon: allebei verplicht
 async function openCam(cam, mic) {
   const s = await navigator.mediaDevices.getUserMedia({
