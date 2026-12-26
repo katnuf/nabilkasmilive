@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=11">
+<link rel="stylesheet" href="milli.css?v=12">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -88,12 +88,12 @@
   </aside>
 </div>
 
-<script src="config.js?v=11"></script><script src="peerjs.min.js"></script><script src="shared.js?v=11"></script>
+<script src="config.js?v=12"></script><script src="peerjs.min.js"></script><script src="shared.js?v=12"></script>
 <script type="module">
 try {
-  const { openSpel } = await import('../../js/kasmi.js?v=11');
+  const { openSpel } = await import('../../js/kasmi.js?v=12');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=11' : './speler.js?v=11');
+  const { default: begin } = await import(spel.host ? './host.js?v=12' : './speler.js?v=12');
   await begin(spel);
 } catch (e) {
   console.error(e);

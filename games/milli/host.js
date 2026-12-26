@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=11'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=12'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -143,6 +143,8 @@ export default async function (spel) {
   function trek() {
     const alle = bank[G.level]; let vrij = vrijeVragen(alle);
     if (!vrij.length) { alle.forEach(q => used.delete(code(q[0]))); vrij = alle.filter(q => q[0] !== G.q?.text); meld(`Alle vragen van niveau ${G.level + 1} zijn geweest, ze worden opnieuw gebruikt.`); }
+    // De leuke vragen (bekende mensen, series, straattaal, raadsels) staan vooraan in elk niveau: die komen twee van de drie keer
+    const isLeuk = q => alle.indexOf(q) < (alle.leuk || 0), l = vrij.filter(isLeuk), g = vrij.filter(q => !isLeuk(q)); if (l.length && g.length) vrij = rnd(3) ? l : g;
     // Liever niet twee keer hetzelfde soort vraag in één spel
     const gehad = G.soorten || (G.soorten = []), anders = vrij.filter(q => !gehad.includes(soort(q[0]))); if (anders.length) vrij = anders;
     const q = vrij[rnd(vrij.length)]; gehad.push(soort(q[0])); used.add(code(q[0])); bewaarGebruikt();
@@ -260,7 +262,7 @@ export default async function (spel) {
   // Openen: vragen uit de beveiligde instellingen, niks invullen
   const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
   $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
-  const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') L.push([]); else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
+  const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') { L.push([]); L.at(-1).leuk = +x.split(' ')[2] || 0; } else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
   const [vr, geb] = await Promise.all([spel.leesInstelling('milli'), spel.leesInstelling('gebruikt').catch(() => null)]);
   bank = lees(vr?.vragen || ''); (geb?.h || '').split(' ').filter(Boolean).forEach(c => used.add(c));
   if (!bank) {
