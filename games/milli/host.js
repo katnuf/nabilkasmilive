@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=9'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=10'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -134,10 +134,18 @@ export default async function (spel) {
   }
   setInterval(() => { if (G?.tEnd && Date.now() >= G.tEnd) { G.tLeft = 0; G.tEnd = null; G.op = true; bij(); } }, 200);
   function bij() { klok(); ss.set(SK, G); const S = beeld(); zend(act?.conn, { t: 'S', S }); soundFor(S); teken(); }
+  // Welke vragen al zijn geweest: als korte codes, ook in de cloud zodat het op elke computer klopt
+  const code = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
+  const used = new Set((ls.get('milli.used') || []).map(code).concat(ls.get('milli.geweest') || [])); let gebT;
+  const vrijeVragen = l => l.filter(q => !used.has(code(q[0])));
+  function bewaarGebruikt() { ls.set('milli.geweest', [...used]); clearTimeout(gebT); gebT = setTimeout(() => spel.zetInstelling('gebruikt', { h: [...used].join(' ') }).catch(console.error), 1500); }
+  const soort = t => (t.match(/^(Wat betekent|Wie schreef|Wie componeerde|Wie regisseerde|\S+ \S+ \S+)/) || [t])[0];
   function trek() {
-    const used = new Set(ls.get('milli.used') || []), alle = bank[G.level]; let vrij = alle.filter(q => !used.has(q[0]));
-    if (!vrij.length) { alle.forEach(q => used.delete(q[0])); vrij = alle.filter(q => q[0] !== G.q?.text); meld(`Alle vragen van niveau ${G.level + 1} zijn geweest, ze worden opnieuw gebruikt.`); }
-    const q = vrij[rnd(vrij.length)]; used.add(q[0]); ls.set('milli.used', [...used]);
+    const alle = bank[G.level]; let vrij = vrijeVragen(alle);
+    if (!vrij.length) { alle.forEach(q => used.delete(code(q[0]))); vrij = alle.filter(q => q[0] !== G.q?.text); meld(`Alle vragen van niveau ${G.level + 1} zijn geweest, ze worden opnieuw gebruikt.`); }
+    // Liever niet twee keer hetzelfde soort vraag in één spel
+    const gehad = G.soorten || (G.soorten = []), anders = vrij.filter(q => !gehad.includes(soort(q[0]))); if (anders.length) vrij = anders;
+    const q = vrij[rnd(vrij.length)]; gehad.push(soort(q[0])); used.add(code(q[0])); bewaarGebruikt();
     const o = schud([1, 2, 3, 4]);
     Object.assign(G, { tLeft: MILLI.seconds * 1000, tEnd: null, op: false, phase: 'q', nr: (G.nr || 0) + 1, sel: null, vote: null, nabil: null, q: { text: q[0], opts: o.map(i => q[i]), good: o.indexOf(1) } });
   }
@@ -225,7 +233,7 @@ export default async function (spel) {
     $('nSpeler').textContent = G ? G.naam : 'Speler';
     if (G) drawBoard(beeld(), 'host');
     else { drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }, 'host'); $('vraag').textContent = 'Wie wil een millie'; $('pSpeler').textContent = 'Wie durft?'; $('pSpeler').hidden = false; $('camS').classList.remove('dicht'); }
-    const u = new Set(ls.get('milli.used') || []); $('stVr').textContent = 'Nieuwe spellen over: ' + Math.min(...bank.map(l => l.filter(q => !u.has(q[0])).length));
+    $('stVr').textContent = 'Nieuwe spellen over: ' + Math.min(...bank.map(l => vrijeVragen(l).length));
     knoppen(); if (!$('wTel').textContent) rij();
   }
   function knoppen() {
@@ -253,7 +261,8 @@ export default async function (spel) {
   const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
   $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
   const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') L.push([]); else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
-  bank = lees((await spel.leesInstelling('milli'))?.vragen || '');
+  const [vr, geb] = await Promise.all([spel.leesInstelling('milli'), spel.leesInstelling('gebruikt').catch(() => null)]);
+  bank = lees(vr?.vragen || ''); (geb?.h || '').split(' ').filter(Boolean).forEach(c => used.add(c));
   if (!bank) {
     toon('formH');
     await new Promise(ok => $('formH').addEventListener('submit', async e => {

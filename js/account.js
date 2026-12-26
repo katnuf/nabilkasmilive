@@ -1,5 +1,5 @@
-import { ready, auth, db, isAdmin } from './kasmi.js?v=9';
-import { GAMES } from '../games/games.js?v=9';
+import { ready, auth, db, isAdmin } from './kasmi.js?v=10';
+import { GAMES } from '../games/games.js?v=10';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
@@ -204,7 +204,7 @@ function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 /* Het spel-iframe blijft staan zolang de sessie loopt, zodat een update van de lijst het spel niet herlaadt. */
 function frame(host) {
   if (live?.status !== 'playing' || !/^games\/[a-z0-9-]+\/$/.test(live.url || '')) return null;
-  const src = live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=9';   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+  const src = live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=10';   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
   const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; f.onload = () => f.focus(); return f;
 }
 function plaatsFrame(plek) {
