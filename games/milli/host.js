@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=10'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=11'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
