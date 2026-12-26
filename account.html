@@ -30,6 +30,15 @@ main{max-width:1000px;margin:auto;padding:clamp(20px,5vw,48px) 16px}
 form{display:grid;gap:14px}
 label{font-weight:900;display:grid;gap:5px}
 label small,.hint{font-weight:700;font-size:14px;color:var(--soft)}
+select{font:700 17px var(--text);padding:11px 14px;border:3px solid var(--ink);border-radius:12px;min-height:50px;width:100%;background:#fff;color:var(--ink)}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pil{border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px;background:var(--grey)}
+.pil.ok{background:var(--ok)}.pil.let{background:var(--orange)}
+.pl li>div{flex:1 1 100%;background:var(--orangel);border-radius:10px;padding:10px 12px;white-space:pre-line}
+dialog{border:0;padding:12px;background:none;width:min(520px,100%);max-height:100dvh;color:var(--ink)}
+dialog::backdrop{background:#000000b8}
+dialog .box{text-align:center;justify-items:center}
+.cadeau{font:400 clamp(30px,8vw,44px)/1.1 var(--display);background:var(--orangel);border:3px dashed var(--ink);border-radius:18px;padding:18px 22px;overflow-wrap:anywhere;width:100%}
 input:not([type=file]):not([type=checkbox]){font:700 17px var(--text);padding:11px 14px;border:3px solid var(--ink);border-radius:12px;min-height:50px;width:100%;background:#fff;color:var(--ink)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px}
 .check input{width:22px;height:22px;flex:none;accent-color:var(--red)}
@@ -117,17 +126,34 @@ input[type=file]:focus-visible+label{outline:3px solid var(--orange);outline-off
     <h1>Mijn account</h1>
     <div class="row"><span class="av big" data-av="profiel" aria-hidden="true"></span><div><h2 id="pNaam"></h2><input class="vh" id="foto2" type="file" accept="image/*"><label for="foto2" class="btn alt s" style="margin-top:10px">Andere foto</label></div></div>
     <button class="btn" data-go="thuis">Naar de spellen</button>
+    <section id="mijnCad" hidden><h2>Mijn cadeaus</h2><ul class="pl" id="cadLijst"></ul></section>
+    <section id="adres"><h2>Bezorgadres</h2>
+      <p class="msg" id="adresMsg" style="margin-top:12px" hidden></p>
+      <p style="margin-top:8px">Wil je een cadeau krijgen, dan moet je hier je adres invullen. Zonder volledig adres kunnen we je pakketje niet opsturen.</p>
+      <form id="f-adres" style="margin-top:14px">
+        <label>Voor- en achternaam<input name="naam" autocomplete="name" maxlength="80" required></label>
+        <label>Land<select name="land" autocomplete="country"><option value="NL">Nederland</option><option value="BE">België</option></select></label>
+        <div class="twee"><label>Postcode<input name="postcode" autocomplete="postal-code" maxlength="7" autocapitalize="characters" required></label>
+        <label>Huisnummer<input name="nummer" maxlength="12" placeholder="12 A" required></label></div>
+        <label>Straat<input name="straat" autocomplete="address-line1" maxlength="80" required></label>
+        <label>Plaats<input name="plaats" autocomplete="address-level2" maxlength="60" required></label>
+        <p class="hint">Alleen Team Nabil ziet je adres. We gebruiken het alleen om je cadeau op te sturen.</p>
+        <button class="btn">Adres opslaan</button>
+      </form>
+      <button type="button" class="link" id="adresWeg" hidden>Mijn adres wissen</button></section>
     <details><summary><b>Account verwijderen</b></summary>
-      <form id="f-weg" style="margin-top:12px"><p>Je account en gegevens worden definitief gewist.</p>
+      <form id="f-weg" style="margin-top:12px"><p>Je account en gegevens worden definitief gewist. Cadeaus die nog niet verstuurd zijn, vervallen.</p>
         <label>Je wachtwoord<input name="pw" type="password" autocomplete="current-password" required></label>
         <button class="btn">Verwijder mijn account</button></form></details>
   </div>
 
   <div class="box" id="v-kijker" hidden></div>
   <div class="stack" id="v-admin" hidden></div>
+  <div class="box" id="adminCad" style="margin-top:22px" hidden></div>
+  <dialog id="prijs" aria-labelledby="prijsKop"><div class="box" id="prijsIn"></div></dialog>
   <button type="button" class="btn" id="terugSpel" style="position:fixed;right:18px;bottom:18px;z-index:40" hidden>Terug naar het spel</button>
   <p class="msg small" id="msg" role="alert" style="margin-top:22px" hidden></p>
 </main>
-<script type="module" src="js/account.js?v=8"></script>
+<script type="module" src="js/account.js?v=9"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 import {
   getFirestore, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot, query, where, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=8';
+import { firebaseConfig } from './firebase-config.js?v=9';
 
 export const ready = !!firebaseConfig;
 const app = ready ? initializeApp(firebaseConfig) : null;
@@ -39,6 +39,8 @@ export async function openSpel() {
     /* instellingen die voor elk spel blijven staan; alleen admins kunnen ze lezen en schrijven */
     leesInstelling: async naam => { const s = await getDoc(doc(db, 'sessions', 'instellingen', 'secret', naam)); return s.exists() ? s.data() : null; },
     zetInstelling: (naam, data) => setDoc(doc(db, 'sessions', 'instellingen', 'secret', naam), data),
+    /* cadeau voor een speler; die kiest daarna zelf ja of nee op zijn accountpagina */
+    geefCadeau: (id, uid, username, prize) => setDoc(doc(db, 'prizes', sid + '_' + id), { uid, username, prize, status: 'open', at: serverTimestamp(), statusAt: serverTimestamp() }),
     zetGeheim: data => setDoc(at('secret', 'data'), data),
     /* speler stuurt een zet of antwoord; alleen de speler zelf en de host kunnen die lezen */
     stuurZet: (type, value, n = 0) => setDoc(at('moves', uid), { type, value, n, at: serverTimestamp() }),

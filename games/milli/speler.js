@@ -32,7 +32,7 @@ export default function (spel) {
   function wacht(t, links) {
     S = null; prev = null; kies = null; tekst('pNabil', links);
     drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }, 'speler');
-    $('vraag').textContent = t; $('zeker').hidden = $('opnieuw').hidden = true;
+    $('vraag').textContent = t; $('zeker').hidden = $('opnieuw').hidden = $('naarCad').hidden = true;
   }
   function verbind() {
     peer = new Peer(MILLI.broker);
@@ -45,7 +45,7 @@ export default function (spel) {
     peer.on('error', e => { if (peer.destroyed) setTimeout(verbind, 4000); else if (e.type === 'peer-unavailable') opnieuw(); });
     peer.on('call', c => {
       if (c.peer !== hostId) return c.close();   // alleen Nabil mag bellen
-      call?.close(); call = c; c.answer(stream); zuinig(c, 480, 480);
+      call?.close(); call = c; c.answer(stream); c.metadata?.ruim ? zuinig(c, 1400, 540) : zuinig(c, 480, 480);
       c.on('stream', s => { $('vNabil').srcObject = s; $('vNabil').play().catch(() => { }); tekst('pNabil', ''); });
     });
   }
@@ -67,23 +67,28 @@ export default function (spel) {
 
   function ontvang(m) {
     laatst = Date.now();
-    if (m.t === 'weg') { mag = false; conn.close(); call?.close(); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', ''); $('vNabil').srcObject = null; return; }
+    if (m.t === 'weg') { mag = false; vertel(true); conn.close(); call?.close(); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', ''); $('vNabil').srcObject = null; return; }
     if (m.t === 'queue') { klaar = false; wacht(m.n > 1 ? `Je bent nummer ${m.pos} van ${m.n}. Blijf hier!` : 'Blijf hier, je kunt zo aan de beurt zijn!', 'Nabil kiest wie er speelt'); }
     if (m.t === 'S') {
+      vertel(false);
       klaar = false; if (m.S.naam) $('nSpeler').textContent = m.S.naam;
       tekst('pNabil', $('vNabil').srcObject ? '' : 'Nabil komt in beeld…');
       if (!S || S.nr !== m.S.nr || S.phase !== m.S.phase || m.S.busy) kies = null;
       S = m.S; soundFor(S); teken();
     }
-    if (m.t === 'klaar') { klaar = true; teken(); call?.close(); call = null; $('vNabil').srcObject = null; tekst('pNabil', 'Bedankt voor het spelen!'); }
+    if (m.t === 'klaar') { klaar = true; const won = S?.prijs; setTimeout(() => { if (klaar) { vertel(true); if (won) lobby(); } }, 1500); teken(); call?.close(); call = null; $('vNabil').srcObject = null; tekst('pNabil', 'Bedankt voor het spelen!'); }
   }
   function teken() {
     if (!S) return; drawBoard(S, 'speler');
     document.querySelectorAll('.opt').forEach((b, i) => { if (S.phase === 'q') b.classList.toggle('sel', kies === i); });
     $('zeker').hidden = kies === null;
     if (kies !== null) $('zekerT').textContent = kies === 'stop' ? `Stoppen met ${nl(verdiend(S.right))} snorren?` : typeof kies === 'string' ? `${LIFES.find(l => l[0] === kies)[1]} gebruiken?` : `Is ${LET[kies]} je definitieve antwoord?`;
-    $('opnieuw').hidden = !klaar;
+    $('opnieuw').hidden = !klaar; $('naarCad').hidden = !(S.phase === 'end' && S.prijs);
   }
+  // De accountpagina laat het gewonnen cadeau zien zodra de speler klaar is
+  const vertel = k => { try { parent.spelKlaar(k); } catch { } };
+  const lobby = () => { vergroot(false); try { parent.naarLobby(); } catch { } };
+  $('naarCad').onclick = () => { vertel(true); lobby(); };
   $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { kies = +b.dataset.i; teken(); } });
   $('lifes').addEventListener('click', e => { const b = e.target.closest('.life'); if (b && !b.disabled) { kies = b.dataset.k; teken(); } });
   $('zNee').onclick = () => { kies = null; teken(); };

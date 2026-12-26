@@ -1,11 +1,11 @@
-import { ready, auth, db, isAdmin } from './kasmi.js?v=8';
-import { GAMES } from '../games/games.js?v=8';
+import { ready, auth, db, isAdmin } from './kasmi.js?v=9';
+import { GAMES } from '../games/games.js?v=9';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  doc, collection, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp
+  doc, collection, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp, query, where, orderBy, limit
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const MIN_LEEFTIJD = 13;
@@ -13,6 +13,7 @@ const $ = id => document.getElementById(id);
 const VIEWS = ['laden', 'login', 'vergeten', 'nieuw', 'mail', 'profiel', 'kijker', 'admin'];
 let profiel = null, admin = false, alsKijker = false, foto = '', bezig = false, poll = 0;
 let live = null, spelers = [], mijn = null;
+let cadeaus = [], stopCad = null, adminCads = [], stopAdminCad = null, adressen = {};
 let stopLive = null, stopSpelers = null, spelersSid = null;
 
 /* ---------- hulpjes ---------- */
@@ -38,6 +39,8 @@ function toon(v) {
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   $('me').hidden = !auth?.currentUser;
   document.querySelector('#me [data-go]').hidden = !profiel;
+  $('adminCad').hidden = v !== 'admin';
+  $('terugSpel').hidden = !['admin', 'kijker'].includes(v) || !document.querySelector('iframe') || document.body.classList.contains('speelt');
   if (v !== 'mail') { clearInterval(poll); poll = 0; }
 }
 const FOUTEN = {
@@ -131,6 +134,7 @@ formulier('f-weg', async (f, form) => {
     stopAlles();
     if (mijn && live?.sid && mijn.status !== 'rejected') await deleteDoc(doc(db, 'sessions', live.sid, 'players', u.uid));
     const b = writeBatch(db);
+    cadeaus.forEach(c => b.delete(doc(db, 'prizes', c.id))); b.delete(doc(db, 'addresses', u.uid));
     b.delete(doc(db, 'usernames', profiel.usernameLower)); b.delete(doc(db, 'profiles', u.uid)); b.delete(doc(db, 'users', u.uid));
     await b.commit(); await deleteUser(u);
     form.reset();
@@ -151,7 +155,7 @@ $('foto2').onchange = e => e.target.files[0] && doe(null, async () => {
   await updateDoc(doc(db, 'profiles', auth.currentUser.uid), { photo: p });
   profiel.photo = p; onthoud(); toonProfiel();
 });
-function toonProfiel() { $('pNaam').textContent = profiel.username; vulAvatar(document.querySelector('[data-av=profiel]'), profiel); toon('profiel'); }
+function toonProfiel() { laadAdres(); tekenCadeaus(); $('pNaam').textContent = profiel.username; vulAvatar(document.querySelector('[data-av=profiel]'), profiel); toon('profiel'); }
 document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]')?.dataset.go; if (!go) return;
   meld('');
@@ -166,10 +170,10 @@ function nieuwScherm(alleenProfiel) {
 }
 
 /* ---------- welk scherm ---------- */
-function stopAlles() { stopLive?.(); stopSpelers?.(); stopLive = stopSpelers = null; spelersSid = null; }
+function stopAlles() { stopCad?.(); stopAdminCad?.(); stopCad = stopAdminCad = null; stopLive?.(); stopSpelers?.(); stopLive = stopSpelers = null; spelersSid = null; }
 async function route() {
   const u = auth.currentUser;
-  if (!u) { stopAlles(); profiel = live = mijn = null; admin = alsKijker = false; onthoud(); return toon('login'); }
+  if (!u) { stopAlles(); cadeaus = []; adminCads = []; adressen = {}; $('prijs').close(); $('f-adres').reset(); adresGeladen = false; profiel = live = mijn = null; admin = alsKijker = false; onthoud(); return toon('login'); }
   const s = await getDoc(doc(db, 'profiles', u.uid));
   profiel = s.exists() ? s.data() : null; onthoud();
   if (!profiel) { nieuwScherm(true); return toon('nieuw'); }
@@ -182,6 +186,7 @@ async function route() {
   admin = await isAdmin();
   toon(admin && !alsKijker ? 'admin' : 'kijker');
   stopAlles();
+  volgCadeaus(u.uid);
   stopLive = onSnapshot(doc(db, 'state', 'live'), d => { live = d.exists() && d.data().sid ? d.data() : null; volgSpelers(); teken(); }, e => meld(foutTekst(e), true));
 }
 function volgSpelers() {
@@ -199,8 +204,8 @@ function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 /* Het spel-iframe blijft staan zolang de sessie loopt, zodat een update van de lijst het spel niet herlaadt. */
 function frame(host) {
   if (live?.status !== 'playing' || !/^games\/[a-z0-9-]+\/$/.test(live.url || '')) return null;
-  const src = live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=8';   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
-  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; return f;
+  const src = live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=9';   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+  const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; f.onload = () => f.focus(); return f;
 }
 function plaatsFrame(plek) {
   const n = frame(), oud = plek.firstElementChild;
@@ -212,7 +217,10 @@ function heel(aan) {
   const f = document.querySelector('iframe'); f?.classList.toggle('heel', aan);
   document.body.classList.toggle('speelt', !!f && aan); $('terugSpel').hidden = !f || aan;
 }
-window.naarLobby = () => { heel(false); scrollTo(0, 0); };
+window.naarLobby = () => { heel(false); scrollTo(0, 0); checkPrijs(); };
+/* Het spel zegt hiermee dat de speler klaar is, zodat hij zijn cadeau te zien krijgt. */
+window.spelKlaar = klaar => { spelBezig = !klaar; if (klaar) checkPrijs(); };
+let spelBezig = false;
 $('terugSpel').onclick = () => heel(true);
 function vakken(v) {
   if (!v.firstElementChild?.dataset.vak) v.replaceChildren(el('div', { class: 'stack' }), el('div', {}));
@@ -281,6 +289,123 @@ function tekenAdmin() {
     lijstje('Doet mee', mee, 'Nog niemand.', p => [knop('Eruit', 'alt s', () => zet(p, 'rejected'))]),
     niet.length > 0 && lijstje('Geweigerd', niet, '', p => [knop('Toch accepteren', 'alt s', () => zet(p, 'accepted'))])),
     ...(wacht.length > 1 ? [el('div', { class: 'row' }, knop('Accepteer iedereen (' + wacht.length + ')', 'ok', () => iedereen(wacht)))] : []));
+}
+
+/* ---------- cadeaus ---------- */
+const STATUS = { open: ['Wacht op antwoord', ''], ja: ['Adres nog nodig', 'let'], klaar: ['Klaar om te versturen', 'ok'], verstuurd: ['Verstuurd', 'ok'], nee: ['Niet gewild', ''] };
+const zetCadeau = (c, status) => updateDoc(doc(db, 'prizes', c.id), { status, statusAt: serverTimestamp() });
+const tijd = c => c.at?.toMillis?.() ?? Date.now();
+function volgCadeaus(uid) {
+  stopCad = onSnapshot(query(collection(db, 'prizes'), where('uid', '==', uid)), s => {
+    cadeaus = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tijd(b) - tijd(a)); tekenCadeaus(); checkPrijs();
+  }, e => console.error(e));
+  if (admin) stopAdminCad = onSnapshot(query(collection(db, 'prizes'), orderBy('at', 'desc'), limit(200)), s => {
+    adminCads = s.docs.map(d => ({ id: d.id, ...d.data() })); tekenAdminCad();
+  }, e => console.error(e));
+  tekenAdminCad();
+}
+function tekenCadeaus() {
+  $('mijnCad').hidden = !cadeaus.length;
+  $('cadLijst').replaceChildren(...cadeaus.map(c => {
+    const [t, k] = c.status === 'klaar' ? ['We sturen hem naar je op', 'ok'] : c.status === 'ja' ? ['Vul je adres in', 'let'] : STATUS[c.status] || [c.status, ''];
+    return el('li', {}, el('b', {}, c.prize), c.status === 'open' ? knop('Wil ik deze?', 'org s', () => vraagPrijs(c)) : el('span', { class: 'pil ' + k }, t));
+  }));
+  const n = cadeaus.filter(c => c.status === 'ja');
+  $('adresMsg').hidden = !n.length; $('adresMsg').textContent = n.length ? 'Je cadeau (' + n.map(c => c.prize).join(', ') + ') staat klaar. Vul je adres in, dan sturen we het op.' : '';
+}
+/* Laat een gewonnen cadeau zien zodra de speler niet meer in het spel zit. */
+function checkPrijs() {
+  const c = cadeaus.find(c => c.status === 'open');
+  if (!c || $('prijs').open || !profiel || (spelBezig && document.body.classList.contains('speelt'))) return;
+  vraagPrijs(c);
+}
+function venster(...k) { $('prijsIn').replaceChildren(...k); if (!$('prijs').open) $('prijs').showModal(); }
+$('prijs').addEventListener('cancel', e => e.preventDefault());
+const dicht = () => { $('prijs').close(); setTimeout(checkPrijs, 300); };
+function vraagPrijs(c) {
+  const err = el('p', { class: 'msg err', hidden: true });
+  const kies = (status, dan) => async () => { try { await zetCadeau(c, status); c.status = status; dan(); } catch (e) { err.hidden = false; err.textContent = foutTekst(e); } };
+  const start = () => venster(el('h1', { id: 'prijsKop' }, 'Gefeliciteerd!'), el('p', {}, 'Je hebt gewonnen:'), el('div', { class: 'cadeau' }, c.prize), el('p', {}, el('b', {}, 'Wil je deze prijs krijgen?')),
+    el('div', { class: 'row', style: 'justify-content:center' }, knop('Ja, graag!', 'ok', kies('ja', ja)), knop('Nee, bedankt', 'alt', zeker)), err);
+  const zeker = () => venster(el('h1', { id: 'prijsKop' }, 'Weet je het zeker?'), el('p', {}, 'Dan vervalt je prijs: ' + c.prize + '.'),
+    el('div', { class: 'row', style: 'justify-content:center' }, knop('Toch wel!', 'ok', kies('ja', ja)), knop('Ja, ik hoef hem niet', 'alt', kies('nee', nee))), err);
+  const nee = () => venster(el('h1', { id: 'prijsKop' }, 'Jammer!'), el('p', {}, 'Tot de volgende keer!'), knop('Sluiten', '', dicht));
+  const ja = () => venster(el('h1', { id: 'prijsKop' }, 'Lekker!'), el('p', {}, 'Wil je je cadeau krijgen, dan moet je je adres invullen. Dan kunnen we het pakketje naar je opsturen.'),
+    knop('Naar mijn accountinstellingen', '', () => { $('prijs').close(); heel(false); toonProfiel(); $('adres').scrollIntoView({ behavior: 'smooth' }); $('f-adres').elements.naam.focus({ preventScroll: true }); }));
+  start();
+}
+
+/* ---------- adres ---------- */
+let adresGeladen = false;
+async function laadAdres() {
+  if (adresGeladen || !auth.currentUser) return;
+  try {
+    const s = await getDoc(doc(db, 'addresses', auth.currentUser.uid)); adresGeladen = true;
+    $('adresWeg').hidden = !s.exists(); if (!s.exists()) return;
+    const f = $('f-adres').elements, a = s.data(); for (const k of ['naam', 'land', 'postcode', 'nummer', 'straat', 'plaats']) f[k].value = a[k];
+  } catch (e) { console.error(e); }
+}
+const postcode = (v, land) => { const p = v.toUpperCase().replace(/[^0-9A-Z]/g, ''); return land === 'NL' ? (/^[1-9]\d{3}[A-Z]{2}$/.test(p) ? p.slice(0, 4) + ' ' + p.slice(4) : null) : (/^[1-9]\d{3}$/.test(p) ? p : null); };
+/* Nederlandse adressen opzoeken bij het Kadaster (PDOK): vult straat en plaats in en controleert of het adres bestaat. */
+async function zoekAdres(pc, nummer) {
+  const n = /^\d+/.exec(nummer.trim())?.[0]; if (!n) return null;
+  const r = await fetch('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=straatnaam,woonplaatsnaam&q=*:*&fq=type:adres&fq=postcode:' + pc.replace(' ', '') + '&fq=huisnummer:' + n, { signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error('PDOK ' + r.status);
+  const d = (await r.json()).response.docs[0]; return d ? { straat: d.straatnaam, plaats: d.woonplaatsnaam } : null;
+}
+for (const k of ['postcode', 'nummer']) $('f-adres').elements[k].addEventListener('change', async () => {
+  const f = $('f-adres').elements, pc = f.land.value === 'NL' && postcode(f.postcode.value, 'NL'); if (!pc || !/^\s*\d/.test(f.nummer.value)) return;
+  try { const a = await zoekAdres(pc, f.nummer.value); if (a) { f.postcode.value = pc; f.straat.value = a.straat; f.plaats.value = a.plaats; } } catch (e) { console.warn(e); }
+});
+formulier('f-adres', async f => {
+  const t = k => f[k].value.trim(), land = f.land.value, pc = postcode(f.postcode.value, land), uid = auth.currentUser.uid;
+  if (t('naam').split(/\s+/).length < 2) throw nl('Vul je voor- én achternaam in.');
+  if (!pc) throw nl(land === 'NL' ? 'Deze postcode klopt niet. Schrijf hem zo: 1234 AB.' : 'Deze postcode klopt niet. Schrijf hem zo: 1000.');
+  if (!/^\d/.test(t('nummer'))) throw nl('Vul een huisnummer in, bijvoorbeeld 12 of 12 A.');
+  if (!t('straat') || !t('plaats')) throw nl('Vul je straat en plaats in.');
+  let straat = t('straat'), plaats = t('plaats');
+  if (land === 'NL') {
+    let a; try { a = await zoekAdres(pc, t('nummer')); } catch (e) { console.warn(e); a = undefined; }
+    if (a === null) throw nl('Dit adres bestaat niet. Check je postcode en huisnummer.');
+    if (a) { straat = a.straat; plaats = a.plaats; }
+  }
+  const b = writeBatch(db), klaar = cadeaus.filter(c => c.status === 'ja');
+  b.set(doc(db, 'addresses', uid), { naam: t('naam'), straat, nummer: t('nummer'), postcode: pc, plaats, land, updatedAt: serverTimestamp() });
+  klaar.forEach(c => b.update(doc(db, 'prizes', c.id), { status: 'klaar', statusAt: serverTimestamp() }));
+  await b.commit();
+  f.postcode.value = pc; f.straat.value = straat; f.plaats.value = plaats; $('adresWeg').hidden = false;
+  meld(klaar.length ? 'Je adres is opgeslagen. We sturen je cadeau naar je op!' : 'Je adres is opgeslagen.');
+});
+$('adresWeg').onclick = e => doe(e.currentTarget, async () => { await deleteDoc(doc(db, 'addresses', auth.currentUser.uid)); $('f-adres').reset(); $('adresWeg').hidden = true; meld('Je adres is gewist.'); });
+
+/* ---------- cadeaus voor de admin ---------- */
+function tekenAdminCad() {
+  const v = $('adminCad');
+  if (!admin) return v.replaceChildren();
+  if (!v.firstChild) {
+    const wie = el('input', { maxLength: 20, autocapitalize: 'none', spellcheck: false }), wat = el('input', { maxLength: 80, placeholder: 'Bijvoorbeeld: cap van Nabil' });
+    v.append(el('h2', {}, 'Cadeaus'), el('p', { class: 'hint' }, 'Adressen blijven verborgen tot je op Toon adres klikt. Doe dat nooit als dit scherm op stream staat.'), el('ul', { class: 'pl', id: 'admCads' }),
+      el('details', {}, el('summary', {}, el('b', {}, 'Zelf een cadeau geven')), el('div', { style: 'display:grid;gap:12px;margin-top:12px' }, el('label', {}, 'Gebruikersnaam', wie), el('label', {}, 'Cadeau', wat),
+        knop('Geef cadeau', 'org', async () => {
+          const naam = wie.value.trim(), prize = wat.value.trim(); if (!naam || !prize) throw nl('Vul een gebruikersnaam en een cadeau in.');
+          const s = await getDoc(doc(db, 'usernames', naam.toLowerCase())); if (!s.exists()) throw nl('Deze gebruikersnaam bestaat niet.');
+          await setDoc(doc(db, 'prizes', 'los_' + nieuwSid()), { uid: s.data().uid, username: naam, prize, status: 'open', at: serverTimestamp(), statusAt: serverTimestamp() });
+          wie.value = wat.value = ''; meld('Gelukt. ' + naam + ' krijgt het cadeau te zien.');
+        }))));
+  }
+  const rang = { klaar: 0, ja: 1, open: 2, verstuurd: 3, nee: 4 };
+  const L = [...adminCads].sort((a, b) => rang[a.status] - rang[b.status] || tijd(b) - tijd(a));
+  $('admCads').replaceChildren(...(L.length ? L.map(c => {
+    const [t, k] = STATUS[c.status] || [c.status, ''], a = adressen[c.id];
+    return el('li', {}, el('b', {}, c.username + ': ' + c.prize), el('span', { class: 'pil ' + k }, t),
+      c.status === 'klaar' && knop(a ? 'Verberg adres' : 'Toon adres', 'alt s', async () => {
+        if (a) delete adressen[c.id]; else { const s = await getDoc(doc(db, 'addresses', c.uid)); if (!s.exists()) throw nl('Deze speler heeft zijn adres gewist.'); const d = s.data(); adressen[c.id] = d.naam + '\n' + d.straat + ' ' + d.nummer + '\n' + d.postcode + '  ' + d.plaats + '\n' + (d.land === 'BE' ? 'België' : 'Nederland'); }
+        tekenAdminCad();
+      }),
+      c.status === 'klaar' && knop('Verstuurd', 'ok s', () => { delete adressen[c.id]; return zetCadeau(c, 'verstuurd'); }),
+      ['open', 'nee'].includes(c.status) && knop('Verwijder', 'alt s', () => deleteDoc(doc(db, 'prizes', c.id))),
+      a && el('div', {}, a));
+  }) : [el('li', { class: 'none' }, 'Nog geen cadeaus gegeven.')]));
 }
 
 /* ---------- start ---------- */

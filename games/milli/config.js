@@ -7,6 +7,10 @@ window.MILLI = {
   extraSeconds: 30,            // extra tijd die Nabil kan geven
   voteSeconds: 45,             // hoe lang de chat kan stemmen
   // Tussenserver die Nabils IP-adres verbergt. Gebruikersnaam en wachtwoord vul je in op het startscherm, NOOIT hier.
-  turn: 'turn:global.relay.metered.ca:80 turn:global.relay.metered.ca:80?transport=tcp turn:global.relay.metered.ca:443 turns:global.relay.metered.ca:443?transport=tcp',
+  // Je mag er meer invullen: het spel pakt de eerste die werkt. krap = weinig gratis data, dus zuinig beeld.
+  turn: [
+    { naam: 'ExpressTURN', urls: 'turn:relay1.expressturn.com:3478?transport=udp turn:relay1.expressturn.com:3478?transport=tcp turns:relay1.expressturn.com:443?transport=tcp' },
+    { naam: 'Metered', krap: true, urls: 'turn:global.relay.metered.ca:80 turn:global.relay.metered.ca:80?transport=tcp turn:global.relay.metered.ca:443 turns:global.relay.metered.ca:443?transport=tcp' }
+  ],
   broker: {}                   // leeg = gratis PeerJS-server (alleen om elkaar te vinden)
 };

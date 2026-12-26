@@ -28,7 +28,8 @@ function drawBoard(S, role) {
   // Vraagbalk: vraag, of de uitslag aan het eind
   if (S.phase === 'end') {
     const t = { win: 'MILLIE! Jij bent een echte leeuw!', stop: 'Slim gestopt!', tijd: 'De tijd is om!', fout: 'Helaas, dat is fout!' }[S.how];
-    $('vraag').innerHTML = `${t}<br><strong>${nl(S.score)} snorren ${SNOR}</strong>`;
+    $('vraag').innerHTML = `<span></span><br><strong>${nl(S.score)} snorren ${SNOR}</strong>`;
+    $('vraag').firstChild.textContent = S.prijs ? S.naam + ' wint: ' + S.prijs + '!' : t;
   } else $('vraag').textContent = q ? q.text : 'Ben je er klaar voor?';
 
   const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine]);
@@ -94,13 +95,13 @@ function snd(k) {
 }
 let prev = null;
 function soundFor(S) {
-  const p = prev; prev = { ph: S.phase, q: S.q?.text, n: S.nabil?.pick, v: S.vote?.open };
+  const p = prev; prev = { ph: S.phase, q: S.q?.text, n: S.nabil?.pick, v: S.vote?.open, pr: S.prijs };
   if (!p) return;
   if (S.phase !== p.ph) {
     if (S.phase === 'lock') snd('lock');
     if (S.phase === 'reveal') snd('ok');
     if (S.phase === 'end') { snd(S.how === 'win' ? 'win' : S.how === 'stop' ? 'ok' : 'no'); if (S.how === 'win') snorRegen(); }
-  } else if (S.q?.text !== p.q || S.nabil?.pick !== p.n || S.vote?.open !== p.v) snd('pop');
+  } else if (S.prijs && !p.pr) { snd('win'); snorRegen(); } else if (S.q?.text !== p.q || S.nabil?.pick !== p.n || S.vote?.open !== p.v) snd('pop');
 }
 function snorRegen() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;

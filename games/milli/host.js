@@ -1,12 +1,12 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=8'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=9'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
-  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true, herlaad = false, stuk = null;
+  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true, herlaad = false, stuk = null, krap = false;
   const st = (id, ok, t) => { $(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); $(id).textContent = t; };
 
   // Vragenlijst openen met de regiecode
@@ -60,70 +60,7 @@ export default async function (spel) {
     if (e.code === 'KeyV' && act?.conn) { zicht = !zicht; laatZien(); }
   });
 
-  // Openen: vragen uit de beveiligde instellingen, niks invullen
-  const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
-  $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
-  const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') L.push([]); else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
-  bank = lees((await spel.leesInstelling('milli'))?.vragen || '');
-  if (!bank) {
-    toon('formH');
-    await new Promise(ok => $('formH').addEventListener('submit', async e => {
-      e.preventDefault(); $('foutH').hidden = true; $('meeH').disabled = true;
-      try { bank = await open($('pw').value); await spel.zetInstelling('milli', { vragen: bank.map((l, i) => '# ' + (i + 1) + '\n' + l.map(q => q.join('|')).join('\n')).join('\n') }); ok(); }
-      catch (err) { console.error(err); $('foutH').textContent = bank ? 'Opslaan lukte niet. Probeer het opnieuw.' : 'Deze regiecode klopt niet.'; $('foutH').hidden = false; }
-      $('meeH').disabled = false;
-    }));
-  }
-  // Tussenserver: username en password van Metered plakken, testen en veilig opslaan (alleen admins kunnen het lezen)
-  const ijs = t => ({ iceServers: [{ urls: (t.tu || MILLI.turn).split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
-  async function relayOk(config) {
-    let ok = false, pc;
-    try { pc = new RTCPeerConnection(config); pc.createDataChannel('t');
-      await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); });
-    } catch (e) { console.error(e); } pc?.close(); return ok;
-  }
-  function stelIn(terug) {
-    const f = t => { $('foutT').textContent = t; $('foutT').hidden = !t; };
-    vergroot(false); $('zaal').hidden = true; $('start').hidden = false; toon('formT'); f(''); $('plak').value = $('plak2').value = '';
-    $('tTerug').onclick = terug;
-    $('formT').onsubmit = async e => {
-      e.preventDefault(); f(''); const t = { tn: $('plak').value.trim(), tw: $('plak2').value.trim(), tu: MILLI.turn };
-      if (!t.tn || !t.tw) return f('Vul allebei de vakjes in.');
-      $('tOk').disabled = true; $('tOk').textContent = 'Testen…';
-      try {
-        if (!await relayOk(ijs(t))) f('Deze gegevens werken niet. Kopieer ze allebei opnieuw en probeer het nog eens.');
-        else { await spel.zetInstelling('turn', t); herlaad = true; location.reload(); return; }
-      } catch (err) { console.error(err); f('Opslaan lukte niet. Probeer het opnieuw.'); }
-      $('tOk').disabled = false; $('tOk').textContent = 'Opslaan en testen';
-    };
-  }
-  const naarNet = () => stelIn(() => { $('start').hidden = true; $('zaal').hidden = false; });
-  $('netKnop').onclick = naarNet;
-  let turn = await spel.leesInstelling('turn');
-  if (!turn && !ls.get('milli.zonderIp')) {
-    toon('ipKeus');
-    await new Promise(ok => {
-      $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); };
-      $('ipDicht').onclick = () => stelIn(() => toon('ipKeus'));
-    });
-  }
-  const kant = () => { koppel(); rij(); };
-  spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
-  $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
-  G = ss.get(SK);
-  if (G?.vote?.open) sluitStem(true);
-  if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
-  teken(); chat();
-  const config = turn ? ijs(turn) : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
-  ipTest(config, !!turn); start(config); pakCam().catch(camStuk);
-  addEventListener('beforeunload', e => { if (!herlaad && G && G.phase !== 'end') e.preventDefault(); });
 
-  async function ipTest(config, relay) {
-    if (!relay) return st('stIp', null, 'IP-adres niet verborgen');
-    const ok = await relayOk(config);
-    st('stIp', ok, ok ? 'IP-bescherming werkt' : 'Tussenserver onbereikbaar');
-    if (!ok) meld('Spelers kunnen nu niet verbinden: de tussenserver die je IP-adres verbergt is onbereikbaar. Controleer je gegevens op dashboard.metered.ca.');
-  }
 
   // Verbinding met spelers
   function start(config) {
@@ -179,8 +116,8 @@ export default async function (spel) {
 
   function bel() {
     if (!act?.conn || !stream) return; act.call?.close();
-    const c = act.call = peer.call(act.conn.peer, stream); if (!c) return;
-    if (turn) zuinig(c, 140, 270);   /* telefoon van de speler toont Nabil klein */
+    const c = act.call = peer.call(act.conn.peer, stream, { metadata: { ruim: !krap } }); if (!c) return;
+    krap ? zuinig(c, 140, 270) : zuinig(c, 500, 360);   /* de speler ziet Nabil klein in beeld */
     $('pSpeler').textContent = 'Camera van de speler laden…'; $('pSpeler').hidden = false;
     c.on('stream', s => { if (act?.call !== c) return; $('vSpeler').srcObject = s; $('vSpeler').play().catch(() => { }); laatZien(); if (G?.phase === 'intro') setTimeout(() => { if (act?.call === c && G?.phase === 'intro') { trek(); bij(); } }, 1500); });
   }
@@ -188,7 +125,7 @@ export default async function (spel) {
 
   // Het spel
   const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op);
-  const beeld = () => ({ naam: G.naam, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
+  const beeld = () => ({ naam: G.naam, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
   // De klok loopt alleen als de speler echt kan antwoorden
   function klok() {
     const loop = G.phase === 'q' && !bezig() && !G.pauze && !!act?.conn;
@@ -231,9 +168,24 @@ export default async function (spel) {
     G.right++; if (G.right === N) return einde('win'); G.phase = 'reveal'; bij();
   }
   function einde(how) { sluitStem(true); if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; bij(); }
+  // Na elk spel vult Nabil in wat de speler heeft gewonnen. Het cadeau komt op het account van de speler te staan.
+  function vraagCadeau() {
+    const oud = ls.get('milli.cadeaus') || []; $('cadEerder').replaceChildren(...oud.map(c => new Option(c)));
+    $('cadWie').textContent = 'Wat heeft ' + G.naam + ' gewonnen?'; $('cadWat').value = ''; $('cadeau').hidden = false; $('cadWat').focus();
+  }
+  $('cadNiet').onclick = () => { $('cadeau').hidden = true; if (G) { G.prijs = null; bij(); } };
+  $('cadeau').onsubmit = async e => {
+    e.preventDefault(); const p = $('cadWat').value.trim(), g = G; if (!g || !p) return $('cadWat').focus();
+    const k = e.target.querySelector('.knop'); k.disabled = true;
+    try {
+      await spel.geefCadeau(g.id, g.uid, g.naam, p); g.prijs = p; $('cadeau').hidden = true;
+      ls.set('milli.cadeaus', [p, ...(ls.get('milli.cadeaus') || []).filter(x => x !== p)].slice(0, 12)); if (G === g) bij();
+    } catch (err) { console.error(err); meld('Het cadeau is niet opgeslagen. Probeer het opnieuw.'); }
+    k.disabled = false;
+  };
   function kies(x) {
     if (G) return; queue = queue.filter(y => y !== x); act = x; zicht = true; wakeAudio(); prev = null; $('vSpeler').srcObject = null;
-    G = { uid: x.uid, naam: x.naam, right: 0, level: 0, nr: 0, phase: 'intro', q: null, sel: null, cam: true, vote: null, nabil: null, score: 0, lives: { ff: true, chat: true, nabil: true, pas: true } };
+    G = { id: Date.now(), uid: x.uid, naam: x.naam, right: 0, level: 0, nr: 0, phase: 'intro', q: null, sel: null, cam: true, vote: null, nabil: null, score: 0, lives: { ff: true, chat: true, nabil: true, pas: true } };
     laatZien(); bel(); rij(); bij();
   }
   function klaar(uit) {
@@ -269,6 +221,7 @@ export default async function (spel) {
     if (!G) knoppen();
   }
   function teken() {
+    if (G?.phase !== 'end') $('cadeau').hidden = true;
     $('nSpeler').textContent = G ? G.naam : 'Speler';
     if (G) drawBoard(beeld(), 'host');
     else { drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }, 'host'); $('vraag').textContent = 'Wie wil een millie'; $('pSpeler').textContent = 'Wie durft?'; $('pSpeler').hidden = false; $('camS').classList.remove('dicht'); }
@@ -291,8 +244,78 @@ export default async function (spel) {
     }
     if (G.phase === 'lock') b('Onthul het antwoord', onthul);
     if (G.phase === 'reveal') b('Volgende vraag', () => { G.level++; trek(); bij(); });
-    if (G.phase === 'end') b('Volgende speler', () => klaar());
+    if (G.phase === 'end') { if (G.prijs === undefined) b('Cadeau invullen', vraagCadeau); b('Volgende speler', () => klaar(), G.prijs === undefined ? 'licht' : ''); }
     if (act?.conn) b(zicht ? 'Verberg speler' : 'Toon speler', () => { zicht = !zicht; laatZien(); }, zicht ? 'licht' : '');
     if (G.phase !== 'end') { const x = b('Verwijder speler', () => { if (weg) klaar(true); else { weg = true; x.textContent = 'Zeker weten?'; } }, 'licht'); }
   }
+
+  // Openen: vragen uit de beveiligde instellingen, niks invullen
+  const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
+  $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
+  const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') L.push([]); else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
+  bank = lees((await spel.leesInstelling('milli'))?.vragen || '');
+  if (!bank) {
+    toon('formH');
+    await new Promise(ok => $('formH').addEventListener('submit', async e => {
+      e.preventDefault(); $('foutH').hidden = true; $('meeH').disabled = true;
+      try { bank = await open($('pw').value); await spel.zetInstelling('milli', { vragen: bank.map((l, i) => '# ' + (i + 1) + '\n' + l.map(q => q.join('|')).join('\n')).join('\n') }); ok(); }
+      catch (err) { console.error(err); $('foutH').textContent = bank ? 'Opslaan lukte niet. Probeer het opnieuw.' : 'Deze regiecode klopt niet.'; $('foutH').hidden = false; }
+      $('meeH').disabled = false;
+    }));
+  }
+  // Tussenservers: username en password plakken, testen en veilig opslaan (alleen admins kunnen het lezen)
+  const ijs = t => ({ iceServers: [{ urls: t.tu.split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
+  async function relayOk(config) {
+    let ok = false, pc;
+    try { pc = new RTCPeerConnection(config); pc.createDataChannel('t');
+      await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); });
+    } catch (e) { console.error(e); } pc?.close(); return ok;
+  }
+  // Alle servers tegelijk testen en de ruimste nemen die werkt
+  async function besteTurn(L) { const ok = await Promise.all(L.map(t => relayOk(ijs(t)))); const w = L.filter((t, i) => ok[i]); return w.find(t => !t.krap) || w[0] || null; }
+  function stelIn(terug) {
+    const f = t => { $('foutT').textContent = t; $('foutT').hidden = !t; };
+    vergroot(false); $('zaal').hidden = true; $('start').hidden = false; toon('formT'); f(''); $('plak').value = $('plak2').value = '';
+    $('tTerug').onclick = terug;
+    $('formT').onsubmit = async e => {
+      e.preventDefault(); f(''); const tn = $('plak').value.trim(), tw = $('plak2').value.trim();
+      if (!tn || !tw) return f('Vul allebei de vakjes in.');
+      $('tOk').disabled = true; $('tOk').textContent = 'Testen…';
+      try {
+        const nieuw = await besteTurn(MILLI.turn.map(m => ({ naam: m.naam, krap: !!m.krap, tn, tw, tu: m.urls })));
+        if (!nieuw) f('Deze gegevens werken niet. Kopieer ze allebei opnieuw en probeer het nog eens.');
+        else { await spel.zetInstelling('turn', { lijst: [nieuw, ...turns.filter(t => t.naam !== nieuw.naam)] }); herlaad = true; location.reload(); return; }
+      } catch (err) { console.error(err); f('Opslaan lukte niet. Probeer het opnieuw.'); }
+      $('tOk').disabled = false; $('tOk').textContent = 'Opslaan en testen';
+    };
+  }
+  const naarNet = () => stelIn(() => { $('start').hidden = true; $('zaal').hidden = false; });
+  $('netKnop').onclick = naarNet;
+  const inst = await spel.leesInstelling('turn');
+  const turns = inst?.lijst || (inst?.tn ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu || MILLI.turn.find(m => m.krap).urls }] : []);
+  if (!turns.length && !ls.get('milli.zonderIp')) {
+    toon('ipKeus');
+    await new Promise(ok => {
+      $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); };
+      $('ipDicht').onclick = () => stelIn(() => toon('ipKeus'));
+    });
+  }
+  const kant = () => { koppel(); rij(); };
+  spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
+  $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
+  G = ss.get(SK);
+  if (G?.vote?.open) sluitStem(true);
+  if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; }
+  teken(); chat();
+  pakCam().catch(camStuk);
+  st('stIp', null, 'IP-bescherming testen…');
+  const turn = turns.length ? await besteTurn(turns) : null; krap = !!turn?.krap;
+  if (!turns.length) st('stIp', null, 'IP-adres niet verborgen');
+  else {
+    st('stIp', !!turn, turn ? 'IP-adres verborgen via ' + turn.naam : 'Tussenserver onbereikbaar');
+    if (!turn) meld('Spelers kunnen nu niet verbinden. Je gratis data is waarschijnlijk op. Klik op Verbinding instellen.');
+    else if (krap) meld('Let op: je speelt op het kleine gratis plan van ' + turn.naam + ' (500 MB per maand). Stel ExpressTURN in bij Verbinding instellen, dan kun je de hele nacht door.');
+  }
+  start(turn || turns[0] ? ijs(turn || turns[0]) : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
+  addEventListener('beforeunload', e => { if (!herlaad && G && G.phase !== 'end') e.preventDefault(); });
 }

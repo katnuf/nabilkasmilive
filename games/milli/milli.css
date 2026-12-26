@@ -89,6 +89,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .bars b{color:var(--goud)}
 .praat{background:linear-gradient(#ea6c08,#a63b00)}
 #opnieuw{left:calc(30*var(--u));top:calc(29*var(--u));z-index:4}
+#naarCad{left:calc(30*var(--u));top:calc(23*var(--u));z-index:4}
 .vol{left:calc(.6*var(--u));top:calc(.6*var(--u));width:max(32px,calc(3*var(--u)));height:max(32px,calc(3*var(--u)));background:#1c0800b0;border:0;border-radius:8px;color:var(--goud);padding:5px;cursor:pointer;opacity:.7}.vol:hover{opacity:1}
 .vol svg{display:block;width:100%;height:100%}
 /* Regie: alleen voor Nabil, buiten het streambeeld */
@@ -103,6 +104,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 @keyframes val{to{transform:translateY(112vh) rotate(380deg)}}
 @media(max-width:1000px){.zaal:has(.regie:not([hidden])){flex-direction:column;justify-content:start}.zaal:has(.regie:not([hidden])) .stage{width:100vw}.regie{width:100%;max-height:none}}
 #klaarzone{left:calc(12*var(--u));width:calc(55*var(--u));top:calc(28.6*var(--u));display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;align-items:center;z-index:5;background:#1c0800f5;border:calc(.3*var(--u)) solid var(--goud);border-radius:calc(2*var(--u));padding:calc(1.6*var(--u));box-shadow:0 0 calc(4*var(--u)) #ff7a00}
+#cadeau{position:absolute;left:calc(12*var(--u));width:calc(55*var(--u));top:calc(9*var(--u));display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;z-index:9;background:#1c0800f7;border:calc(.3*var(--u)) solid var(--goud);border-radius:calc(2*var(--u));padding:calc(1.8*var(--u));box-shadow:0 0 calc(4*var(--u)) #ff7a00}
+#cadeau b{flex:1 1 100%;text-align:center;font-size:calc(2.6*var(--u))}#cadeau input{flex:1 1 100%;font-size:calc(2.4*var(--u));min-height:calc(5.4*var(--u));text-align:center}#cadeau .knop{font-size:calc(2*var(--u));min-height:calc(5*var(--u));padding:0 calc(3*var(--u))}
 #klaarzone b{flex:1 1 100%;text-align:center;font-size:calc(2.6*var(--u))}#klaarzone .knop{font-size:calc(2.2*var(--u));min-height:calc(5.4*var(--u));padding:0 calc(3*var(--u))}
 /* Vergroot: het spel vult het hele scherm, regie wordt een balk bovenin */
 .groot .zaal .stage,.groot .zaal:has(.regie:not([hidden])) .stage{width:min(100vw,177.78dvh)}
@@ -120,8 +123,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .bord{background:#1c0800d0;border:0;border-radius:14px;padding:8px;gap:8px}#lifes{gap:8px}.life{font-size:13px}.life i{border-width:2px;max-width:58px}
 #ladder{flex-direction:row;gap:3px}#ladder li{height:9px;padding:0;clip-path:none;border-radius:9px;background:#4d2109}#ladder li>*{display:none}#ladder .safe,#ladder li:last-child{box-shadow:0 0 0 1px #fff}#ladder .ok{background:var(--goud)}#ladder .now{background:#ff7a00}
 .klok{position:absolute!important;top:calc(24dvh - 40px)!important;left:50%!important;transform:translateX(-50%);width:62px;height:62px;z-index:4}.klok b{font-size:25px}
-#stand{order:1;text-align:center;font-weight:800;color:var(--goud)}#vraagL,#opts,.zeker,#hulp,#opnieuw{order:2}#hulp{order:1}
-#vraagL,#opts,#hulp,#stand,#opnieuw,.zeker{left:auto;top:auto;width:auto}#vraagL{height:auto;padding:0}.ruit{--p:16px;padding:10px 24px;min-height:52px;font-size:19px}.vraag{font-size:22px;min-height:84px}
+#stand{order:1;text-align:center;font-weight:800;color:var(--goud)}#vraagL,#opts,.zeker,#hulp,#opnieuw,#naarCad{order:2}#hulp{order:1}
+#vraagL,#opts,#hulp,#stand,#opnieuw,#naarCad,.zeker{left:auto;top:auto;width:auto}#vraagL{height:auto;padding:0}.ruit{--p:16px;padding:10px 24px;min-height:52px;font-size:19px}.vraag{font-size:22px;min-height:84px}
 #opts{grid-template-columns:minmax(0,1fr);gap:7px}.zeker span{flex:1 1 100%;text-align:center}#opts .lijn,#opts .lijn:nth-child(even){height:auto;padding:0}
 .zeker{height:auto;flex-wrap:wrap;font-size:20px;background:#1c0800;border:2px solid var(--goud);border-radius:14px;padding:10px; position:fixed!important;left:10px!important;right:10px!important;bottom:10px!important;z-index:9}.zeker .knop.s{font-size:17px;min-height:46px}
 .box{font-size:16px;border-width:2px;border-radius:14px;padding:10px 14px}.box h2{font-size:21px}.bars span{height:56px}
