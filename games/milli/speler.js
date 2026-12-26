@@ -1,7 +1,7 @@
 // Kant van de kijker. Nabil bepaalt alles: het goede antwoord komt hier pas binnen na het onthullen.
 export default function (spel) {
   let naam = 'Jij'; try { naam = JSON.parse(localStorage.getItem('kasmiMe')).username || naam; } catch { }
-  let stream, peer, conn, call, hostId = null, S = null, kies = null, laatst = 0, klaar = false, mag = true, tm;
+  let stream, peer, conn, call, hostId = null, S = null, kies = null, laatst = 0, cad = null, klaar = false, mag = true, tm;
   const fout = t => { $('foutS').textContent = t; $('foutS').hidden = !t; };
   const send = m => { if (conn?.open) conn.send(m); };
   const tekst = (id, t) => { $(id).textContent = t || ''; $(id).hidden = !t; };
@@ -31,7 +31,7 @@ export default function (spel) {
 
   function wacht(t, links) {
     S = null; prev = null; kies = null; tekst('pNabil', links);
-    drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }, 'speler');
+    drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true }, cad }, 'speler'); muziek(null);
     $('vraag').textContent = t; $('zeker').hidden = $('opnieuw').hidden = $('naarCad').hidden = true;
   }
   function verbind() {
@@ -68,33 +68,30 @@ export default function (spel) {
   function ontvang(m) {
     laatst = Date.now();
     if (m.t === 'weg') { mag = false; vertel(true); conn.close(); call?.close(); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', ''); $('vNabil').srcObject = null; return; }
-    if (m.t === 'queue') { klaar = false; wacht(m.n > 1 ? `Je bent nummer ${m.pos} van ${m.n}. Blijf hier!` : 'Blijf hier, je kunt zo aan de beurt zijn!', 'Nabil kiest wie er speelt'); }
+    if (m.t === 'queue') { klaar = false; cad = m.cad; wacht(m.n > 1 ? `Je bent nummer ${m.pos} van ${m.n}. Blijf hier!` : 'Blijf hier, je kunt zo aan de beurt zijn!', 'Nabil kiest wie er speelt'); }
     if (m.t === 'S') {
       vertel(false);
       klaar = false; if (m.S.naam) $('nSpeler').textContent = m.S.naam;
       tekst('pNabil', $('vNabil').srcObject ? '' : 'Nabil komt in beeld…');
-      if (!S || S.nr !== m.S.nr || S.phase !== m.S.phase || m.S.busy) kies = null;
-      S = m.S; soundFor(S); teken();
+      if (!S || S.nr !== m.S.nr || S.phase !== m.S.phase || m.S.busy || m.S.right !== S.right) kies = null;
+      S = m.S; if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); soundFor(S); teken();
     }
     if (m.t === 'klaar') { klaar = true; const won = S?.prijs; setTimeout(() => { if (klaar) { vertel(true); if (won) lobby(); } }, 1500); teken(); call?.close(); call = null; $('vNabil').srcObject = null; tekst('pNabil', 'Bedankt voor het spelen!'); }
   }
   function teken() {
     if (!S) return; drawBoard(S, 'speler');
-    document.querySelectorAll('.opt').forEach((b, i) => { if (S.phase === 'q') b.classList.toggle('sel', kies === i); });
-    $('zeker').hidden = kies === null;
-    if (kies !== null) $('zekerT').textContent = kies === 'stop' ? `Stoppen met ${nl(verdiend(S.right))} snorren?` : typeof kies === 'string' ? `${LIFES.find(l => l[0] === kies)[1]} gebruiken?` : `Is ${LET[kies]} je definitieve antwoord?`;
+    $('zeker').hidden = kies !== 'stop';
+    if (kies === 'stop') $('zekerT').textContent = `Stoppen met ${nl(verdiend(S.right))} snorren${S.cad?.[S.right - 1] ? ' en cadeau ' + S.right : ''}?`;
     $('opnieuw').hidden = !klaar; $('naarCad').hidden = !(S.phase === 'end' && S.prijs);
   }
   // De accountpagina laat het gewonnen cadeau zien zodra de speler klaar is
   const vertel = k => { try { parent.spelKlaar(k); } catch { } };
   const lobby = () => { vergroot(false); try { parent.naarLobby(); } catch { } };
   $('naarCad').onclick = () => { vertel(true); lobby(); };
-  $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { kies = +b.dataset.i; teken(); } });
-  $('lifes').addEventListener('click', e => { const b = e.target.closest('.life'); if (b && !b.disabled) { kies = b.dataset.k; teken(); } });
+  // Antwoord aanklikken gaat meteen naar Nabil. Wisselen mag tot hij het antwoord laat zien.
+  $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled || S?.phase !== 'q') return; kies = null; const i = +b.dataset.i; if (i === S.sel) return; send({ t: 'pick', i, q: S.nr }); });
+  $('lifes').addEventListener('click', e => { const b = e.target.closest('.life'); if (!b || b.disabled) return; if (b.dataset.k === 'stop') { kies = 'stop'; return teken(); } kies = null; send({ t: 'life', k: b.dataset.k, q: S.nr }); });
   $('zNee').onclick = () => { kies = null; teken(); };
-  $('zJa').onclick = () => {
-    if (kies === 'stop') send({ t: 'stop' }); else if (typeof kies === 'number') send({ t: 'pick', i: kies, q: S.nr }); else send({ t: 'life', k: kies, q: S.nr });
-    kies = null; $('zeker').hidden = true;
-  };
+  $('zJa').onclick = () => { if (kies === 'stop') send({ t: 'stop', q: S.nr }); kies = null; $('zeker').hidden = true; };
   $('opnieuw').onclick = () => { klaar = false; if (conn?.open) send({ t: 'join' }); else maakConn(); };
 }

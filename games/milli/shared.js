@@ -4,6 +4,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nl = n => Number(n).toLocaleString('nl-NL');
 const LET = ['A', 'B', 'C', 'D'];
 const SNOR = '<svg class="snor" viewBox="-100 -34 200 64" aria-hidden="true"><use href="#stache"/></svg>';
+const CAD = '<svg class="cad" viewBox="0 0 24 24" role="img" aria-label="met cadeau"><path d="M2 7h20v5H2ZM3.5 13.5h7.3V22H3.5ZM13.2 13.5h7.3V22h-7.3Z"/><path d="M12 7C9 1 3.5 2 5 5.2 6 7 9 7 12 7Zm0 0c3-6 8.5-5 7-1.8C18 7 15 7 12 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 // Eigen knoplogo's voor de hulplijnen
 const ICO = {
   ff: '<svg viewBox="0 0 64 44" aria-hidden="true"><text x="32" y="32" text-anchor="middle" font-family="Saira,Arial" font-weight="800" font-size="29">50:50</text></svg>',
@@ -22,21 +23,21 @@ const verdiend = right => right ? MILLI.ladder[right - 1] : 0;
 
 function drawBoard(S, role) {
   const q = S.q, speler = role === 'speler', mine = speler && S.phase === 'q' && !S.busy;
-  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && !['end', 'intro', 'reveal'].includes(S.phase) ? ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b></li>`).join('');
+  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && !['end', 'intro', 'reveal'].includes(S.phase) ? ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
   $('stand').textContent = S.phase === 'end' ? 'Afgelopen' : S.phase === 'intro' ? '' : `Vraag ${S.level + 1} van ${N} voor ${nl(MILLI.ladder[S.level])} snorren`;
 
   // Vraagbalk: vraag, of de uitslag aan het eind
   if (S.phase === 'end') {
     const t = { win: 'MILLIE! Jij bent een echte leeuw!', stop: 'Slim gestopt!', tijd: 'De tijd is om!', fout: 'Helaas, dat is fout!' }[S.how];
     $('vraag').innerHTML = `<span></span><br><strong>${nl(S.score)} snorren ${SNOR}</strong>`;
-    $('vraag').firstChild.textContent = S.prijs ? S.naam + ' wint: ' + S.prijs + '!' : t;
-  } else $('vraag').textContent = q ? q.text : 'Ben je er klaar voor?';
+    $('vraag').firstChild.textContent = S.prijs ? S.naam + ' wint: ' + S.prijs + '!' : S.won && S.how === 'stop' ? 'Gewonnen! Cadeau ' + S.right + ' is voor jou!' : t;
+  } else $('vraag').textContent = q ? q.text : role === 'host' && S.naam ? `Welkom ${S.naam}!` : 'Ben je er klaar voor?';
 
-  const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine]);
+  const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine, S.riser]);
   if ($('opts').dataset.k !== sleutel) {
     $('opts').dataset.k = sleutel;
     $('opts').innerHTML = q ? q.opts.map((o, i) => {
-      let c = o === null ? 'weg' : ''; if (S.sel === i) c += ' sel';
+      let c = o === null ? 'weg' : ''; if (S.sel === i) c += S.riser ? ' sel spannend' : ' sel';
       if (S.phase === 'reveal' || S.phase === 'end') { if (i === S.good) c += ' ok'; else if (S.sel === i) c += ' no'; }
       return `<div class="lijn"><button type="button" class="ruit opt ${c}" data-i="${i}" ${mine && o !== null ? '' : 'disabled'}><i>${LET[i]}:</i><span>${o === null ? '' : esc(o)}</span></button></div>`;
     }).join('') : '';
@@ -45,6 +46,7 @@ function drawBoard(S, role) {
 
   // Hulplijnknoppen
   const stopMag = speler && S.right > 0 && !S.busy && (S.phase === 'q' || S.phase === 'reveal');
+  flits(S.flits);
   $('lifes').innerHTML = LIFES.map(([k, t]) => `<button type="button" class="life ${S.lives[k] ? '' : 'op'}" data-k="${k}" ${mine && S.lives[k] ? '' : 'disabled'}><i>${ICO[k]}</i><span>${t}</span></button>`).join('') +
     `<button type="button" class="life${speler && !stopMag ? ' uit' : ''}" data-k="stop" ${stopMag ? '' : 'disabled'}><i>${ICO.stop}</i><span>Stoppen</span></button>`;
 
@@ -56,16 +58,21 @@ function drawBoard(S, role) {
   $('hulp').innerHTML = html; $('hulp').hidden = !html;
 
   // Klok
-  $('klok').hidden = !S.timer || S.phase !== 'q';
+  const kl = !!S.timer && S.phase === 'q'; $('tijd').hidden = $('vul').hidden = !kl;
   clearInterval(tikT);
   const t0 = Date.now(), f = () => {
     const d = Date.now() - t0;
     if (S.vote?.open && $('tik')) $('tik').textContent = Math.max(0, Math.ceil((S.vote.left - d) / 1000)) + 's';
-    if (S.timer) { const l = Math.max(0, S.timer.left - (S.timer.run ? d : 0)); $('tijd').textContent = Math.ceil(l / 1000); $('ring').style.strokeDashoffset = 100 - Math.min(100, l / MILLI.seconds / 10); $('klok').classList.toggle('bijna', S.timer.run && l < 10000); }
+    if (S.timer) { const l = Math.max(0, S.timer.left - (S.timer.run ? d : 0)); $('tijd').textContent = Math.ceil(l / 1000); $('vul').style.transform = `scaleX(${1 - Math.min(1, l / MILLI.seconds / 1000)})`; $('vraagL').classList.toggle('bijna', kl && S.timer.run && l < 10000); }
   };
-  f(); if (S.vote?.open || S.timer?.run) tikT = setInterval(f, 250);
+  f(); if (S.vote?.open || S.timer?.run) tikT = setInterval(f, 100);
 }
-let tikT;
+let tikT, flitsNu = null;
+// Groot in beeld: hulplijn ingeschakeld
+function flits(k) {
+  if (k === flitsNu) return; flitsNu = k; $('flits').hidden = !k; if (!k) return;
+  $('flits').innerHTML = `<div class="stralen"></div><div class="fl"><p>Hulplijn ingeschakeld</p><i>${ICO[k]}</i><strong>${LIFES.find(l => l[0] === k)[1]}</strong></div>`;
+}
 $('vol').onclick = () => vergroot();
 document.querySelectorAll('[data-lobby]').forEach(b => { b.onclick = () => { vergroot(false); try { parent.naarLobby(); } catch { } }; });
 function volScherm(wissel) { try { if (document.fullscreenElement) { if (wissel) document.exitFullscreen(); } else document.documentElement.requestFullscreen?.().catch(() => { }); } catch { } }
@@ -82,26 +89,54 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 
 // Korte eigen geluidjes
 let ac;
-const wakeAudio = () => { try { ac ||= new AudioContext(); ac.resume(); } catch { } };
+const wakeAudio = () => { try { ac ||= new AudioContext(); ac.resume(); laadAlles(); } catch { } };
 function snd(k) {
   if (!ac) return;
   const seq = { lock: [[196, 0, .5], [147, .15, .7]], ok: [[523, 0, .15], [659, .12, .15], [784, .24, .4]], no: [[220, 0, .3], [165, .25, .6]], win: [[523, 0, .15], [659, .13, .15], [784, .26, .15], [1047, .39, .8], [1319, .5, .8]], pop: [[440, 0, .08], [660, .07, .12]] }[k];
   for (const [f, t, d] of seq) {
     const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t;
     o.type = k === 'no' || k === 'lock' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.12, n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+    g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(Math.max(.0002, .12 * volume.e / 100), n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + d);
     o.connect(g).connect(ac.destination); o.start(n); o.stop(n + d + .05);
   }
 }
+// Gekozen geluiden (config.js, geluid). Muziek loopt naadloos rond en wisselt met het spel mee.
+const volume = (() => { try { return { ...MILLI.volume, ...JSON.parse(localStorage.getItem('milli.volume')) }; } catch { return { ...MILLI.volume }; } })();
+const bufs = {}; let muz = null, muzWil = null;
+const GEL = MILLI.geluid || {};
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const naamVan = k => Array.isArray(GEL[k]) ? GEL[k][0] : GEL[k];
+function laadAlles() { if (ac) for (const k in GEL) if (GEL[k]) laadGeluid(naamVan(k)); }
+function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('milli.volume', JSON.stringify(volume)); } catch { } if (muz) muz.g.gain.setTargetAtTime(m / 100, ac.currentTime, .05); }
+async function effect(k, reserve) {
+  if (!ac) return; if (!GEL[k]) return reserve && snd(reserve);
+  const b = await laadGeluid(naamVan(k)); if (!b) return;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = volume.e / 100; s.connect(g).connect(ac.destination); s.start();
+}
+async function muziek(k) {
+  if (muzWil === k) return; muzWil = k;
+  if (muz) { muz.g.gain.setTargetAtTime(0, ac.currentTime, .12); muz.s.stop(ac.currentTime + .7); muz = null; }
+  if (!k || !GEL[k] || !ac) return;
+  const [n, d] = GEL[k], b = await laadGeluid(n); if (!b || muzWil !== k || muz) return;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + d;
+  g.gain.value = 0; g.gain.setTargetAtTime(volume.m / 100, ac.currentTime + .1, .25); s.connect(g).connect(ac.destination); s.start(0, .1); muz = { s, g };
+}
 let prev = null;
 function soundFor(S) {
-  const p = prev; prev = { ph: S.phase, q: S.q?.text, n: S.nabil?.pick, v: S.vote?.open, pr: S.prijs };
+  const p = prev; prev = { ph: S.phase, nr: S.nr, sel: S.sel, fl: S.flits, ri: S.riser, op: S.op, n: S.nabil?.pick, v: S.vote?.open, pr: S.prijs };
+  muziek(S.phase !== 'q' || S.flits || S.op || S.sel != null ? null : 'vraag');
   if (!p) return;
   if (S.phase !== p.ph) {
-    if (S.phase === 'lock') snd('lock');
-    if (S.phase === 'reveal') snd('ok');
-    if (S.phase === 'end') { snd(S.how === 'win' ? 'win' : S.how === 'stop' ? 'ok' : 'no'); if (S.how === 'win') snorRegen(); }
-  } else if (S.prijs && !p.pr) { snd('win'); snorRegen(); } else if (S.q?.text !== p.q || S.nabil?.pick !== p.n || S.vote?.open !== p.v) snd('pop');
+    if (S.phase === 'q' && p.ph === 'intro') effect('start', 'pop');
+    else if (S.phase === 'q') snd('pop');
+    if (S.phase === 'reveal') effect('goed', 'ok');
+    if (S.phase === 'end') { if (S.won) { effect('gewonnen', 'win'); snorRegen(); } else if (S.how === 'fout') effect('fout', 'no'); else if (S.how === 'stop') effect('goed', 'ok'); }
+  } else if (S.riser && !p.ri) effect('riser', 'lock');
+  else if (S.flits && !p.fl) effect('hulp', 'lock');
+  else if (S.op && !p.op) effect('tijd', 'no');
+  else if (S.sel != null && (S.sel !== p.sel || S.nr !== p.nr)) effect('klik', 'lock');
+  else if (S.prijs && !p.pr) { if (!S.won) effect('gewonnen', 'win'); snorRegen(); }
+  else if (S.nabil?.pick !== p.n || S.vote?.open !== p.v) snd('pop');
 }
 function snorRegen() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;

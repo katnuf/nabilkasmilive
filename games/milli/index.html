@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=12">
+<link rel="stylesheet" href="milli.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -56,15 +56,18 @@
 <div class="zaal" id="zaal" hidden>
   <section class="stage" id="stage">
     <div class="cam links" id="camS"><video id="vSpeler" autoplay playsinline></video><p id="pSpeler" hidden></p><b id="nSpeler">Speler</b></div>
-    <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b>Nabil</b></div>
+    <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b>Host</b></div>
+    <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
+    <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
+    <div id="volBalk" hidden><label for="volM">Muziek<input type="range" id="volM" min="0" max="100"><output id="volMt"></output></label><label for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"><output id="volEt"></output></label></div>
+    <div id="flits" role="status" hidden></div>
     <div id="hulp" hidden></div>
     <aside class="bord"><div id="lifes"></div><ol id="ladder" aria-label="Snorrenladder"></ol></aside>
     <div id="klaarzone" hidden></div>
     <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop">Geef cadeau</button><button type="button" class="knop licht" id="cadNiet">Geen cadeau</button></form>
-    <div class="klok" id="klok" role="timer" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle id="ring" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="tijd"></b></div>
     <div class="zeker" id="zeker" hidden><span id="zekerT"></span><button type="button" class="knop s" id="zJa">Ja, definitief</button><button type="button" class="knop s licht" id="zNee">Nee, wacht</button></div>
     <div id="stand"></div>
-    <div class="lijn" id="vraagL"><div class="ruit vraag"><span id="vraag" aria-live="polite"></span></div></div>
+    <div class="lijn" id="vraagL"><div class="ruit vraag"><i id="vul" aria-hidden="true"></i><span id="vraag" aria-live="polite"></span><b id="tijd" role="timer"></b></div></div>
     <div id="opts"></div>
     <button type="button" class="knop s" id="naarCad" hidden>Bekijk je cadeau</button>
     <button type="button" class="knop s" id="opnieuw" hidden>Terug naar de wachtkamer</button>
@@ -75,6 +78,13 @@
     <button type="button" class="knop" id="groot">Vergroot</button>
     <div id="knoppen"></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
+    <details id="cadInst" open><summary>Cadeaus vandaag</summary><div>
+      <p class="tip">Vink aan wat er nog is. Stopt iemand bij vraag 6, dan krijgt hij cadeau 6. Is het gegeven, dan gaat het vinkje vanzelf uit.</p>
+      <div id="cadRijen"></div>
+    </div></details>
+    <details open><summary>Chat in beeld</summary><div>
+      <label class="check" for="chatAan"><input type="checkbox" id="chatAan" checked><span>Twitch-chat in het spel laten zien</span></label>
+    </div></details>
     <details id="camInst" open><summary>Jouw camera en microfoon</summary><div>
       <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
       <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
@@ -83,17 +93,17 @@
     </div></details>
     <button type="button" class="knop s licht" id="netKnop">Verbinding instellen</button>
     <button type="button" class="knop s licht" data-lobby>Naar de lobby</button>
-    <p class="tip">Spatie = oranje knop. V = speler verbergen.</p>
+    <p class="tip">Spatie = oranje knop. V = speler verbergen. Pijltje omhoog of omlaag = muziek harder of zachter.</p>
     <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
   </aside>
 </div>
 
-<script src="config.js?v=12"></script><script src="peerjs.min.js"></script><script src="shared.js?v=12"></script>
+<script src="config.js?v=13"></script><script src="peerjs.min.js"></script><script src="shared.js?v=13"></script>
 <script type="module">
 try {
-  const { openSpel } = await import('../../js/kasmi.js?v=12');
+  const { openSpel } = await import('../../js/kasmi.js?v=13');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=12' : './speler.js?v=12');
+  const { default: begin } = await import(spel.host ? './host.js?v=13' : './speler.js?v=13');
   await begin(spel);
 } catch (e) {
   console.error(e);
