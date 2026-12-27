@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=14">
+<link rel="stylesheet" href="milli.css?v=15">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -63,14 +63,13 @@
 <div class="zaal" id="zaal" hidden>
   <section class="stage" id="stage">
     <div class="cam links" id="camS"><video id="vSpeler" autoplay playsinline></video><p id="pSpeler" hidden></p><b id="nSpeler">Speler</b></div>
-    <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b>Host</b></div>
+    <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b class="tag"><img src="nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
     <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
     <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
     <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
     <div id="niveau" hidden></div>
     <div id="keuze" hidden></div>
     <div id="nabilKies" role="group" aria-label="Jouw gok" hidden></div>
-    <div id="volBalk" hidden><label for="volM">Muziek<input type="range" id="volM" min="0" max="100"><output id="volMt"></output></label><label for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"><output id="volEt"></output></label></div>
     <div id="flits" role="status" hidden></div>
     <div id="hulp" hidden></div>
     <aside class="bord"><div id="lifes"></div><ol id="ladder" aria-label="Snorrenladder"></ol></aside>
@@ -86,10 +85,11 @@
   </section>
   <aside class="regie" id="regie" hidden>
     <h2 id="regNiv">Regie</h2>
-    <button type="button" class="knop" id="groot">Vergroot</button>
+    <button type="button" class="knop" id="groot"><span>Vergroot</span><span>Verklein</span></button>
     <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
     <form id="extraV" hidden><b id="extraT"></b><label for="extraC">Regiecode<input type="password" id="extraC" autocomplete="off" required></label><button class="knop s">Toevoegen</button><p class="tip">Eén keer invullen. Daarna komen nieuwe vragen vanzelf in het spel.</p></form>
     <div id="knoppen"></div>
+    <div id="volBalk" hidden><label for="volM">Muziek<input type="range" id="volM" min="0" max="100"><output id="volMt"></output></label><label for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"><output id="volEt"></output></label></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
     <details id="cadInst" open><summary>Cadeaus vandaag</summary><div>
       <p class="tip">Vink aan wat er nog is. Stopt iemand bij vraag 6, dan krijgt hij cadeau 6. Is het gegeven, dan gaat het vinkje vanzelf uit.</p>
@@ -110,14 +110,14 @@
   </aside>
 </div>
 
-<script src="config.js?v=14"></script><script src="peerjs.min.js"></script><script src="shared.js?v=14"></script>
+<script src="config.js?v=15"></script><script src="peerjs.min.js"></script><script src="shared.js?v=15"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=14')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=15')).default(); }
   else {
-  const { openSpel } = await import('../../js/kasmi.js?v=14');
+  const { openSpel } = await import('../../js/kasmi.js?v=15');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=14' : './speler.js?v=14');
+  const { default: begin } = await import(spel.host ? './host.js?v=15' : './speler.js?v=15');
   await begin(spel);
   }
 } catch (e) {

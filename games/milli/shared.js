@@ -94,7 +94,7 @@ const zetStaand = () => document.body.classList.toggle('staand', rechtop.matches
 rechtop.addEventListener('change', zetStaand); zetStaand();
 document.querySelectorAll('[data-lobby]').forEach(b => { b.onclick = () => { vergroot(false); try { parent.naarLobby(); } catch { } }; });
 function volScherm(wissel) { try { if (document.fullscreenElement) { if (wissel) document.exitFullscreen(); } else document.documentElement.requestFullscreen?.().catch(() => { }); } catch { } }
-// Vergroot: alleen het spel in beeld, de regieknoppen verschijnen bovenin als je de muis beweegt.
+// Vergroot: alleen het spel in beeld. De bediening staat in één balk helemaal bovenaan en is alleen te zien als je de muis beweegt.
 function vergroot(aan = !document.body.classList.contains('groot')) {
   document.body.classList.toggle('groot', aan);
   if (aan) { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); }
