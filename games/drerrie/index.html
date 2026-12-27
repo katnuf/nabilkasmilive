@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>De Slimste Drerrie ter Wereld – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="drerrie.css?v=20">
+</head>
+<body>
+<main id="start" class="start">
+  <img src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1200" height="537">
+  <div class="glas" id="laden"><h1 id="ladenT">De studio gaat open…</h1><a class="knop" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <form class="glas" id="formS" hidden>
+    <h1>Welkom in de studio</h1>
+    <p>Drie spelers, drie rondes. Je begint met 60 seconden. Een goed antwoord levert tijd op, nadenken kost tijd. Na ronde 2 valt er één af.</p>
+    <label class="check" for="ok1"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="knop" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoor je geen echo.</p>
+    <button type="button" class="knop s licht" data-lobby>Nu niet</button>
+  </form>
+
+  <div class="glas" id="ipKeus" hidden>
+    <h1>Je IP-adres is nog zichtbaar</h1>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="knop" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="glas" id="klaarK" hidden>
+    <h1>Klaar voor de show?</h1>
+    <p>Zet dit venster op het scherm dat je streamt. De lobby blijft open in je andere venster.</p>
+    <label class="check" for="telOok"><input type="checkbox" id="telOok" checked><span>Open ook de verticale versie voor TikTok</span></label>
+    <button class="knop" id="kOpen">Open de studio</button>
+  </form>
+  <form class="glas" id="formH" hidden>
+    <h1>Eén keer instellen</h1>
+    <p>Vul de regiecode van De Slimste Drerrie in. Daarna staan de vragen veilig in je database en hoeft dit nooit meer.</p>
+    <label for="pw">Regiecode<input type="password" id="pw" autocomplete="off" required></label>
+    <p class="fout" id="foutH" role="alert" hidden></p>
+    <button class="knop" id="meeH">Opslaan</button>
+  </form>
+</main>
+
+<div class="zaal" id="zaal" hidden>
+  <section class="stage" id="stage">
+    <svg class="decor" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="dO" x2="1"><stop stop-color="#ff5a00"/><stop offset=".5" stop-color="#ffa21f"/><stop offset="1" stop-color="#ff5a00"/></linearGradient><linearGradient id="dV" x2="0" y2="1"><stop stop-color="#0a12c8"/><stop offset="1" stop-color="#010130"/></linearGradient></defs>
+      <path d="M0 640Q800 760 1600 640V900H0Z" fill="url(#dV)"/>
+      <path d="M0 470Q800 830 1600 470V560Q800 900 0 560Z" fill="url(#dO)"/><path d="M0 462Q800 822 1600 462V476Q800 836 0 476Z" fill="#fff"/>
+      <path d="M0 860Q800 940 1600 860" fill="none" stroke="#ff7a00" stroke-width="7"/><path d="M0 815Q800 895 1600 815" fill="none" stroke="#2b43ff" stroke-width="5"/>
+    </svg>
+    <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
+    <img id="logo" src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1200" height="537">
+    <div id="wand"><div id="wandIn" aria-live="polite"></div></div>
+    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p></div><div class="desk"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"><span>Host</span></div></div>
+    <form id="ctrl" hidden autocomplete="off">
+      <b id="mijnT" role="timer" aria-label="Jouw seconden"></b>
+      <p id="ctrlT"></p>
+      <input type="text" id="inp" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Jouw antwoord" placeholder="Typ je antwoord">
+      <button class="knop" id="stuur">Antwoord</button>
+      <button type="button" class="knop licht" id="pas">Pas</button>
+    </form>
+    <div id="stoelen"></div>
+    <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
+    <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
+    <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop">Geef cadeau</button><button type="button" class="knop licht" id="cadNiet">Geen cadeau</button></form>
+    <button type="button" class="vol" id="vol" aria-label="Volledig scherm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+  </section>
+  <aside class="regie" id="regie" hidden>
+    <h2 id="regT">Regie</h2>
+    <button type="button" class="knop" id="groot"><span>Vergroot</span><span>Verklein</span></button>
+    <div id="knoppen"></div>
+    <div id="spLijst"></div>
+    <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
+    <label class="schuif" for="volE">Geluid<input type="range" id="volE" min="0" max="100"></label>
+    <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
+    <details><summary>Chat in beeld</summary><div><label class="check" for="chatAan"><input type="checkbox" id="chatAan" checked><span>Twitch-chat in het spel laten zien</span></label></div></details>
+    <details id="camInst"><summary>Jouw camera en microfoon</summary><div>
+      <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
+      <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+      <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
+    </div></details>
+    <details id="vrInst"><summary>Vragen aanpassen</summary><div><p class="tip">Doe dit niet terwijl je streamt, want hier staan de antwoorden.</p><button type="button" class="knop s licht" id="vrOpen">Open de vragenlijst</button></div></details>
+    <p class="tip">Spatie = oranje knop. P = pauze. G = reken goed. 1, 2 en 3 = speler verbergen.</p>
+    <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
+  </aside>
+</div>
+<dialog id="vrD"><form method="dialog" class="glas" id="vrF">
+  <h1>Vragenlijst</h1>
+  <label for="t1">Ronde 1: vraag | antwoord. Is er meer goed, zet er dan een / tussen<textarea id="t1" spellcheck="false"></textarea></label>
+  <label for="t2">Ronde 2: verband: vier woorden | verband: vier woorden | verband: vier woorden<textarea id="t2" spellcheck="false"></textarea></label>
+  <label for="t3">Finale: onderwerp | vijf antwoorden, ook met een | ertussen<textarea id="t3" spellcheck="false"></textarea></label>
+  <p class="fout" id="vrFout" role="alert" hidden></p>
+  <div class="rij"><button type="button" class="knop" id="vrOk">Opslaan</button><button class="knop licht">Sluiten</button></div>
+</form></dialog>
+
+<script src="config.js?v=20"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=20"></script>
+<script type="module">
+try {
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=20')).default(); }
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=20');
+    const spel = await openSpel();
+    const { default: begin } = await import(spel.host ? './host.js?v=20' : './speler.js?v=20');
+    await begin(spel);
+  }
+} catch (e) {
+  console.error(e);
+  $('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina met Ctrl + F5. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formH', 'formS', 'klaarK']) $(x).hidden = true;
+  $('laden').hidden = false; $('naarLogin').hidden = !/account|ingelogd/.test(e.message);
+  if ($('zaal').hidden) $('start').hidden = false;
+}
+</script>
+</body>
+</html>
