@@ -26,6 +26,7 @@ export default function (spel) {
   // Je eigen beeld: op je eigen stoel, of in de wachtkamer op de middelste
   function mijzelf() { const i = ik >= 0 ? ik : 1; [0, 1, 2].forEach(j => { const v = $('v' + j); v.classList.toggle('spiegel', j === i); if (j === i) { v.muted = true; film(v, stream); } else { v.muted = false; if (ik < 0) film(v, null); } }); }
   function wacht(t) {
+    muziek(null); introUit();
     ik = -1; sel = []; call?.close(); call = null; film($('vNabil'), null); nabil('Nabil is zo bij je'); vertel(true);
     zetS({ fase: 'wacht', tekst: t, cfg: {}, beurt: -1, klaar: true, klok: {}, sp: [null, { naam, t: DRERRIE.start }, null] }); fxN = null; mijzelf(); drawStudio(); $('ctrl').hidden = true;
   }
@@ -62,10 +63,10 @@ export default function (spel) {
   function ontvang(m) {
     laatst = Date.now();
     if (m.t === 'weg') { mag = false; stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!'); film($('v1'), null); conn.close(); return; }
-    if (m.t === 'queue') return wacht(m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er op een stoel mag!');
+    if (m.t === 'queue') return wacht(m.dag ? 'Bedankt voor het spelen! Kijk de finale op Twitch.' : m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er mee mag doen!');
     if (m.t === 'klaar') { if (m.prijs) { vertel(true); vergroot(false); try { parent.naarLobby(); } catch { } } return; }
     if (m.t !== 'S') return;
-    const oud = S, nieuw = ik < 0; ik = m.S.ik; zetS(m.S); if (S.vol !== volume) volume = S.vol; if (nieuw) { vertel(false); nabil('Nabil komt in beeld…'); $('ctrl').hidden = false; }
+    const oud = S, nieuw = ik < 0; ik = m.S.ik; zetS(m.S); if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); if (nieuw) { vertel(false); nabil('Nabil komt in beeld…'); $('ctrl').hidden = false; }
     // eigen selectie blijft staan tot de host iets anders zegt
     if (S.nr !== oud?.nr || S.beurt !== ik || S.fx?.n !== oud?.fx?.n) sel = []; S.sel = S.beurt === ik ? sel : S.sel;
     drawStudio(ik); beelden(); effecten(); bediening();
@@ -75,7 +76,7 @@ export default function (spel) {
     $('ctrl').classList.toggle('mijn', mijn); $('inp').hidden = $('stuur').hidden = !mijn || r2; $('pas').hidden = !mijn; $('pas').textContent = S.fase === 'r3' ? 'Stop' : 'Pas';
     $('pas').disabled = $('stuur').disabled = S.pauze;
     $('ctrlT').hidden = mijn && !r2;
-    $('ctrlT').textContent = p?.uit ? 'Je bent eruit, maar je kunt blijven kijken' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4)` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : ronde ? 'Zo komt de volgende' : 'Luister naar Nabil';
+    $('ctrlT').textContent = ['zoek', 'uit'].includes(S.fase) ? 'Spannend…' : S.fase === 'dag' || S.fase === 'weg' ? S.eruit === ik ? 'Neem afscheid van Nabil' : 'Jij zit in de finale!' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4). Nog ${S.hart} ${S.hart === 1 ? 'hartje' : 'hartjes'}` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : ronde ? 'Zo komt de volgende' : 'Luister naar Nabil';
     if (k !== kern) { kern = k; $('inp').value = ''; if (mijn && !r2) $('inp').focus({ preventScroll: true }); else $('inp').blur(); }
   }
   $('ctrl').onsubmit = e => { e.preventDefault(); const v = $('inp').value.trim(); if (!v || S.beurt !== ik || S.klaar) return; send({ t: 'antw', v, q: S.nr }); $('inp').value = ''; $('inp').focus({ preventScroll: true }); };

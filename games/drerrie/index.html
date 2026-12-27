@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Slimste Drerrie ter Wereld – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="drerrie.css?v=20">
+<link rel="stylesheet" href="drerrie.css?v=21">
 </head>
 <body>
 <main id="start" class="start">
@@ -36,7 +36,7 @@
     <button class="knop" id="kOpen">Open de studio</button>
   </form>
   <form class="glas" id="formH" hidden>
-    <h1>Eén keer instellen</h1>
+    <h1 id="formHt">Eén keer instellen</h1>
     <p>Vul de regiecode van De Slimste Drerrie in. Daarna staan de vragen veilig in je database en hoeft dit nooit meer.</p>
     <label for="pw">Regiecode<input type="password" id="pw" autocomplete="off" required></label>
     <p class="fout" id="foutH" role="alert" hidden></p>
@@ -52,10 +52,10 @@
       <path d="M0 470Q800 830 1600 470V560Q800 900 0 560Z" fill="url(#dO)"/><path d="M0 462Q800 822 1600 462V476Q800 836 0 476Z" fill="#fff"/>
       <path d="M0 860Q800 940 1600 860" fill="none" stroke="#ff7a00" stroke-width="7"/><path d="M0 815Q800 895 1600 815" fill="none" stroke="#2b43ff" stroke-width="5"/>
     </svg>
-    <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
+    <div class="balk" aria-hidden="true"></div>
     <img id="logo" src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1200" height="537">
     <div id="wand"><div id="wandIn" aria-live="polite"></div></div>
-    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p></div><div class="desk"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"><span>Host</span></div></div>
+    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div></div>
     <form id="ctrl" hidden autocomplete="off">
       <b id="mijnT" role="timer" aria-label="Jouw seconden"></b>
       <p id="ctrlT"></p>
@@ -64,6 +64,7 @@
       <button type="button" class="knop licht" id="pas">Pas</button>
     </form>
     <div id="stoelen"></div>
+    <div id="intro" hidden></div>
     <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
     <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
     <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop">Geef cadeau</button><button type="button" class="knop licht" id="cadNiet">Geen cadeau</button></form>
@@ -75,7 +76,7 @@
     <div id="knoppen"></div>
     <div id="spLijst"></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
-    <label class="schuif" for="volE">Geluid<input type="range" id="volE" min="0" max="100"></label>
+    <div id="volBalk"><label class="schuif" for="volM">Muziek<input type="range" id="volM" min="0" max="100"></label><label class="schuif" for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"></label></div>
     <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
     <details><summary>Chat in beeld</summary><div><label class="check" for="chatAan"><input type="checkbox" id="chatAan" checked><span>Twitch-chat in het spel laten zien</span></label></div></details>
     <details id="camInst"><summary>Jouw camera en microfoon</summary><div>
@@ -97,14 +98,14 @@
   <div class="rij"><button type="button" class="knop" id="vrOk">Opslaan</button><button class="knop licht">Sluiten</button></div>
 </form></dialog>
 
-<script src="config.js?v=20"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=20"></script>
+<script src="config.js?v=21"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=21"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=20')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=21')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=20');
+    const { openSpel } = await import('../../js/kasmi.js?v=21');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=20' : './speler.js?v=20');
+    const { default: begin } = await import(spel.host ? './host.js?v=21' : './speler.js?v=21');
     await begin(spel);
   }
 } catch (e) {

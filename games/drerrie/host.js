@@ -7,7 +7,7 @@ export default async function (spel) {
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const schud = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
   const st = (id, ok, t) => { $(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); $(id).textContent = t; };
-  const leeg = () => ({ id: Date.now(), fase: 'intro', stoel: [null, null, null], beurt: -1, vanaf: null, straks: 0, pauze: false, nr: 0, qi: 0, lijst: [], q: null, gehad: [], eruit: -1, win: -1, fx: null, prijs: undefined });
+  const leeg = () => ({ id: Date.now(), fase: 'intro', stoel: [null, null, null], beurt: -1, vanaf: null, straks: 0, pauze: false, nr: 0, qi: 0, lijst: [], q: null, gehad: [], eruit: -1, afval: null, win: -1, fx: null, prijs: undefined });
   let bank = null, tekst = null, stream = null, peer, spelers = [], zetten = [], conns = new Set(), queue = [], R = {}, G = leeg(), stuk = null, krap = false, weg = false, geeft = false;
 
   /* ---------- vragen ---------- */
@@ -17,13 +17,20 @@ export default async function (spel) {
     r3: t => t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p.length === 6 && p.every(Boolean)).map(([q, ...a]) => ({ q, a: a.map(x => x.split('/').map(y => y.trim()).filter(Boolean)) }))
   };
   const maakBank = t => { const b = { r1: LEES.r1(t.r1 || ''), r2: LEES.r2(t.r2 || ''), r3: LEES.r3(t.r3 || '') }; return b.r1.length && b.r2.length && b.r3.length ? b : null; };
-  async function open(pw) {
-    await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=20'; s.onload = ok; s.onerror = nee; document.head.append(s); });
-    const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-    const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(B.s), iterations: B.n, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(B.iv) }, key, b(B.d))));
+  // vragen.js is versleuteld. Openen kan met de regiecode, of vanzelf met de lijst die al in de database staat.
+  async function open(sleutels) {
+    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=21'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let K = null;
+    for (const [soort, w] of sleutels) { const D = B.k[soort]; try {
+      const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(B.s), iterations: D.n, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      K = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(D.iv) }, key, b(D.d)); break; } catch { } }
+    if (!K) throw new DOMException('', 'OperationError');
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(B.iv) }, await crypto.subtle.importKey('raw', K, 'AES-GCM', false, ['decrypt']), b(B.d))));
   }
+  const metCode = pw => open([['code', pw.toUpperCase().replace(/[^A-Z0-9]/g, '')]]);
+  // Nieuwe puzzels: de oude startpuzzels gaan eruit, wat Nabil zelf heeft toegevoegd blijft staan
+  const samen = (oud, n) => { const weg = new Set(n.oud.split('\n').map(l => l.trim())), eigen = oud.r2.split('\n').map(l => l.trim()).filter(l => l && !weg.has(l) && !n.r2.includes(l)); return { r1: oud.r1, r2: [n.r2, ...eigen].join('\n'), r3: oud.r3, versie: n.versie }; };
   // Welke vragen al zijn geweest, als korte codes, ook in de cloud zodat het op elke computer klopt
   const code = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
   const used = new Set(ls.get('drerrie.geweest') || []); let gebT;
@@ -47,7 +54,7 @@ export default async function (spel) {
   }); };
 
   /* ---------- klok en spelregels ---------- */
-  const sp = i => G.stoel[i], mee = () => [0, 1, 2].filter(i => sp(i) && !sp(i).uit);
+  const sp = i => G.stoel[i], mee = () => [0, 1, 2].filter(i => sp(i));
   const over1 = i => { const p = sp(i); return p && G.vanaf && G.beurt === i ? Math.max(0, p.t - Math.max(0, Date.now() - G.vanaf) / 1000) : p?.t ?? 0; };
   const ronde = () => ['r1', 'r2', 'r3'].includes(G.fase), bezig = () => ronde() && !G.klaar && G.beurt >= 0;
   const daar = i => { const p = sp(i); return !!p && (p.test || (!!R[p.uid]?.conn && !p.camUit)); };
@@ -57,7 +64,7 @@ export default async function (spel) {
   setInterval(() => { if (G.vanaf && bezig() && over1(G.beurt) <= 0) doe(() => { const i = G.beurt; sp(i).t = 0; G.fase === 'r3' ? wint(mee().find(j => j !== i)) : door('tijd'); }); }, 100);
   function doe(f) { zetVast(); f(); bij(); }
   const laagste = l => l.reduce((a, b) => sp(b).t < sp(a).t ? b : a, l[0]);
-  function beurt(i, straks) { G.beurt = i; G.straks = straks * 1000; G.sel = []; if (G.fase !== 'r3') sp(i).t = Math.max(sp(i).t, C.minBeurt); }
+  function beurt(i, straks) { G.beurt = i; G.straks = straks * 1000; G.sel = []; G.hart = C.hartjes; if (G.fase !== 'r3') sp(i).t = Math.max(sp(i).t, C.minBeurt); }
   function vraag() {
     const x = G.lijst[G.qi], m = mee(); G.nr++; G.klaar = false; G.gepast = []; G.pogingen = []; G.pog = null; G.gevonden = []; G.pauze = false; geweest(x); let i;
     if (G.fase === 'r1') i = m[G.qi % m.length];
@@ -69,22 +76,27 @@ export default async function (spel) {
   function volgende() {
     if (G.qi + 1 < G.lijst.length) { G.qi++; return vraag(); }
     if (G.fase === 'r3') { G.lijst = trek('r3', 6); G.qi = 0; return vraag(); }
-    G.beurt = -1; G.fase = G.fase === 'r1' ? 'r2i' : mee().length > 2 ? 'uit' : 'r3i'; G.eruit = -1; fx('ronde');
+    G.beurt = -1; G.fase = G.fase === 'r1' ? 'r2i' : mee().length > 2 ? 'uit' : 'r3i'; fx(G.fase === 'uit' ? 'vraag' : 'intro');
   }
   function door(wat) {   // pas, fout of tijd om: zelfde vraag gaat naar de volgende
-    const i = G.beurt; G.gepast.push(i); fx(wat === 'pas' ? 'pas' : 'fout', i, { pas: 'PAS', fout: 'FOUT', tijd: 'TIJD OM' }[wat]);
+    const i = G.beurt; G.gepast.push(i); fx(wat === 'pas' ? 'pas' : 'fout', i, { pas: 'PAS', fout: 'FOUT', tijd: 'TIJD OM', harten: '2X FOUT' }[wat]);
     const n = [1, 2].map(k => (i + k) % 3).find(j => mee().includes(j) && !G.gepast.includes(j));
     n == null ? G.klaar = true : beurt(n, C.wissel);
   }
   function goed1(i) { sp(i).t += C.goed; G.klaar = true; G.pog = null; fx('goed', i, '+' + C.goed); }
   function goedN(k) {   // verband (ronde 2) of antwoord (finale) gevonden
     const i = G.beurt; G.gevonden.push([k, i]); G.pog = null; G.sel = [];
-    if (G.fase === 'r2') { sp(i).t += C.verband; fx('goed', i, '+' + C.verband); if (G.gevonden.length === 3) G.klaar = true; return; }
+    if (G.fase === 'r2') { sp(i).t += C.verband; fx('verband', i, '+' + C.verband); if (G.gevonden.length === 3) G.klaar = true; return; }
     const o = mee().find(j => j !== i); sp(o).t = Math.max(0, sp(o).t - C.aftrek); fx('raak', o, '-' + C.aftrek);
     if (!sp(o).t) return wint(i); if (G.gevonden.length === 5) G.klaar = true;
   }
   function wint(i) { G.win = i; G.fase = 'einde'; G.klaar = true; G.beurt = -1; G.prijs = undefined; fx('win', i, 'WINNAAR'); }
-  function valAf(i) { sp(i).uit = true; G.eruit = i; G.fase = 'r3i'; fx('eruit', i, 'ERUIT'); }
+  // Afvallen: eerst spanning, dan bekend, dan afscheid, en daarna gaat de speler echt weg
+  let afT;
+  function valAf(i) { G.eruit = i; G.afval = { uid: sp(i).uid, naam: sp(i).naam, test: sp(i).test }; G.fase = 'zoek'; fx('spanning'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'zoek') doe(bekend); }, 3500); }
+  function bekend() { G.fase = 'dag'; fx('eruit', G.eruit, 'ERUIT'); }
+  function uitzwaaien() { G.fase = 'weg'; fx('zwaai'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'weg') vertrek(); }, 2300); }
+  function vertrek() { const p = sp(G.eruit); G.stoel[G.eruit] = null; naarRij(p); sporen(); doe(() => { G.fase = 'r3i'; fx('intro'); }); rij(); }
 
   // Wat een speler stuurt. Alleen wie aan de beurt is telt, en alleen voor de vraag die nu in beeld staat.
   function zet(i, m) {
@@ -101,7 +113,7 @@ export default async function (spel) {
     if (G.fase === 'r2' && m.t === 'sel' && Array.isArray(m.w)) {
       const al = G.gevonden.map(g => g[0]), w = [...new Set(m.w)].filter(k => Number.isInteger(k) && k >= 0 && k < 12 && !al.includes(G.groep[k])).slice(0, 4);
       if (w.length < 4) { G.sel = w; return bij(); }
-      return doe(() => { const k = G.groep[w[0]]; if (w.every(y => G.groep[y] === k)) return goedN(k); G.sel = []; fx('fout', i, 'NIET GOED'); });
+      return doe(() => { const k = G.groep[w[0]]; if (w.every(y => G.groep[y] === k)) return goedN(k); G.sel = []; if (--G.hart > 0) return fx('hart', i); door('harten'); });
     }
   }
   function beeld(ik) {
@@ -109,9 +121,9 @@ export default async function (spel) {
     if (G.fase === 'r1') v = { tekst: x.q, antw: toon ? x.a[0] : '' };
     if (G.fase === 'r2') { const al = G.gevonden.map(g => g[0]); v = { woorden: G.woorden, groep: G.groep.map(k => toon || al.includes(k) ? k : -1), namen: x.g.map((g, k) => toon || al.includes(k) ? g.n : '') }; }
     if (G.fase === 'r3') { const w = Object.fromEntries(G.gevonden); v = { tekst: x.q, slots: x.a.map((a, k) => toon || w[k] != null ? a[0] : ''), wie: x.a.map((_, k) => w[k] ?? null) }; }
-    return { ik, fase: G.fase, cfg: { vragen: C.vragen, goed: C.goed, verband: C.verband, aftrek: C.aftrek }, beurt: G.beurt, klaar: !!G.klaar, pauze: G.pauze, nr: G.nr, qi: G.qi, qn: G.lijst.length, v, sel: G.sel, gepast: G.gepast, pog: G.pog, eruit: G.eruit, win: G.win, prijs: G.prijs || undefined, fx: G.fx, vol: volume,
+    return { ik, fase: G.fase, cfg: { vragen: C.vragen, goed: C.goed, verband: C.verband, aftrek: C.aftrek, hartjes: C.hartjes }, beurt: G.beurt, klaar: !!G.klaar, pauze: G.pauze, nr: G.nr, qi: G.qi, qn: G.lijst.length, v, sel: G.sel, gepast: G.gepast, pog: G.pog, hart: G.hart, eruit: G.eruit, afval: G.afval?.naam, win: G.win, prijs: G.prijs || undefined, fx: G.fx, vol: { ...volume },
       klok: { run: !!G.vanaf, straks: G.vanaf ? Math.max(0, G.vanaf - Date.now()) : 0 },
-      sp: G.stoel.map((p, i) => p && { naam: p.naam, t: over1(i), uit: p.uit || undefined, test: p.test, dicht: p.dicht || undefined, weg: !p.test && !R[p.uid]?.conn || undefined, camUit: p.camUit || undefined }) };
+      sp: G.stoel.map((p, i) => p && { naam: p.naam, t: over1(i), test: p.test, dicht: p.dicht || undefined, weg: !p.test && !R[p.uid]?.conn || undefined, camUit: p.camUit || undefined }) };
   }
   function bij() { klok(); ss.set(SK, G); G.stoel.forEach((p, i) => { if (p && !p.test) zend(R[p.uid]?.conn, { t: 'S', S: beeld(i) }); }); zetS(beeld()); effecten(); teken(); }
 
@@ -209,8 +221,8 @@ export default async function (spel) {
   function opstaan(i) { const p = sp(i); G.stoel[i] = null; naarRij(p); sporen(); rij(); bij(); }
   function naarRij(p) { if (!p || p.test) return; const r = R[p.uid]; delete R[p.uid]; r?.call?.close(); if (r?.conn) { zend(r.conn, { t: 'klaar', prijs: G.fase === 'einde' && G.prijs && sp(G.win)?.uid === p.uid }); if (spelers.some(q => q.uid === p.uid)) queue.push({ conn: r.conn, uid: p.uid, naam: p.naam }); } }
   function nieuw(zelfde) {
-    const oud = G.stoel; clearTimeout(gebT); 
-    if (zelfde) { const g = leeg(); g.fx = G.fx; g.nr = G.nr; g.stoel = oud.map(p => p && { uid: p.uid, naam: p.naam, t: C.start, test: p.test, dicht: p.dicht, camUit: p.camUit }); G = g; }
+    const oud = G.stoel; clearTimeout(afT);
+    if (zelfde) { const g = leeg(); g.fx = G.fx; g.nr = G.nr; g.stoel = oud.map(p => p && { uid: p.uid, naam: p.naam, t: C.start, test: p.test, dicht: p.dicht, camUit: p.camUit }); const af = G.afval; G = g; const x = af && (af.test ? af : queue.find(y => y.uid === af.uid)); if (x) zitten(x); }
     else { oud.forEach(naarRij); const g = leeg(); g.fx = G.fx; g.nr = G.nr; G = g; }
     $('cadeau').hidden = true; sporen(); rij(); bij();
   }
@@ -232,7 +244,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=20', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=21', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.'); return !!tel;
   }
   $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };
@@ -249,9 +261,9 @@ export default async function (spel) {
   /* ---------- tekenen ---------- */
   const knop = (t, f, c = '', k) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'knop s ' + c; x.textContent = t; x.onclick = () => { x.blur(); f(); }; if (k) x.dataset.k = k; return x; };
   function rij() {
-    queue.forEach(x => zend(x.conn, { t: 'queue', bezig: G.fase !== 'intro' }));
+    queue.forEach(x => zend(x.conn, { t: 'queue', bezig: G.fase !== 'intro', dag: G.afval?.uid === x.uid && G.fase !== 'intro' }));
     $('wTel').textContent = 'In de wachtkamer: ' + queue.length; const kan = G.fase === 'intro' && G.stoel.some(p => !p);
-    $('rijen').replaceChildren(...queue.map(x => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = x.naam; li.append(s); if (kan) li.append(knop('Zet op stoel', () => zitten(x))); return li; }));
+    $('rijen').replaceChildren(...queue.map(x => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = x.naam; li.append(s); if (kan) li.append(knop('Zet in het spel', () => zitten(x))); return li; }));
     const uit = spelers.filter(p => stoelVan(p.uid) < 0 && !queue.some(x => x.uid === p.uid)).map(p => p.username);
     $('nogUit').textContent = stuk && !queue.length ? stuk + ' kan geen verbinding maken. Check in Wie wil een Millie bij Verbinding instellen.' : uit.length ? 'Nog geen camera aan: ' + uit.slice(0, 8).join(', ') + (uit.length > 8 ? ` en ${uit.length - 8} anderen` : '') : '';
     knoppen();
@@ -266,7 +278,7 @@ export default async function (spel) {
   function knoppen() {
     const L = [], b = (...a) => L.push(a), n = G.stoel.filter(Boolean).length, f = G.fase, w = i => sp(i)?.naam;
     let t = 'Regie', uitleg = '';
-    if (f === 'intro') { if (n >= 2) b(n === 3 ? 'Start het spel' : 'Start met 2 spelers', () => doe(() => { G.fase = 'r1i'; G.stoel.forEach(p => { if (p) { p.t = C.start; p.uit = false; } }); fx('ronde'); rij(); }), n === 3 ? '' : 'licht'); else uitleg = queue.length ? 'Zet spelers op een stoel. Jullie kunnen dan meteen praten.' : 'Wachten tot spelers hun camera aanzetten…'; if (n < 3) b('Testspeler op stoel', () => zitten({ uid: 'test' + Date.now(), naam: 'Testspeler ' + (n + 1), test: true }), 'licht'); }
+    if (f === 'intro') { if (n >= 2) b(n === 3 ? 'Start het spel' : 'Start met 2 spelers', () => doe(() => { G.fase = 'r1i'; G.stoel.forEach(p => { if (p) p.t = C.start; }); fx('intro'); rij(); }), n === 3 ? '' : 'licht'); else uitleg = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : 'Wachten tot spelers hun camera aanzetten…'; if (n < 3) b('Testspeler erbij', () => zitten({ uid: 'test' + Date.now(), naam: 'Testspeler ' + (n + 1), test: true }), 'licht'); }
     if (/^r\di$/.test(f)) { t = f === 'r1i' ? 'Ronde 1' : f === 'r2i' ? 'Ronde 2' : 'Finale'; b(f === 'r3i' ? 'Begin de finale' : 'Begin ' + t.toLowerCase(), () => doe(() => begin(f.slice(0, 2)))); }
     if (ronde()) {
       t = f === 'r1' ? `Vraag ${G.qi + 1} van ${G.lijst.length}` : f === 'r2' ? `Puzzel ${G.qi + 1} van ${G.lijst.length}` : 'Finale';
@@ -278,6 +290,7 @@ export default async function (spel) {
       if (f === 'r1') G.pogingen.forEach((p, k) => { if (!p.ok) b(`“${p.tekst}” van ${w(p.i)} toch goed`, () => doe(() => { p.ok = true; goed1(p.i); }), 'licht'); });
     }
     if (f === 'uit') { t = 'Einde van ronde 2'; const m = mee(), l = laagste(m), gelijk = m.filter(i => Math.ceil(sp(i).t) === Math.ceil(sp(l).t)); if (gelijk.length > 1) { uitleg = 'Gelijkspel! Jij kiest wie eruit gaat.'; gelijk.forEach(i => b(w(i) + ' valt af', () => doe(() => valAf(i)), 'licht')); } else b('Laat zien wie eruit gaat', () => doe(() => valAf(l))); }
+    if (f === 'zoek') { t = 'Spannend…'; } if (f === 'dag') { t = 'Afscheid'; b('Zwaai ' + w(G.eruit) + ' uit', () => doe(uitzwaaien)); } if (f === 'weg') t = 'Dag ' + w(G.eruit) + '!';
     if (f === 'einde') { t = w(G.win) + ' wint!'; if (G.prijs === undefined && !sp(G.win).test) b('Geef een cadeau', vraagCadeau); b('Nieuwe spelers', () => nieuw(false), G.prijs === undefined && !sp(G.win).test ? 'licht' : ''); b('Zelfde spelers opnieuw', () => nieuw(true), 'licht'); }
     if (!['intro', 'einde'].includes(f)) b(weg ? 'Zeker weten?' : 'Stop dit spel', () => { if (weg) { weg = false; nieuw(false); } else { weg = true; knoppen(); setTimeout(() => { weg = false; knoppen(); }, 4000); } }, 'licht');
     $('regT').textContent = t; const k = JSON.stringify([uitleg, L.map(x => [x[0], x[2]]), G.nr, G.id, f, G.beurt]); if (k === kK) return; kK = k;
@@ -285,9 +298,9 @@ export default async function (spel) {
   }
   let sK = '';
   function tekenSp() {
-    const k = JSON.stringify([G.stoel.map(p => p && [p.uid, p.uit, p.dicht]), G.fase === 'intro']); if (k === sK) return; sK = k;
+    const k = JSON.stringify([G.stoel.map(p => p && [p.uid, p.dicht]), G.fase === 'intro']); if (k === sK) return; sK = k;
     $('spLijst').replaceChildren(...G.stoel.flatMap((p, i) => { if (!p) return []; const d = document.createElement('div'), n = document.createElement('b'); n.textContent = (i + 1) + '. ' + p.naam; d.append(n);
-      if (G.fase === 'intro') d.append(knop('Van stoel', () => opstaan(i), 'licht')); else if (!p.uit && G.fase !== 'einde') d.append(knop('-10', () => doe(() => { sp(i).t = Math.max(1, sp(i).t - 10); }), 'licht'), knop('+10', () => doe(() => { sp(i).t += 10; }), 'licht'));
+      if (G.fase === 'intro') d.append(knop('Eruit', () => opstaan(i), 'licht')); else if (G.fase !== 'einde') d.append(knop('-10', () => doe(() => { sp(i).t = Math.max(1, sp(i).t - 10); }), 'licht'), knop('+10', () => doe(() => { sp(i).t += 10; }), 'licht'));
       if (!p.test) d.append(knop(p.dicht ? 'Toon' : 'Verberg', () => verberg(i), p.dicht ? 'rood' : 'licht')); return [d]; }));
   }
 
@@ -318,7 +331,7 @@ export default async function (spel) {
   /* ---------- vragenlijst aanpassen ---------- */
   $('vrOpen').onclick = () => { $('t1').value = tekst.r1; $('t2').value = tekst.r2; $('t3').value = tekst.r3; $('vrFout').hidden = true; $('vrD').showModal(); };
   $('vrOk').onclick = async () => {
-    const t = { r1: $('t1').value, r2: $('t2').value, r3: $('t3').value }, f = m => { $('vrFout').textContent = m; $('vrFout').hidden = false; };
+    const t = { r1: $('t1').value, r2: $('t2').value, r3: $('t3').value, versie: tekst.versie }, f = m => { $('vrFout').textContent = m; $('vrFout').hidden = false; };
     for (const [r, n] of [['r1', 'ronde 1'], ['r2', 'ronde 2'], ['r3', 'de finale']]) { const slecht = t[r].split('\n').filter(l => l.trim() && !LEES[r](l).length); if (slecht.length) return f(`Deze regel van ${n} klopt niet: ${slecht[0].slice(0, 120)}`); }
     const b = maakBank(t); if (!b) return f('Elke ronde heeft minstens één vraag nodig.');
     try { await spel.zetInstelling('drerrie', t); tekst = t; bank = b; teken(); $('vrD').close(); meld('De vragenlijst is opgeslagen.'); } catch (e) { console.error(e); f('Opslaan lukte niet. Probeer het opnieuw.'); }
@@ -328,11 +341,13 @@ export default async function (spel) {
   const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK', 'formH']) $(x).hidden = x !== id; };
   const [vr, geb, inst] = await Promise.all([spel.leesInstelling('drerrie'), spel.leesInstelling('drerrieGebruikt').catch(() => null), spel.leesInstelling('turn').catch(() => null)]);
   tekst = vr; bank = vr && maakBank(vr); (geb?.h || '').split(' ').filter(Boolean).forEach(c => used.add(c));
-  if (!bank) {
-    toon('formH');
+  const VERSIE = 2;
+  if (bank && (vr.versie || 1) < VERSIE) try { const t = samen(vr, await open(['r1', 'r2', 'r3'].map(r => [r, vr[r].replace(/\r/g, '').trim()]))); await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); } catch (e) { console.warn('Nieuwe puzzels vragen om de regiecode', e); }
+  if (!bank || (tekst.versie || 1) < VERSIE) {
+    toon('formH'); if (bank) $('formHt').textContent = 'Er zijn nieuwe puzzels';
     await new Promise(ok => { $('formH').onsubmit = async e => {
       e.preventDefault(); $('foutH').hidden = true; $('meeH').disabled = true; let t;
-      try { t = await open($('pw').value); await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); ok(); }
+      try { const n = await metCode($('pw').value); t = bank ? samen(tekst, n) : { r1: n.r1, r2: n.r2, r3: n.r3, versie: n.versie }; await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); ok(); }
       catch (err) { console.error(err); $('foutH').textContent = t ? 'Opslaan lukte niet. Probeer het opnieuw.' : 'Deze regiecode klopt niet.'; $('foutH').hidden = false; }
       $('meeH').disabled = false;
     }; });
@@ -342,12 +357,12 @@ export default async function (spel) {
   const mobiel = matchMedia('(pointer:coarse)').matches; $('telOok').closest('label').hidden = $('telKnop').hidden = mobiel; $('telOok').checked = !mobiel && ls.get('milli.telOok') !== false;
   G = ss.get(SK) || G;
   if (G.fase !== 'intro' || !(mobiel || !$('telOok').checked || openTel(true))) await new Promise(ok => { toon('klaarK'); $('kOpen').focus(); $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!mobiel) { ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(); } ok(); }; });
-  G.vanaf = null; if (bezig()) G.pauze = true;   // na verversen staat de klok stil tot Nabil hem weer aanzet
+  G.vanaf = null; if (G.fase === 'zoek') G.fase = 'dag'; if (bezig()) G.pauze = true;   // na verversen staat de klok stil tot Nabil hem weer aanzet
   $('vNabil').muted = true; $('vNabil').classList.add('spiegel'); $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
-  $('stage').classList.add('hst'); $('plekDono').hidden = $('plekChat').hidden = $('modi').hidden = false;
+  $('stage').classList.add('hst'); $('plekChat').hidden = $('modi').hidden = false;
   $('chatAan').checked = ls.get('milli.chat') !== false; const cz = () => { $('plekChat').classList.toggle('leeg', !$('chatAan').checked); ls.set('milli.chat', $('chatAan').checked); }; $('chatAan').onchange = cz; cz();
-  $('volE').value = volume; $('volE').oninput = () => { zetVolume(+$('volE').value); bij(); }; $('volE').onchange = e => e.target.blur();
-  bij(); spel.spelers(l => { spelers = l; koppel(); rij(); }); spel.zetten(l => { zetten = l; koppel(); rij(); }); chat(); pakCam().catch(camStuk);
+  $('volM').value = volume.m; $('volE').value = volume.e; $('volM').oninput = $('volE').oninput = () => { zetVolume(+$('volM').value, +$('volE').value); bij(); }; $('volM').onchange = $('volE').onchange = e => e.target.blur();
+  bij(); if (G.fase === 'weg') vertrek(); spel.spelers(l => { spelers = l; koppel(); rij(); }); spel.zetten(l => { zetten = l; koppel(); rij(); }); chat(); pakCam().catch(camStuk);
 
   // Tussenserver die Nabils IP-adres verbergt: dezelfde instellingen als Wie wil een Millie
   const ijs = t => ({ iceServers: [{ urls: t.tu.split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
