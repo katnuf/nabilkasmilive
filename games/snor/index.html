@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie is de Snor? – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="snor.css?v=32">
+<link rel="stylesheet" href="snor.css?v=33">
 </head>
 <body>
 <main id="start" class="start">
@@ -69,6 +69,7 @@
   <details class="la" id="camInst"><summary>Camera</summary><div>
     <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
     <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+    <label class="check" for="samen"><input type="checkbox" id="samen"><span>Spelers zien elkaar. Hapert je computer? Zet dit dan uit.</span></label>
     <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
     <span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span>
   </div></details>
@@ -78,17 +79,17 @@
 </div>
 
 <!-- Beeld van een speler -->
-<div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
+<div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><video id="moz" autoplay playsinline muted></video><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=32"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=32"></script><script src="regels.js?v=32"></script><script src="klank.js?v=32"></script><script src="beeld.js?v=32"></script><script src="decor.js?v=32"></script><script src="anim.js?v=32"></script><script src="kijk.js?v=32"></script><script src="bots.js?v=32"></script>
+<script src="config.js?v=33"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=33"></script><script src="regels.js?v=33"></script><script src="klank.js?v=33"></script><script src="mozaiek.js?v=33"></script><script src="beeld.js?v=33"></script><script src="schik.js?v=33"></script><script src="decor.js?v=33"></script><script src="anim.js?v=33"></script><script src="kijk.js?v=33"></script><script src="bots.js?v=33"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=32')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=33')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=32');
+    const { openSpel } = await import('../../js/kasmi.js?v=33');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=32' : './speler.js?v=32');
+    const { default: begin } = await import(spel.host ? './host.js?v=33' : './speler.js?v=33');
     await begin(spel);
   }
 } catch (e) {

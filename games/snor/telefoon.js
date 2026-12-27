@@ -1,8 +1,8 @@
 // Telefoonversie: het spel staand in beeld, voor TikTok. Kijkt alleen mee met het venster van Nabil (window.snorBeeld in host.js).
 export default function () {
-  const el = id => document.getElementById(id); opTel = true; document.body.classList.add('telv'); document.title = 'TikTok-versie – Wie is de Snor?';
+  const el = id => document.getElementById(id); opTel = stom = true; document.body.classList.add('telv'); document.title = 'TikTok-versie – Wie is de Snor?';
   el('zaal').setAttribute('viewBox', '0 0 1920 1080'); el('zaal').style.height = '1920px'; el('zaal').style.width = '1080px';
-  el('start').hidden = true; el('studio').hidden = false; schaal(); let wel = false, streams = {}, knipT = -1, introW = 0;
+  el('start').hidden = true; el('studio').hidden = false; schaal(); laadFilm(); let wel = false, streams = {}, knipT = -1, introW = 0;
   const cams = () => V?.spelers.forEach(p => { const v = document.querySelector(`#sp${p.id} video`); if (v) { v.muted = true; film(v, p.dicht ? null : streams[p.id]); } }); rijKlaar = cams;
   function kijk() {
     if (!window.opener || opener.closed) { if (wel) close(); return; }

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=32">
+<link rel="stylesheet" href="milli.css?v=33">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -114,14 +114,14 @@
   </aside>
 </div>
 
-<script src="config.js?v=32"></script><script src="peerjs.min.js"></script><script src="shared.js?v=32"></script>
+<script src="config.js?v=33"></script><script src="peerjs.min.js"></script><script src="shared.js?v=33"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=32')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=33')).default(); }
   else {
-  const { openSpel } = await import('../../js/kasmi.js?v=32');
+  const { openSpel } = await import('../../js/kasmi.js?v=33');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=32' : './speler.js?v=32');
+  const { default: begin } = await import(spel.host ? './host.js?v=33' : './speler.js?v=33');
   await begin(spel);
   }
 } catch (e) {

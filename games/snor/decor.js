@@ -4,18 +4,20 @@ const DESIGNS = { kapsalon: 'De Kapsalon', verhoor: 'De Verhoorkamer', steeg: 'D
 const RUSTIG = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let design = '', donker = false, knipN = 0;
 
+// op het staande scherm van een speler staat niet de studiomuur, maar de ruimte zelf achter de camera's
+const decorPad = (id, l) => speler && opTel ? foto(id, l) : `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=33`;
 function zetDesign(id) {
   if (!DESIGNS[id]) id = 'klassiek'; if (id === design) return; design = id;
   const st = $('#st'); st.dataset.design = id;
   for (const l of ['uit', 'aan']) {
     const i = $('#d-' + l); if (id === 'klassiek') { i.removeAttribute('src'); continue; }
-    i.src = `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=32`;
+    i.src = decorPad(id, l);
   }
   weer.length = 0;
 }
 
 // alvast ophalen, zodat de volgende plek er meteen staat
-const laadDecor = id => { for (const l of ['aan', 'uit']) new Image().src = `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=32`; };
+const laadDecor = id => { for (const l of ['aan', 'uit']) new Image().src = decorPad(id, l); };
 
 // Wanneer is het donker: als iedereen zijn rol bekijkt, zolang de uitslag spannend is, bij wie weg moet, en bij de laatste vraag
 const nacht = v => { const u = v.uitslag?.nu; return v.fase === 'rol' || v.fase === 'finale' && !v.onthuld || v.fase === 'uitslag' && (!u || !u.klaar && u.af !== false); };

@@ -32,9 +32,12 @@ if (spel.host) {
 - `config.js`: tijden, volume en camerakwaliteit.
 - Dertien spellen, in `SPELLEN` in `regels.js`. De host vinkt ze aan of uit onder Spellen. Een nieuw spel staat vanzelf aan.
 - `regels.js`: alle spelregels, zonder beeld. Draait in het venster van Nabil. `S` weet wie de snor is: stuur die nooit naar een speler.
+- `mozaiek.js`: iedereen ziet iedereen. Nabil plakt alle camera's in vakjes op één videobeeld en stuurt dat naar de spelers, zij knippen het weer uit. Uit te zetten onder Camera.
+- `schik.js`: waar iedereen staat. De reacties na het scheren, en het staande scherm van een speler.
+- De speler krijgt hetzelfde beeld als de kijkers (`voor(id)` = `beeld()` plus zijn eigen geheime info) en draait dezelfde `studio()` en films. Wat alleen voor de kijkers is (meekijken, wie er riep), gaat bewust niet mee.
 - `beeld.js`: tekent de studio en het telefoonscherm. `host.js`, `speler.js` en `telefoon.js` (TikTok) regelen de verbinding.
 - `decor.js` en map `decor`: zes ruimtes, elk met licht aan en licht uit, liggend en staand. Begin en einde in `design` uit `config.js`, daartussen elke ronde een andere.
-- `anim.js` en map `clip`: intro (16,6 s), nieuwe ronde (2,4 s), stemming (1,4 s), geschoren (1,3 s) en onthulling (6,6 s). `ONTHUL` moet gelijk zijn aan `ONTHULT` in `regels.js`. De geluiden lopen gelijk met deze tijden.
+- `anim.js` en de mappen `clip` en `film` (beeldvullende foto's van elke plek, liggend en staand apart): intro (16,6 s), nieuwe ronde (2,4 s), stemming (1,4 s), geschoren (1,3 s) en onthulling (6,6 s). `ONTHUL` moet gelijk zijn aan `ONTHULT` in `regels.js`. De geluiden lopen gelijk met deze tijden.
 - `kijk.js`: meekijken met één speler tijdens een spel. Het beeld komt uit `meekijk()` in `regels.js`: nieuwe geheime info voor de snor hoort daar niet in te staan.
 - De uitslag: de host kiest wie aan de beurt is (`bekijk()` in `regels.js`).
 - `klank.js` en map `geluid`: alle geluiden, eigen werk. Welke versie (A, B of C) staat in `geluid` in `config.js`.

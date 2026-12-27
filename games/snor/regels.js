@@ -31,7 +31,7 @@ const af=(g,geld,uitleg)=>{g.af=true;g.geld=klem(tien(geld),0,1000);g.uitleg=uit
 G.kluis={
  start(g,a){g.d=a.length>6?2:3;g.blok=hussel(a).map(p=>({p,c:Array.from({length:g.d},()=>rn(10)).join('')}));g.inv=g.blok.map(()=>'');g.kraker=kies(a);
   g.flits=kies(a.filter(p=>p!==S.snor));g.open={};S.tot=nu()+(a.length>6?120:90)*1000},
- doe(g,p,a){if(a.t==='kijk'&&!g.open[p]){g.open[p]=nu()+(p===g.flits?2500:5000);(g.zag||={})[p]=nu();return 1}
+ doe(g,p,a){if(a.t==='kijk'&&!g.open[p]){g.open[p]=nu()+(p===g.flits?2500:5000);return 1}
   if(p!==g.kraker)return;
   if(a.t==='vak'){const i=a.i|0;if(g.inv[i]===undefined)return;g.inv[i]=String(a.v).replace(/\D/g,'').slice(0,g.d);return 1}
   if(a.t==='klaar')return this.einde(g),1},
@@ -281,7 +281,8 @@ function beeld(){const g=S.game,open=S.fase==='finale'&&S.onthuld;
 function voor(id){const b=beeld(),p=S.spelers.find(x=>x.id===id);if(!p)return{...b,ik:null};
  const ik={id,uit:p.uit,snor:id===S.snor};if(S.fase==='spel'&&!p.uit&&!S.game.af)ik.g=G[S.game.id].geheim(S.game,id);
  if(S.fase==='test')ik.test=!!S.test.in[id];return{...b,ik}}
-/* Meekijken met één speler, voor de kijkers. Alleen wat voor iedereen hetzelfde is: alles wat verraadt wie de snor is (of juist niet) blijft weg. */
+/* Meekijken met één speler, voor de kijkers. Alleen wat voor iedereen hetzelfde is: alles wat verraadt wie de snor is (of juist niet) blijft weg.
+   Heeft iemand zijn hint of zijn stukje code bekeken, dan blijft dat voor de kijkers staan, ook als het op zijn eigen telefoon alweer weg is. */
 function meekijk(id){const p=S.spelers.find(x=>x.id===id),h=S.game;if(!p||p.uit||S.fase!=='spel'||h.af)return null;const was=S.snor;let g;S.snor=null;try{g={...G[h.id].geheim(h,id)}}finally{S.snor=was}
- delete g.tip;delete g.zin;if(h.id==='kluis'){const o=h.zag?.[id];g.code=o&&nu()<o+5000?h.blok[g.vak].c:null}if(h.id==='klok')g.tijd=h.tijd_[id]??null;return{...beeld(),ik:{id,uit:false,snor:false,g}}}
+ delete g.tip;delete g.zin;if(h.id==='kluis'){g.code=h.open[id]?h.blok[g.vak].c:null}if(h.id==='getuige')g.w=h.open[id]?h.verd[h.dader][g.k]:null;if(h.id==='klok')g.tijd=h.tijd_[id]??null;return{...beeld(),ik:{id,uit:false,snor:false,g}}}
 const api={S,doe,host,tik,beeld,voor,meekijk};return api}
