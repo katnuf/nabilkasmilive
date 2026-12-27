@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=18'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=19'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -159,15 +159,16 @@ export default async function (spel) {
   const MODI = [['main', 'Main'], ['cam1', 'Camera 1'], ['cam2', 'Camera 2'], ['cams', "Camera's"]]; let modus = 'main', mk = '';
   function zetModus(m) { modus = m; $('stage').dataset.m = m; for (const b of $('modi').children) b.setAttribute('aria-pressed', b.dataset.m === m); }
   $('modi').replaceChildren(...MODI.map(([m, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.textContent = t; b.onclick = () => { zetModus(m); b.blur(); }; return b; })); zetModus('main');
-  function modusBij() { const k = [G.nr, G.riser, G.flits, G.op, G.phase === 'end'].join('|'); if (k !== mk) { mk = k; if (G.phase === 'q' || G.phase === 'end') zetModus('main'); } }
+  function modusBij() { const k = [G.nr, G.riser, G.flits, G.op, G.nabil?.pick, G.phase === 'end'].join('|'); if (k !== mk) { mk = k; if (G.phase === 'q' || G.phase === 'end') zetModus('main'); } }
 
   // Telefoonversie: een tweede venster dat dit spel staand laat zien (telefoon.js haalt hier steeds het beeld op)
   let tel; const zichtbaar = id => $(id).hidden ? '' : $(id).textContent;
+  window.milliGok = gok;
   window.milliBeeld = () => ({ S: G ? beeld() : null, cad: cadIs(), modus, dicht: !!G && !zicht, nabil: stream || null, speler: G ? $('vSpeler').srcObject : null, pS: zichtbaar('pSpeler'), pN: zichtbaar('pNabil') });
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=18', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=19', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }

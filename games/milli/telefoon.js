@@ -16,5 +16,6 @@ export default function () {
     else { prev = null; drawBoard({ phase: 'intro', level: 0, right: 0, lives: { ff: true, chat: true, nabil: true, pas: true }, cad: b.cad }, 'tel'); $('vraag').textContent = 'Wie wil een millie'; }
   }
   setInterval(kijk, 150); kijk();
+  $('nabilKies').onclick = e => { const b = e.target.closest('button'); if (b) opener?.milliGok?.(+b.dataset.i); };
   document.body.ondblclick = () => volScherm(true);
 }

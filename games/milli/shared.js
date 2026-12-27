@@ -32,8 +32,9 @@ function drawBoard(S, role) {
     if (kz.dataset.k !== h) { kz.dataset.k = h; kz.innerHTML = h; }
   }
 
-  // Vraag Nabil: grote letters, alleen voor Nabil zelf
-  const nk = $('nabilKies'); nk.hidden = !(role === 'host' && S.nabil && S.nabil.pick == null);
+  $('stage').classList.toggle('vraagt', !!q && S.phase !== 'end');   // tijdens een vraag blijft die ook bij Camera 1, Camera 2 en Camera's in beeld
+  // Vraag Nabil: grote letters, voor Nabil en op de telefoonversie. De speler ziet ze niet.
+  const nk = $('nabilKies'); nk.hidden = !(!speler && S.nabil && S.nabil.pick == null);
   if (!nk.hidden) { const h = LET.map((l, i) => q.opts[i] === null ? '' : `<button type="button" data-i="${i}" aria-label="${l}">${l}</button>`).join(''); if (nk.dataset.k !== S.nr + h) { nk.dataset.k = S.nr + h; nk.innerHTML = h; } }
 
   // Vraagbalk: vraag, of de uitslag aan het eind
