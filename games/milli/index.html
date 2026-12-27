@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=15">
+<link rel="stylesheet" href="milli.css?v=16">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -67,7 +67,6 @@
     <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
     <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
     <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
-    <div id="niveau" hidden></div>
     <div id="keuze" hidden></div>
     <div id="nabilKies" role="group" aria-label="Jouw gok" hidden></div>
     <div id="flits" role="status" hidden></div>
@@ -110,14 +109,14 @@
   </aside>
 </div>
 
-<script src="config.js?v=15"></script><script src="peerjs.min.js"></script><script src="shared.js?v=15"></script>
+<script src="config.js?v=16"></script><script src="peerjs.min.js"></script><script src="shared.js?v=16"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=15')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=16')).default(); }
   else {
-  const { openSpel } = await import('../../js/kasmi.js?v=15');
+  const { openSpel } = await import('../../js/kasmi.js?v=16');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=15' : './speler.js?v=15');
+  const { default: begin } = await import(spel.host ? './host.js?v=16' : './speler.js?v=16');
   await begin(spel);
   }
 } catch (e) {

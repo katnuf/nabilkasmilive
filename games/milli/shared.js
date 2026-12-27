@@ -25,10 +25,6 @@ function drawBoard(S, role) {
   $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && S.naam && S.phase !== 'end' ? S.phase === 'reveal' ? ' net' : ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
   $('stand').textContent = S.phase === 'end' ? 'Afgelopen' : S.phase === 'intro' ? '' : `Vraag ${S.level + 1} van ${N} voor ${nl(MILLI.ladder[S.level])} snorren`;
 
-  // Groot in beeld: bij welke vraag de speler is en waar hij voor speelt
-  const nv = $('niveau'); nv.hidden = !S.naam || S.phase === 'end';
-  if (!nv.hidden) nv.innerHTML = `<div class="nv${S.phase === 'reveal' ? ' goed' : ''}"><span>Vraag</span><b>${S.level + 1}</b><span>van ${N}</span></div><div class="nv${S.phase === 'reveal' ? ' goed' : ''}"><span>${S.phase === 'reveal' ? 'Gehaald' : 'Voor'}</span><b>${nl(MILLI.ladder[S.level])}</b>${SNOR}${S.cad?.[S.level] ? CAD : ''}</div>`;
-
   // Goed? Dan kiest de speler zelf: door of claimen
   const kz = $('keuze'), cadHier = S.right > 0 && S.cad?.[S.right - 1]; kz.hidden = S.phase !== 'reveal';
   if (!kz.hidden) {
@@ -69,7 +65,7 @@ function drawBoard(S, role) {
   if (v) html += `<div class="box${v.open ? '' : ' klaar'}"><h2>${v.open ? 'De chat stemt <span id="tik"></span>' : 'De chat zegt'}</h2><p>${v.open ? 'Typ A, B, C of D. ' : ''}${v.total} ${v.total === 1 ? 'stem' : 'stemmen'}</p><div class="bars">` +
     LET.map((l, i) => { if (q && q.opts[i] === null) return ''; const p = v.total ? Math.round(v.n[i] / v.total * 100) : 0; return `<div>${p}%<span><i style="height:${p}%"></i></span><b>${l}</b></div>`; }).join('') + '</div></div>';
   if (S.nabil) html += `<div class="box praat"><h2>Nabil ${S.nabil.pick == null ? 'denkt na…' : 'zegt ' + LET[S.nabil.pick]}</h2><p>${S.nabil.pick == null ? 'Hij weet het antwoord zelf ook niet.' : esc(q?.opts[S.nabil.pick] ?? '')}</p></div>`;
-  $('hulp').innerHTML = html; $('hulp').hidden = !html;
+  $('hulp').innerHTML = html; $('hulp').hidden = !html || S.phase !== 'q';
 
   // Klok
   const kl = !!S.timer && S.phase === 'q'; $('tijd').hidden = $('vul').hidden = !kl;
