@@ -342,7 +342,7 @@ export default async function (spel) {
       } else if (G.sel != null) b('Laat antwoord zien', onthul);
       else b(G.pauze ? 'Klok weer aan' : 'Klok op pauze', () => { G.pauze = !G.pauze; bij(); }, 'licht');
     }
-    if (G.phase === 'reveal') { p(G.naam + ' kiest nu zelf'); b('Klik voor hem: volgende vraag', volgende, 'licht'); }
+    if (G.phase === 'reveal') { p(G.naam + ' kiest nu zelf'); b('Volgende vraag voor hem', volgende, 'licht'); }
     if (G.phase === 'end') { const cv = G.prijs === undefined ? cadVan() : -1; if (geeft) return p('Cadeau opslaan…'); if (cv >= 0) b('Geef ' + cadNaam(cv), () => geefVast(cv));
       if (G.prijs === undefined) b(cv >= 0 ? 'Ander cadeau' : 'Zelf cadeau geven', vraagCadeau, 'licht'); b('Volgende speler', () => klaar(), G.prijs === undefined && cadVan() >= 0 ? 'licht' : ''); }
     if (act?.conn) b(zicht ? 'Verberg speler' : 'Toon speler', wisselZicht, zicht ? 'licht' : '');
