@@ -171,7 +171,7 @@ function zuinig(call, kbps, hoogte) {
     else p.encodings[0].maxBitrate = 28000;
     s.setParameters(p).catch(e => console.warn('Zuinig:', e));
   } };
-  pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') zet(); }); zet();
+  pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') zet(); }); zet(); pc.zuinig = zet;
 }
 
 // Camera en microfoon: allebei verplicht

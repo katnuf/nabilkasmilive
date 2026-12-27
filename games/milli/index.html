@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=16">
+<link rel="stylesheet" href="milli.css?v=17">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -104,19 +104,19 @@
       <p class="tip" id="micT"></p>
     </div></details>
     <button type="button" class="knop s licht" id="netKnop">Verbinding instellen</button>
-    <p class="tip">Spatie = oranje knop. V = speler verbergen. 1 tot en met 4 = beeld kiezen. Pijltje omhoog of omlaag = muziek harder of zachter.</p>
+    <p class="tip">Spatie = oranje knop. V = speler verbergen, dan ziet en hoort hij jou ook niet. 1 tot en met 4 = beeld kiezen. Pijltje omhoog of omlaag = muziek harder of zachter.</p>
     <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
   </aside>
 </div>
 
-<script src="config.js?v=16"></script><script src="peerjs.min.js"></script><script src="shared.js?v=16"></script>
+<script src="config.js?v=17"></script><script src="peerjs.min.js"></script><script src="shared.js?v=17"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=16')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=17')).default(); }
   else {
-  const { openSpel } = await import('../../js/kasmi.js?v=16');
+  const { openSpel } = await import('../../js/kasmi.js?v=17');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=16' : './speler.js?v=16');
+  const { default: begin } = await import(spel.host ? './host.js?v=17' : './speler.js?v=17');
   await begin(spel);
   }
 } catch (e) {

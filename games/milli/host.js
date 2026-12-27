@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=16'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=17'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -63,7 +63,7 @@ export default async function (spel) {
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); hard(Math.max(0, Math.min(100, volume.m + (e.code === 'ArrowUp' ? 5 : -5))), volume.e); }
     if (/^Digit[1-4]$/.test(e.code)) zetModus(MODI[+e.code.at(-1) - 1][0]);
     if (/^Key[A-D]$/.test(e.code)) gok(e.code.charCodeAt(3) - 65);
-    if (e.code === 'KeyV' && act?.conn) { zicht = !zicht; laatZien(); }
+    if (e.code === 'KeyV' && act?.conn) wisselZicht();
   });
 
 
@@ -123,16 +123,26 @@ export default async function (spel) {
 
   function bel() {
     if (!act?.conn || !stream) return; act.call?.close();
-    const c = act.call = peer.call(act.conn.peer, stream, { metadata: { ruim: !krap } }); if (!c) return;
+    const c = act.call = peer.call(act.conn.peer, stream, { metadata: { ruim: !krap } }); if (!c) return; stil();
     krap ? zuinig(c, 140, 270) : zuinig(c, 500, 360);   /* de speler ziet Nabil klein in beeld */
     $('pSpeler').textContent = 'Camera van de speler laden…'; $('pSpeler').hidden = false;
     c.on('stream', s => { if (act?.call !== c) return; $('vSpeler').srcObject = s; $('vSpeler').play().catch(() => { }); laatZien(); });
+  }
+  // Speler verborgen? Dan gaan ook het beeld en geluid van Nabil niet meer naar hem toe, tot Nabil hem weer toont. Kijkers merken daar niks van.
+  function stil() {
+    const c = act?.call, pc = c?.peerConnection; if (!pc || !stream) return;
+    for (const t of pc.getTransceivers()) t.sender.replaceTrack(zicht ? stream.getTracks().find(x => x.kind === t.receiver.track.kind) || null : null).then(() => zicht && pc.zuinig?.()).catch(e => { console.error(e); if (!zicht) c.close(); });
+  }
+  function wisselZicht() {
+    zicht = !zicht; if (G) G.dicht = !zicht;
+    if (zicht && !act?.call?.open) bel(); else stil();
+    laatZien(); if (G) bij();
   }
   function laatZien() { $('camS').classList.toggle('dicht', !zicht); $('vSpeler').muted = !zicht; const p = $('pSpeler'); if (!$('vSpeler').srcObject) return; p.hidden = zicht; if (!zicht) p.textContent = 'Even verborgen'; knoppen(); }
 
   // Het spel
   const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op || G.flits || G.riser);
-  const beeld = () => ({ naam: G.naam, cad: cadIs(), flits: G.flits || undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
+  const beeld = () => ({ naam: G.naam, dicht: !zicht || undefined, cad: cadIs(), flits: G.flits || undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
   // De klok loopt alleen als de speler echt kan antwoorden
   function klok() {
     const loop = G.phase === 'q' && G.sel == null && !bezig() && !G.pauze && !!act?.conn;
@@ -157,7 +167,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=16', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=17', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }
@@ -334,7 +344,7 @@ export default async function (spel) {
     if (G.phase === 'reveal') { p(G.naam + ' kiest nu zelf'); b('Klik voor hem: volgende vraag', volgende, 'licht'); }
     if (G.phase === 'end') { const cv = G.prijs === undefined ? cadVan() : -1; if (geeft) return p('Cadeau opslaan…'); if (cv >= 0) b('Geef ' + cadNaam(cv), () => geefVast(cv));
       if (G.prijs === undefined) b(cv >= 0 ? 'Ander cadeau' : 'Zelf cadeau geven', vraagCadeau, 'licht'); b('Volgende speler', () => klaar(), G.prijs === undefined && cadVan() >= 0 ? 'licht' : ''); }
-    if (act?.conn) b(zicht ? 'Verberg speler' : 'Toon speler', () => { zicht = !zicht; laatZien(); }, zicht ? 'licht' : '');
+    if (act?.conn) b(zicht ? 'Verberg speler' : 'Toon speler', wisselZicht, zicht ? 'licht' : '');
     if (G.phase !== 'end') { const x = b('Verwijder speler', () => { if (weg) klaar(true); else { weg = true; x.textContent = 'Zeker weten?'; } }, 'licht'); }
   }
 
@@ -410,7 +420,7 @@ export default async function (spel) {
   const kant = () => { koppel(); rij(); };
   spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
   $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
-  G = ss.get(SK);
+  G = ss.get(SK); if (G?.dicht) zicht = false;
   if (G?.vote?.open) sluitStem(true);
   if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; if (G.phase === 'lock') G.phase = 'q'; if (G.flits) zetHulp(G.flits); if (G.riser) uitslag(); }
   $('stage').classList.add('hst'); $('plekDono').hidden = $('plekChat').hidden = $('modi').hidden = false; tekenCads();

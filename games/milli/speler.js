@@ -46,7 +46,7 @@ export default function (spel) {
     peer.on('call', c => {
       if (c.peer !== hostId) return c.close();   // alleen Nabil mag bellen
       call?.close(); call = c; c.answer(stream); c.metadata?.ruim ? zuinig(c, 1400, 540) : zuinig(c, 480, 480);
-      c.on('stream', s => { $('vNabil').srcObject = s; $('vNabil').play().catch(() => { }); tekst('pNabil', ''); });
+      c.on('stream', s => { $('vNabil').srcObject = s; $('vNabil').play().catch(() => { }); nabil(); });
     });
   }
   function maakConn() {
@@ -65,6 +65,8 @@ export default function (spel) {
   setInterval(() => { if (!conn?.open) return; send({ t: 'hi' }); if (Date.now() - laatst > 20000) { laatst = Date.now(); opnieuw(); } }, 4000);
   addEventListener('pagehide', () => { try { conn?.close(); } catch { } });
 
+  // Heeft Nabil de speler verborgen, dan ziet en hoort de speler hem ook niet
+  function nabil() { const v = $('vNabil'), weg = !!S?.dicht; v.muted = weg; v.style.visibility = weg ? 'hidden' : ''; tekst('pNabil', weg ? 'Nabil is zo terug' : v.srcObject ? '' : 'Nabil komt in beeld…'); }
   function ontvang(m) {
     laatst = Date.now();
     if (m.t === 'weg') { mag = false; vertel(true); conn.close(); call?.close(); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', ''); $('vNabil').srcObject = null; return; }
@@ -72,9 +74,8 @@ export default function (spel) {
     if (m.t === 'S') {
       vertel(false);
       klaar = false; if (m.S.naam) $('nSpeler').textContent = m.S.naam;
-      tekst('pNabil', $('vNabil').srcObject ? '' : 'Nabil komt in beeld…');
       if (!S || S.nr !== m.S.nr || S.phase !== m.S.phase || m.S.busy || m.S.right !== S.right) kies = null;
-      S = m.S; if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); soundFor(S); teken();
+      S = m.S; nabil(); if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); soundFor(S); teken();
     }
     if (m.t === 'klaar') { klaar = true; const won = S?.prijs; setTimeout(() => { if (klaar) { vertel(true); if (won) lobby(); } }, 1500); teken(); call?.close(); call = null; $('vNabil').srcObject = null; tekst('pNabil', 'Bedankt voor het spelen!'); }
   }
