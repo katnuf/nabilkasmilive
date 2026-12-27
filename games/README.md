@@ -25,3 +25,11 @@ if (spel.host) {
 - `value` is tekst (max. 500 tekens) of een getal. Een speler heeft 1 zet tegelijk; een nieuwe overschrijft de vorige.
 - Zet het goede antwoord nooit in `zetStand` of in de code van de pagina voordat de vraag voorbij is: spelers kunnen dat lezen.
 - Toon gebruikersnamen met `textContent`, nooit met `innerHTML`.
+
+## De Snor (`games/snor/`)
+
+- `inhoud.js`: woorden, thema's en vragen. Vrij aan te vullen, één per regel.
+- `config.js`: tijden, volume en camerakwaliteit.
+- `regels.js`: alle spelregels, zonder beeld. Draait in het venster van Nabil. `S` weet wie de snor is: stuur die nooit naar een speler.
+- `beeld.js`: tekent de studio en het telefoonscherm. `host.js`, `speler.js` en `telefoon.js` (TikTok) regelen de verbinding.
+- `bots.js`: testspelers, om het spel alleen te proberen of aan te vullen tot 5.

@@ -1,0 +1,15 @@
+// Telefoonversie: het spel staand in beeld, voor TikTok. Kijkt alleen mee met het venster van Nabil (window.snorBeeld in host.js).
+export default function () {
+  const el = id => document.getElementById(id); opTel = true; document.body.classList.add('telv'); document.title = 'Telefoonversie – De Snor';
+  el('zaal').setAttribute('viewBox', '0 0 1920 1080'); el('zaal').style.height = '1920px'; el('zaal').style.width = '1080px';
+  el('start').hidden = true; el('studio').hidden = false; schaal(); let wel = false, streams = {};
+  const cams = () => V?.spelers.forEach(p => { const v = document.querySelector(`#sp${p.id} video`); if (v) { v.muted = true; film(v, p.dicht ? null : streams[p.id]); } }); rijKlaar = cams;
+  function kijk() {
+    if (!window.opener || opener.closed) { if (wel) close(); return; }
+    let b; try { b = opener.snorBeeld?.(); } catch (e) { console.warn(e); } if (!b?.V) return; wel = true;
+    streams = b.sp; film(el('vNabil'), b.nabil); el('pNabil').textContent = b.pN; el('pNabil').hidden = !b.pN;
+    if (V !== b.V) { V = b.V; off = 0; studio(); } cams();
+  }
+  setInterval(kijk, 120); kijk();
+  document.body.ondblclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch { } };
+}

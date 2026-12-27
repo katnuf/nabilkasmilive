@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>De Snor – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="snor.css?v=28">
+</head>
+<body>
+<main id="start" class="start">
+  <img src="logo.webp" alt="De Snor" width="680" height="778">
+  <div class="glas" id="laden"><h1 id="ladenT">De kapperszaak gaat open…</h1><a class="knop" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <form class="glas" id="formS" hidden>
+    <h1>Wie heeft de snor?</h1>
+    <p>Eén van jullie heeft stiekem de snor en houdt de pot leeg. De rest verdient geld en zoekt uit wie het is. Je speelt op dit scherm. Laat het aan niemand zien.</p>
+    <label class="check" for="ok1"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="knop" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes en zet de Twitch-stream uit, dan hoor je geen echo.</p>
+    <button type="button" class="knop s licht" data-lobby>Nu niet</button>
+  </form>
+
+  <div class="glas" id="ipKeus" hidden>
+    <h1>Je IP-adres is nog zichtbaar</h1>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="knop" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="glas" id="klaarK" hidden>
+    <h1>Klaar voor de show?</h1>
+    <p>Zet dit venster op het scherm dat je streamt. De lobby blijft open in je andere venster.</p>
+    <p>Wie de snor heeft, zie jij ook niet. Dat komt pas bij de onthulling.</p>
+    <label class="check" for="telOok"><input type="checkbox" id="telOok" checked><span>Open ook de verticale versie voor TikTok</span></label>
+    <button class="knop" id="kOpen">Open de studio</button>
+  </form>
+</main>
+
+<!-- Beeld van Nabil: links de studio voor de stream, rechts de regie -->
+<div class="zaal" id="studio" hidden>
+<div id="box"><div id="st">
+<svg id="zaal" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="z1" x2="0" y2="1"><stop stop-color="#0a0d4a"/><stop offset="1" stop-color="#03041a"/></linearGradient><linearGradient id="z2" x2="0" y2="1"><stop stop-color="#ffb066" stop-opacity=".34"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></linearGradient><linearGradient id="z3" x2="0" y2="1"><stop stop-color="#0c0f45"/><stop offset="1" stop-color="#02030f"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#z1)"/><g stroke="#141863" stroke-width="3"><path d="M0 240H1920M0 360H1920M0 480H1920M0 600H1920M0 720H1920"/><path d="M120 0V768M360 0V768M600 0V768M840 0V768M1080 0V768M1320 0V768M1560 0V768M1800 0V768"/></g>
+<rect y="770" width="1920" height="310" fill="url(#z3)"/><path d="M0 770H1920" stroke="#ff6a00" stroke-width="6"/><path d="M227 100 20 770H434z" fill="url(#z2)"/><path d="M1200 100 560 770H1840z" fill="url(#z2)" opacity=".6"/></svg>
+<div id="balk" aria-hidden="true"></div>
+<img id="logo" alt="De Snor" src="logo.webp">
+<div id="hostcam" class="cam"><video id="vNabil" autoplay playsinline muted hidden></video><p id="pNabil" hidden></p><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></div>
+<div id="pot"></div>
+<div id="paal" aria-hidden="true"><i><u></u></i></div>
+<div id="spiegel"><div id="sch" aria-live="polite"></div></div><div id="rij"></div>
+</div>
+<form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop s">Geef cadeau</button><button type="button" class="knop s licht" id="cadNiet">Toch niet</button></form>
+</div>
+<aside class="regie" id="regie" hidden>
+  <h2 id="regT">Regie</h2>
+  <button type="button" class="knop s licht" id="groot"><span>Vergroot</span><span>Verklein</span></button>
+  <div id="knoppen"></div>
+  <div id="lijstje"></div>
+  <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
+  <div id="volBalk"><label for="vol">Geluidjes<input type="range" id="vol" min="0" max="100"></label></div>
+  <button type="button" class="knop s licht" id="dempAlle">Iedereen dempen</button>
+  <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
+  <details><summary>Spellen en tijden</summary><div id="inst"></div></details>
+  <details id="camInst"><summary>Jouw camera en microfoon</summary><div>
+    <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
+    <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+    <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
+  </div></details>
+  <p class="tip">Spatie = oranje knop. M = iedereen dempen.</p>
+  <div><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span></div>
+</aside>
+</div>
+
+<!-- Beeld van een speler -->
+<div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
+
+<script src="config.js?v=28"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=28"></script><script src="regels.js?v=28"></script><script src="beeld.js?v=28"></script><script src="bots.js?v=28"></script>
+<script type="module">
+const e$ = id => document.getElementById(id);
+try {
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=28')).default(); }
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=28');
+    const spel = await openSpel();
+    const { default: begin } = await import(spel.host ? './host.js?v=28' : './speler.js?v=28');
+    await begin(spel);
+  }
+} catch (e) {
+  console.error(e);
+  e$('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina met Ctrl + F5. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formS', 'klaarK']) e$(x).hidden = true;
+  e$('laden').hidden = false; e$('naarLogin').hidden = !/account|ingelogd/.test(e.message);
+  if (e$('studio').hidden && e$('speel').hidden) e$('start').hidden = false;
+}
+</script>
+</body>
+</html>

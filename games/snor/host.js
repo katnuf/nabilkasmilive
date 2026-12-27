@@ -1,0 +1,243 @@
+// Kant van Nabil: zet spelers op een stoel, laat het spel lopen en geeft ieders geluid door.
+// Alles loopt via Nabil: spelers horen elkaar, maar krijgen nooit elkaars IP-adres of elkaars geheime info.
+// Wie de snor heeft, staat alleen in het geheugen (regel.S) en komt pas bij de onthulling in beeld.
+const el = id => document.getElementById(id);
+export default async function (spel) {
+  const C = SNOR, SK = 'snor.game.' + spel.sid;
+  const kast = o => ({ get: k => { try { return JSON.parse(o.getItem(k)); } catch { return null; } }, set: (k, v) => { try { o.setItem(k, JSON.stringify(v)); } catch { } } });
+  const ss = kast(sessionStorage), ls = kast(localStorage);
+  const kans = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 2 ** 32; };
+  const st = (id, ok, t) => { el(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); el(id).textContent = t; };
+  const leeg = () => ({ id: Date.now(), stoel: [], prijs: {} });
+  const oud = ss.get(SK);
+  let G = oud?.G || leeg(), vuil = true, stream = null, peer, spelers = [], zetten = [], conns = new Set(), queue = [], R = {}, stuk = null, krap = false, zeker = null, geeft = false;
+
+  /* ---------- het spel zelf ---------- */
+  const regel = maakSpel({ inhoud: INHOUD, kans, wijzig: () => { vuil = true; }, S: oud?.S || null }), fase = () => regel.S.fase, lobby = () => fase() === 'lobby';
+  if (!oud) { const i = ls.get('snor.inst'), g = ls.get('snor.gehad'); regel.S.inst = { ...regel.S.inst, overleg: C.overleg, test: C.test, ...i }; if (g) Object.assign(regel.S, g); }
+  const bots = maakBots(regel, () => G.stoel.map((p, i) => p.test ? 0 : i + 1).filter(Boolean), kans);
+  let bewaard = 0;
+  setInterval(() => { regel.tik(); if (!['lobby', 'finale'].includes(fase())) bots(); if (vuil) { vuil = false; stuur(); } if (Date.now() - bewaard > 1200) { bewaard = Date.now(); ss.set(SK, { G, S: regel.S }); } }, 50);
+
+  const stand = p => ({ stil: p.stil || undefined, dicht: p.dicht || undefined, test: p.test || undefined, camUit: p.camUit || undefined, los: !p.test && !R[p.uid]?.conn || undefined });
+  function beeld() {
+    const b = regel.beeld(); b.spelers = lobby() ? G.stoel.map((p, i) => ({ id: i + 1, naam: p.naam, kleur: KLEUREN[i], uit: false, weg: false })) : b.spelers;
+    b.spelers = b.spelers.map(p => ({ ...p, ...stand(G.stoel[p.id - 1]) })); return b;
+  }
+  // Een tekening groeit snel: stuur elke speler alleen de lijnen die er nieuw bij zijn
+  function nieuweLijnen(r, v) {
+    const g = v.game; if (g?.id !== 'tekenen' || !g.lijn) return; const k = v.seq + '/' + g.b + '/' + g.rev, L = g.lijn; if (r.tek?.k !== k) r.tek = { k, n: 0, p: 0 };
+    const T = r.tek, x = { k }, i = Math.max(0, T.n - 1), eind = L.at(-1)?.p.length || 0; delete g.lijn;
+    if (L.length !== T.n || eind !== T.p) { if (T.n) { x.i = i; x.p = T.p; x.l = [{ k: L[i].k, p: L[i].p.slice(T.p) }, ...L.slice(i + 1)]; } else { x.i = 0; x.p = 0; x.l = L; } }
+    T.n = L.length; T.p = eind; g.erbij = x;
+  }
+  function stuur() {
+    V = beeld(); off = 0; studio(); cams();
+    if (!lobby()) G.stoel.forEach((p, i) => { const r = R[p.uid]; if (p.test || !r?.conn?.open) return; const v = regel.voor(i + 1); if (v.game) v.game = { ...v.game }; nieuweLijnen(r, v); zend(r.conn, { t: 'V', v }); });
+    teken();
+  }
+  const bij = () => { vuil = true; };
+
+  /* ---------- verbinding ---------- */
+  const zend = (c, m) => { if (c?.open) c.send(m); };
+  function start(config) {
+    peer = new Peer({ ...C.broker, config });
+    peer.on('open', id => { st('stNet', true, 'Online'); spel.zetStand({ peer: id }).catch(e => { console.error(e); st('stNet', false, 'Lobby onbereikbaar'); meld('Spelers kunnen je niet vinden. Ververs de pagina.'); }); });
+    peer.on('disconnected', () => { st('stNet', false, 'Opnieuw verbinden…'); setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000); });
+    peer.on('error', e => { console.warn('Peer:', e.type); if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { st('stNet', false, 'Spelserver onbereikbaar'); if (peer.destroyed) setTimeout(() => start(config), 4000); } });
+    peer.on('connection', c => {
+      conns.add(c); c.seen = Date.now();
+      c.on('data', m => { if (m && typeof m === 'object') try { bericht(c, m); } catch (e) { console.warn('Bericht:', e); } });
+      setTimeout(() => { if (conns.has(c) && !c.open) { const p = vanWie(c); if (p) { stuk = p.username; rij(); } } }, 9000); c.on('open', () => { if (stuk) { stuk = null; rij(); } });
+      c.on('close', () => los(c)); c.on('error', () => los(c));
+      setTimeout(() => { if (!c.uid) { c.close(); conns.delete(c); } }, 30000);
+    });
+  }
+  const vanWie = c => { const z = zetten.find(z => z.type === 'peer' && z.value === c.peer); return z && spelers.find(p => p.uid === z.uid); };
+  const stoelVan = uid => G.stoel.findIndex(p => p.uid === uid);
+  // Een verbinding hoort bij een account als die speler (ingelogd en geaccepteerd) zelf dit adres heeft doorgegeven.
+  function koppel() {
+    for (const c of conns) if (!c.uid) { const p = vanWie(c); if (p) { c.uid = p.uid; if (c.wil) binnen(c); } }
+    for (const c of conns) if (c.uid && !spelers.some(p => p.uid === c.uid)) { zend(c, { t: 'weg' }); const i = stoelVan(c.uid); if (i >= 0 && lobby()) G.stoel.splice(i, 1); setTimeout(() => c.close(), 400); }
+  }
+  function binnen(c) {
+    const naam = String(spelers.find(p => p.uid === c.uid)?.username || 'Speler').slice(0, 20), i = stoelVan(c.uid);
+    if (i >= 0) { const r = R[c.uid] ||= {}; if (r.conn && r.conn !== c) { const o = r.conn; r.conn = null; o.close(); } r.conn = c; r.tek = null; G.stoel[i].camUit = false; if (lobby()) zend(c, { t: 'stoel', n: G.stoel.length }); bel(c.uid); return bij(); }
+    const oud = queue.find(x => x.uid === c.uid);
+    if (oud) { if (oud.conn !== c) { const o = oud.conn; oud.conn = c; o.close(); } } else queue.push({ conn: c, uid: c.uid, naam });
+    rij();
+  }
+  function los(c) {
+    conns.delete(c); const n = queue.length; queue = queue.filter(x => x.conn !== c); if (n !== queue.length) rij();
+    const r = R[c.uid]; if (r?.conn === c) { r.conn = null; r.stream = null; mengen(); bij(); }
+  }
+  function bericht(c, m) {
+    c.seen = Date.now();
+    if (m.t === 'join') { c.wil = true; if (c.uid) binnen(c); else koppel(); return; }
+    const i = c.uid ? stoelVan(c.uid) : -1, r = R[c.uid]; if (i < 0 || r?.conn !== c) return;
+    if (m.t === 'cam') { G.stoel[i].camUit = !m.ok; if (m.ok) bel(c.uid); return bij(); }
+    if (m.t === 'alles') { r.tek = null; return bij(); }
+    if (m.t === 'doe' && m.a && typeof m.a === 'object') regel.doe(i + 1, m.a);
+  }
+  setInterval(() => {
+    const nu = Date.now();
+    for (const x of queue) { zend(x.conn, { t: 'hi' }); if (nu - (x.conn.seen || nu) > 75000) x.conn.close(); }
+    for (const p of G.stoel) { const c = R[p.uid]?.conn; if (c) { zend(c, { t: 'hi' }); if (nu - (c.seen || nu) > 20000) c.close(); } }
+  }, 4000);
+
+  /* ---------- beeld en geluid ----------
+     Elke speler stuurt zijn camera en microfoon naar Nabil en krijgt één geluidsspoor terug: Nabil en alle anderen samen, zonder zichzelf.
+     Camera's gaan niet naar de spelers. Zo blijft je upload klein, ook met tien spelers. */
+  let zwartT, micB = null;
+  function zwart() { if (!zwartT) { const c = document.createElement('canvas'); c.width = 32; c.height = 18; const x = c.getContext('2d'); x.fillRect(0, 0, 32, 18); setInterval(() => x.fillRect(0, 0, 32, 18), 1000); zwartT = c.captureStream(1).getVideoTracks()[0]; } return zwartT.clone(); }
+  const maat = () => C.beeld[krap ? 2 : G.stoel.length > 7 ? 1 : 0];
+  function bel(uid) {
+    const r = R[uid]; if (!r?.conn || !peer || !ac) return; r.call?.close(); r.uitg ||= ac.createMediaStreamDestination();
+    const c = r.call = peer.call(r.conn.peer, new MediaStream([r.uitg.stream.getAudioTracks()[0], zwart()]), { metadata: { maat: maat() } }); if (!c) return;
+    const pc = c.peerConnection; pc.addEventListener('connectionstatechange', () => { if (r.call !== c) return; if (pc.connectionState === 'connected') begrens(pc, [30, 60]); if (pc.connectionState === 'failed') setTimeout(() => { if (r.call === c && r.conn) bel(uid); }, 1500); });
+    c.on('stream', s => { if (r.call !== c || r.stream === s) return; r.stream = s; mengen(); bij(); }); mengen();
+  }
+  function bron(s) { const t = s?.getAudioTracks()[0]; return t && ac ? ac.createMediaStreamSource(new MediaStream([t])) : null; }
+  function mengen() {
+    if (!ac) return; for (const r of Object.values(R)) { if (r.van !== r.stream) { r.bron?.disconnect(); r.bron = bron(r.stream); r.van = r.stream; } else r.bron?.disconnect(); } micB?.disconnect();
+    for (const p of G.stoel) { const r = R[p.uid]; if (!r?.uitg) continue; micB?.connect(r.uitg); for (const q of G.stoel) { const b = q !== p && !q.stil && !q.dicht && R[q.uid]?.bron; if (b) b.connect(r.uitg); } }
+  }
+  function cams() { G.stoel.forEach((p, i) => { const v = document.querySelector(`#sp${i + 1} video`); if (!v) return; film(v, p.dicht ? null : R[p.uid]?.stream || null); v.muted = !!(p.stil || p.dicht); }); }
+
+  /* ---------- camera van Nabil ---------- */
+  const lijst = async () => { try { for (const d of await navigator.mediaDevices.enumerateDevices()) { const sel = d.kind === 'videoinput' ? el('cam') : d.kind === 'audioinput' ? el('mic') : null; if (sel && d.deviceId && d.label && ![...sel.options].some(o => o.value === d.deviceId)) sel.add(new Option(d.label, d.deviceId)); } } catch { } };
+  async function pakCam() {
+    const o = ls.get('milli.host') || {}, md = navigator.mediaDevices;   // zelfde keuze als bij de andere spellen
+    let s; try { s = await openCam(o.cam, o.mic); } catch (e) {
+      if (e?.name === 'NotAllowedError') throw e;
+      const au = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      const a = await md.getUserMedia({ audio: { ...au, ...(o.mic ? { deviceId: { exact: o.mic } } : {}) } }).catch(() => md.getUserMedia({ audio: au }));
+      let v; for (const d of (await md.enumerateDevices()).filter(d => d.kind === 'videoinput')) { try { v = await md.getUserMedia({ video: { deviceId: { exact: d.deviceId }, width: { ideal: 960 }, height: { ideal: 540 } } }); break; } catch { } }
+      s = new MediaStream([...(v?.getTracks() || []), ...a.getTracks()]);
+    }
+    const oud = stream; stream = s; const ok = s.getVideoTracks().length > 0; film(el('vNabil'), ok ? s : null); el('pNabil').textContent = ok ? '' : 'Camera bezet'; el('pNabil').hidden = ok;
+    if (!ok) { el('camInst').open = true; meld('Je camera is in gebruik door een ander programma. Je geluid werkt wel. Zet in Streamlabs de virtuele camera aan en kies die bij Jouw camera en microfoon.'); }
+    await lijst(); for (const [k, t] of [['cam', s.getVideoTracks()[0]], ['mic', s.getAudioTracks()[0]]]) { const id = t?.getSettings().deviceId; if ([...el(k).options].some(x => x.value === id)) el(k).value = id; }
+    el('camAan').hidden = ok; micB?.disconnect(); micB = bron(s); mengen(); oud?.getTracks().forEach(t => t.stop());
+  }
+  const camStuk = e => { el('camInst').open = true; el('camAan').hidden = false; el('pNabil').textContent = 'Geen camera'; el('pNabil').hidden = false; meld(camFout(e)); console.error(e); };
+  el('camAan').onclick = () => { wakeAudio(); pakCam().catch(camStuk); };
+  for (const k of ['cam', 'mic']) el(k).onchange = () => { ls.set('milli.host', { ...ls.get('milli.host'), cam: el('cam').value, mic: el('mic').value }); pakCam().catch(camStuk); };
+
+  /* ---------- stoelen en wachtkamer ---------- */
+  const nieuweMaat = () => { const m = maat(); G.stoel.forEach(p => { zend(R[p.uid]?.conn, { t: 'maat', m }); if (lobby()) zend(R[p.uid]?.conn, { t: 'stoel', n: G.stoel.length }); }); };
+  function zitten(x) { if (G.stoel.length >= C.max || !lobby()) return; queue = queue.filter(y => y !== x); G.stoel.push({ uid: x.uid, naam: x.naam, test: x.test }); if (!x.test) { R[x.uid] = { conn: x.conn }; bel(x.uid); } nieuweMaat(); mengen(); rij(); bij(); }
+  function naarRij(p) { if (p.test) return; const r = R[p.uid]; delete R[p.uid]; r?.call?.close(); r?.bron?.disconnect(); if (r?.conn) { zend(r.conn, { t: 'klaar', prijs: !!G.prijs[p.uid] }); if (spelers.some(q => q.uid === p.uid)) queue.push({ conn: r.conn, uid: p.uid, naam: p.naam }); } }
+  function opstaan(i) { const [p] = G.stoel.splice(i, 1); naarRij(p); nieuweMaat(); mengen(); rij(); bij(); }
+  const TEST = ['Appie', 'Truus', 'Moes', 'Bep', 'Joop', 'Fatih', 'Loes', 'Karim', 'Greet', 'Hans'];
+  const testers = n => { for (let i = 0; i < n; i++) { const naam = TEST.find(t => !G.stoel.some(p => p.naam === t)); zitten({ uid: 'test' + Date.now() + i, naam, test: true }); } };
+  function begin() { ls.set('snor.gehad', { gebruikt: regel.S.gebruikt, volg: regel.S.volg, ronde: regel.S.ronde }); G.id = Date.now(); G.prijs = {}; G.stoel.forEach(p => { delete p.weg; }); regel.host({ t: 'nieuw', namen: G.stoel.map(p => p.naam) }); rij(); }
+  function klaar(zelfde) {
+    ls.set('snor.gehad', { gebruikt: regel.S.gebruikt, volg: regel.S.volg, ronde: regel.S.ronde });
+    const oud = G.stoel; regel.host({ t: 'lobby' }); if (zelfde) { G.id = Date.now(); G.prijs = {}; } else { oud.forEach(naarRij); G = leeg(); }
+    el('cadeau').hidden = true; nieuweMaat(); mengen(); rij(); bij();
+  }
+  function rij() {
+    queue.forEach(x => zend(x.conn, { t: 'queue', bezig: !lobby() })); el('wTel').textContent = 'In de wachtkamer: ' + queue.length; const kan = lobby() && G.stoel.length < C.max;
+    el('rijen').replaceChildren(...queue.map(x => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = x.naam; li.append(s); if (kan) li.append(knop('Zet in het spel', () => zitten(x))); return li; }));
+    const uit = spelers.filter(p => stoelVan(p.uid) < 0 && !queue.some(x => x.uid === p.uid)).map(p => p.username);
+    el('nogUit').textContent = stuk && !queue.length ? stuk + ' kan geen verbinding maken. Check in Wie wil een Millie bij Verbinding instellen.' : uit.length ? 'Nog geen camera aan: ' + uit.slice(0, 8).join(', ') + (uit.length > 8 ? ` en ${uit.length - 8} anderen` : '') : '';
+    teken();
+  }
+
+  /* ---------- dempen en verbergen ---------- */
+  const echte = () => G.stoel.filter(p => !p.test), alleStil = () => echte().length > 0 && echte().every(p => p.stil);
+  function demp(l, aan) { l.forEach(p => { p.stil = aan; }); mengen(); bij(); }
+  const dempAlle = () => demp(echte(), !alleStil());
+  el('dempAlle').onclick = e => { e.currentTarget.blur(); dempAlle(); };
+  el('rij').addEventListener('click', e => { const b = e.target.closest('[data-demp]'); if (!b) return; b.blur(); const p = G.stoel[b.dataset.demp - 1]; if (p) demp([p], !p.stil); });
+
+  /* ---------- regie ---------- */
+  const knop = (t, f, c = '') => { const x = document.createElement('button'); x.type = 'button'; x.className = 'knop s ' + c; x.textContent = t; x.onclick = () => { x.blur(); f(); }; return x; };
+  const vraagZeker = (k, f) => () => { if (zeker === k) { zeker = null; f(); } else { zeker = k; setTimeout(() => { if (zeker === k) { zeker = null; teken(); } }, 4000); } teken(); };
+  let kK = '', lK = '';
+  function teken() {
+    const L = [], b = (t, f, c) => L.push([t, f, c]), f = fase(), n = G.stoel.length, S = regel.S, over = S.spelers.filter(p => !p.uit), v = V || beeld(), g = v.game, h = t => () => regel.host({ t });
+    let t = f === 'lobby' ? 'Regie' : `Ronde ${Math.min(S.ronde + 1, S.plan.length)} van ${S.plan.length}`, u = '';
+    const nm = i => G.stoel[i - 1]?.naam;
+    if (f === 'lobby') {
+      if (n >= C.min) b(`Start met ${n} spelers`, begin); else u = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : `Er zijn minstens ${C.min} spelers nodig. Wachten tot spelers hun camera aanzetten…`;
+      if (queue.length > 1 && n < C.max) b('Zet iedereen in het spel', () => [...queue].forEach(zitten), n >= C.min ? 'licht' : '');
+      if (n < C.max) b('Testspeler erbij', () => testers(1), 'licht'); if (n < C.min - 1) b(`Vul aan tot ${C.min} met testspelers`, () => testers(C.min - n), 'licht');
+    }
+    if (f === 'rol') { u = `Gekeken: ${S.klaar.length} van de ${over.length}.`; b(v.opnieuw ? 'Verder met deze ronde' : 'Start ronde 1', h('verder'), S.klaar.length < over.length ? 'licht' : ''); }
+    if (f === 'intro') { u = SPELLEN[g.id] + ': leg het spel uit en begin als iedereen klaar is.'; b('Begin het spel', h('verder')); b('Ander spel kiezen', h('ander'), 'licht'); }
+    if (f === 'spel') { u = SPELLEN[g.id] + ' loopt en stopt vanzelf.'; b(['tekenen', 'schatting', 'volgorde', 'klok'].includes(g.id) ? 'Sla dit stukje over' : g.id === 'toren' ? 'Laat dit blik vallen' : 'Rond dit spel af', vraagZeker('spel', h('verder')), 'licht'); }
+    if (f === 'resultaat') { u = `${eur(g.geld)} verdiend.`; b('Naar het overleg', h('verder')); }
+    if (f === 'overleg') { u = 'Laat iedereen praten. Daarna start de test vanzelf.'; b('Start de test', h('verder')); b('30 seconden erbij', h('tijd'), 'licht'); }
+    if (f === 'test') { u = `Klaar: ${S.klaar.length} van de ${over.length}. Is iedereen klaar, dan komt de uitslag vanzelf.`; b('Test sluiten', vraagZeker('test', h('verder')), 'licht'); b('30 seconden erbij', h('tijd'), 'licht'); }
+    if (f === 'uitslag') { const af = S.tel >= S.uitslag.rij.length; u = af ? 'Zwaai af: ' + S.uitslag.weg.map(nm).join(' en ') + '.' : 'De namen komen één voor één.'; if (af) b(over.length - S.uitslag.weg.length <= 2 ? 'Naar de onthulling' : 'Volgende ronde', h('verder')); else b('Toon alles nu', h('verder'), 'licht'); }
+    if (f === 'finale') {
+      if (!S.onthuld) { t = 'De onthulling'; b('Onthul nu', h('verder')); }
+      else { t = nm(S.snor) + ' had de snor'; const kan = [...S.winnaars, S.snor].map(i => G.stoel[i - 1]).filter(p => p && !p.test && !G.prijs[p.uid]); kan.forEach((p, i) => b('Cadeau voor ' + p.naam, () => vraagCadeau(p), i ? 'licht' : '')); b('Nieuwe spelers', () => klaar(false), kan.length ? 'licht' : ''); b('Zelfde spelers opnieuw', () => klaar(true), 'licht'); }
+    }
+    if (!['lobby', 'finale'].includes(f)) b('Stop dit spel', vraagZeker('stop', () => klaar(true)), 'licht');
+    const naamZ = { 'Stop dit spel': 'stop', 'Test sluiten': 'test' }; L.forEach(x => { if (zeker && (naamZ[x[0]] === zeker || (zeker === 'spel' && /^(Sla dit|Laat dit|Rond dit)/.test(x[0])))) x[0] = 'Zeker weten?'; });
+    el('regT').textContent = t; const k = JSON.stringify([u, L.map(x => [x[0], x[2]]), S.seq, G.id]);
+    if (k !== kK) { kK = k; const p = document.createElement('p'); p.textContent = u; el('knoppen').replaceChildren(...(u ? [p] : []), ...L.map(a => knop(...a))); }
+    el('dempAlle').textContent = alleStil() ? 'Iedereen weer laten praten' : 'Iedereen dempen'; el('dempAlle').hidden = !echte().length; el('wacht').hidden = !lobby() && !queue.length;
+    if (v.spelers.length !== G.stoel.length) return bij();   // het beeld loopt nog één tel achter
+    const lk = JSON.stringify([v.spelers, f === 'lobby', f === 'finale', zeker]); if (lk === lK) return; lK = lk;
+    el('lijstje').replaceChildren(...v.spelers.map((q, i) => { const p = G.stoel[i], d = document.createElement('div'), nmE = document.createElement('b'); nmE.textContent = `${i + 1}. ${q.naam}${q.los ? ' (weg)' : ''}`; d.append(nmE); d.classList.toggle('uit', q.uit);
+      if (f === 'lobby') d.append(knop('Eruit', () => opstaan(i), 'licht')); else if (!q.uit && f !== 'finale') d.append(knop(zeker === 'w' + q.id ? 'Zeker?' : 'Eruit', vraagZeker('w' + q.id, () => regel.host({ t: 'weg', id: q.id })), zeker === 'w' + q.id ? 'rood' : 'licht'));
+      if (!p.test) d.append(knop(p.dicht ? 'Toon' : 'Verberg', () => { p.dicht = !p.dicht; mengen(); bij(); }, p.dicht ? 'rood' : 'licht')); return d; }));
+  }
+  // Spellen aan of uit en de tijden
+  const I = () => regel.S.inst, bewaarInst = () => ls.set('snor.inst', I());
+  el('inst').append(...Object.entries(SPELLEN).map(([k, n]) => { const l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'); l.className = 'check'; c.type = 'checkbox'; c.id = 'sp-' + k; c.checked = I().spellen.includes(k); s.textContent = n; l.append(c, s); c.onchange = () => { const L = c.checked ? [...I().spellen, k] : I().spellen.filter(x => x !== k); if (!L.length) { c.checked = true; return; } regel.host({ t: 'inst', inst: { spellen: L } }); bewaarInst(); c.blur(); }; return l; }),
+    ...[['overleg', 'Overleg in seconden', 10, 900], ['test', 'Test in seconden', 20, 300]].map(([k, n, a, z]) => { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'number'; c.id = 'in-' + k; c.min = a; c.max = z; c.value = I()[k]; c.onchange = () => { c.value = Math.max(a, Math.min(z, +c.value || I()[k])); regel.host({ t: 'inst', inst: { [k]: +c.value } }); bewaarInst(); }; l.append(n, c); return l; }));
+
+  addEventListener('pointerdown', () => { wakeAudio(); document.querySelectorAll('#rij video').forEach(v => { if (v.srcObject && v.paused) v.play().catch(() => { }); }); });
+  addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; wakeAudio();
+    if (e.code === 'Space') { e.preventDefault(); document.activeElement?.blur(); document.querySelector('#knoppen .knop:not(.licht)')?.click(); } if (e.code === 'KeyM') dempAlle();
+  });
+  function vergroot(aan = !document.body.classList.contains('groot')) { document.body.classList.toggle('groot', aan); if (aan) { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
+  el('groot').onclick = e => { vergroot(); e.currentTarget.blur(); }; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('groot'); });
+  let muisT; addEventListener('mousemove', () => { document.body.classList.add('muis'); clearTimeout(muisT); muisT = setTimeout(() => document.body.classList.remove('muis'), 2500); });
+
+  let tel; window.snorBeeld = () => ({ V, nabil: stream?.getVideoTracks().length ? stream : null, pN: el('pNabil').hidden ? '' : el('pNabil').textContent, sp: Object.fromEntries(G.stoel.map((p, i) => [i + 1, R[p.uid]?.stream || null])) });
+  function openTel() {
+    if (tel && !tel.closed) return tel.focus(); const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
+    tel = window.open(new URL('?tel=1&v=28', location.origin + location.pathname), 'snor-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    if (!tel) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.');
+  }
+  el('telKnop').onclick = openTel;
+
+  /* ---------- cadeau: voor de winnaar, of voor de snor ---------- */
+  let voorWie = null;
+  function vraagCadeau(p) { voorWie = p; el('cadEerder').replaceChildren(...(ls.get('milli.cadeaus') || []).map(c => new Option(c))); el('cadWie').textContent = 'Wat krijgt ' + p.naam + '?'; el('cadWat').value = ''; el('cadeau').hidden = false; el('cadWat').focus(); }
+  el('cadNiet').onclick = () => { el('cadeau').hidden = true; };
+  el('cadeau').onsubmit = async e => {
+    e.preventDefault(); const p = el('cadWat').value.trim(), g = G, w = voorWie; if (!p || !w || geeft) return el('cadWat').focus(); geeft = true;
+    try { await spel.geefCadeau(g.id + stoelVan(w.uid), w.uid, w.naam, p); g.prijs[w.uid] = p; el('cadeau').hidden = true; meld(`${w.naam} krijgt: ${p}`); ls.set('milli.cadeaus', [p, ...(ls.get('milli.cadeaus') || []).filter(x => x !== p)].slice(0, 12)); }
+    catch (err) { console.error(err); meld('Het cadeau is niet opgeslagen. Probeer het opnieuw.'); } geeft = false; bij();
+  };
+
+  /* ---------- openen ---------- */
+  const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK']) el(x).hidden = x !== id; };
+  const inst = await spel.leesInstelling('turn').catch(() => null);
+  const turns = inst?.lijst || (inst?.tn && inst.tu ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu }] : []);
+  if (!turns.length && !ls.get('milli.zonderIp')) { toon('ipKeus'); await new Promise(ok => { el('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); }; }); }
+  const mobiel = matchMedia('(pointer:coarse)').matches; el('telOok').closest('label').hidden = el('telKnop').hidden = mobiel; el('telOok').checked = !mobiel && ls.get('milli.telOok') !== false;
+  // Deze klik is ook nodig om het geluid van de spelers te mogen doorgeven
+  await new Promise(ok => { toon('klaarK'); el('kOpen').focus(); el('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!mobiel) { ls.set('milli.telOok', el('telOok').checked); if (el('telOok').checked) openTel(); } ok(); }; });
+  rijKlaar = cams; el('vNabil').classList.add('spiegel'); el('start').hidden = true; el('studio').hidden = el('regie').hidden = false; schaal();
+  el('vol').value = vol; el('vol').oninput = () => zetVolume(+el('vol').value); el('vol').onchange = e => e.target.blur();
+  bij(); spel.spelers(l => { spelers = l; koppel(); rij(); }); spel.zetten(l => { zetten = l; koppel(); rij(); }); pakCam().catch(camStuk);
+
+  // Tussenserver die Nabils IP-adres verbergt: dezelfde instellingen als Wie wil een Millie
+  const ijs = t => ({ iceServers: [{ urls: t.tu.split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
+  async function relayOk(config) { let ok = false, pc; try { pc = new RTCPeerConnection(config); pc.createDataChannel('t'); await new Promise(async r => { setTimeout(r, 10000); pc.onicecandidate = e => { if (e.candidate?.candidate.includes('typ relay')) { ok = true; r(); } }; await pc.setLocalDescription(await pc.createOffer()); }); } catch (e) { console.error(e); } pc?.close(); return ok; }
+  let turn = null;
+  if (turns.length) { const ok = await Promise.all(turns.map(t => relayOk(ijs(t)))), w = turns.filter((t, i) => ok[i]); turn = w.find(t => !t.krap) || w[0] || null; krap = !!turn?.krap; }
+  if (!turns.length) st('stIp', null, 'IP-adres niet verborgen');
+  else { st('stIp', !!turn, turn ? 'IP-adres verborgen via ' + turn.naam : 'Tussenserver onbereikbaar'); if (!turn) meld('Spelers kunnen nu niet verbinden. Je gratis data is waarschijnlijk op. Check in Wie wil een Millie bij Verbinding instellen.'); else if (krap) meld('Let op: je speelt op het kleine gratis plan van ' + turn.naam + '. Met zoveel camera\'s is dat snel op. Stel in Wie wil een Millie ExpressTURN in.'); }
+  start(turn || turns[0] ? ijs(turn || turns[0]) : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
+  addEventListener('beforeunload', e => { if (!lobby() && !regel.S.onthuld) e.preventDefault(); });
+}
