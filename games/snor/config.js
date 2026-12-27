@@ -1,4 +1,4 @@
-// Instellingen van "De Snor". Alles wat je wilt aanpassen staat hier. De woorden, thema's en vragen staan in inhoud.js.
+// Instellingen van "Wie is de Snor?". Alles wat je wilt aanpassen staat hier. De woorden, thema's en vragen staan in inhoud.js.
 window.SNOR = {
   min: 5, max: 10,             // aantal spelers
   overleg: 75,                 // seconden om te praten na elk spel

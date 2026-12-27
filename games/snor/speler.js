@@ -16,18 +16,41 @@ export default function (spel) {
   function camWeg() {
     send({ t: 'cam', ok: false }); if (el('camTerug')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'knop'; b.id = 'camTerug'; b.textContent = 'Zet je camera weer aan';
-    b.onclick = async () => { try { stream.getTracks().forEach(t => t.stop()); stream = await openCam(); bewaak(); film(el('vIk'), stream); b.remove(); send({ t: 'cam', ok: true }); } catch (e) { meld(camFout(e)); } };
+    b.onclick = async () => { try { stream.getTracks().forEach(t => t.stop()); stream = await openCam(); bewaak(); luister(); film(el('vIk'), stream); b.remove(); send({ t: 'cam', ok: true }); } catch (e) { meld(camFout(e)); } };
     document.body.append(b);
   }
   // Het scherm van je telefoon mag niet uitgaan tijdens het spel
   const wakker = async () => { try { if (mag && document.visibilityState === 'visible') wek = await navigator.wakeLock?.request('screen'); } catch { } };
   document.addEventListener('visibilitychange', wakker);
   el('formS').addEventListener('submit', async e => {
-    e.preventDefault(); fout(''); el('meeS').disabled = true;
+    e.preventDefault(); fout(''); el('meeS').disabled = true; maakOor();
     try { document.documentElement.requestFullscreen?.().catch(() => { }); } catch { }
     try { stream = await openCam(); } catch (err) { el('meeS').disabled = false; return fout(camFout(err)); }
-    bewaak(); film(el('vIk'), stream); el('start').hidden = true; el('speel').hidden = false; wakker(); wacht('Nabil zet de kapperszaak klaar…'); verbind();
+    bewaak(); luister(); film(el('vIk'), stream); el('start').hidden = true; el('speel').hidden = false; wakker(); wacht('Nabil zet de kapperszaak klaar…'); verbind();
   });
+  /* ---------- roepen: Het Doolhof stuur je met je stem ----------
+     Het maakt niet uit wat je zegt: elk hard geluid boven je eigen achtergrondgeluid telt als één keer drukken. */
+  let oor = null, ctx, gev = +(localStorage.getItem('snor.gev') ?? 55);
+  const db = a => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); let s = 0; for (const x of b) s += x * x; return Math.max(-90, 10 * Math.log10(s / b.length + 1e-9)); };
+  function meet(s) { const q = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())), h = ctx.createBiquadFilter(), a = ctx.createAnalyser(), g = ctx.createGain(); h.type = 'highpass'; h.frequency.value = 140; a.fftSize = 1024; g.gain.value = 0; q.connect(h).connect(a).connect(g).connect(ctx.destination); return { a, stop: () => { q.disconnect(); g.disconnect(); } }; }
+  const maakOor = () => { try { ctx ||= new AudioContext(); ctx.resume(); } catch { } };
+  function luister() { try { oor?.stop(); oor = meet(stream); oor.vloer = -60; oor.piek = -44; } catch (e) { console.error(e); oor = null; } }
+  let ander = null, los = true, hard = 0, laatstR = 0;
+  setInterval(() => {
+    if (!oor) return; if (ctx.state === 'suspended') ctx.resume();
+    const n = db(oor.a); oor.vloer += (n - oor.vloer) * (n < oor.vloer ? .15 : .004); oor.vloer = Math.max(-72, Math.min(-36, oor.vloer));
+    // praten de anderen net door je speaker? Dan moet je zelf iets harder zijn, anders druk je door hun stem
+    // en wie net hard riep, moet dat blijven doen: zacht gepraat op de achtergrond telt dan niet mee
+    oor.piek = Math.max(n, oor.piek - .02, -44);
+    const grens = Math.max(-50, oor.vloer + 27 - gev * .2, oor.piek - 5 - gev * .12) + (ander && db(ander.a) > -40 ? 4 : 0), nu = Date.now();
+    hard = n > grens ? hard + 1 : 0; if (n < grens - 4) los = true;
+    const vak = el('roep'), niv = el('mNiv'); if (!vak || !niv) return;
+    const pr = x => Math.max(0, Math.min(100, (x + 68) / 58 * 100)); niv.style.width = pr(n) + '%'; el('mGrens').style.left = pr(grens) + '%';
+    const s = el('gev'); if (s && !s.dataset.ok) { s.dataset.ok = 1; s.value = gev; s.oninput = () => { gev = +s.value; try { localStorage.setItem('snor.gev', gev); } catch { } }; }
+    if (hard < 2 || !los || nu - laatstR < 200) return; los = false; laatstR = nu;
+    vak.classList.add('aan'); setTimeout(() => vak.classList.remove('aan'), 260); if (vak.dataset.kant && P?.fase === 'spel') { doe({ t: 'knop', k: +vak.dataset.kant }); navigator.vibrate?.(30); }
+  }, 30);
+
   function wacht(t, klaar = true) { P = null; wachtTekst = t; if (klaar) { inSpel = false; vertel(true); } telefoon(); }
   function net(weg) { el('netw').hidden = !weg; }
   function verbind() {
@@ -39,7 +62,7 @@ export default function (spel) {
       if (c.peer !== hostId) return c.close();   // alleen Nabil mag bellen
       call?.close(); call = c; if (Array.isArray(c.metadata?.maat)) maat = c.metadata.maat; c.answer(stream); const pc = c.peerConnection;
       pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') begrens(pc, maat); });
-      c.on('stream', s => { if (c !== call) return; const a = el('aIk'); a.srcObject = new MediaStream(s.getAudioTracks()); a.play().catch(() => { }); });
+      c.on('stream', s => { if (c !== call) return; const a = el('aIk'); a.srcObject = new MediaStream(s.getAudioTracks()); a.play().catch(() => { }); try { ander?.stop(); ander = meet(s); } catch { ander = null; } });
     });
   }
   addEventListener('pointerdown', () => { const a = el('aIk'); if (a.srcObject && a.paused) a.play().catch(() => { }); });

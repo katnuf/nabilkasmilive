@@ -8,7 +8,7 @@
    Alleen spel.S weet wie de snor is. Het spel draait in het venster van Nabil: stuur S nooit naar een speler en laat hem nooit in beeld zien. */
 const KLEUREN=['#ff6a00','#2f9bff','#ffd21f','#2fd07a','#ff5fa8','#b58cff','#f4f4ff','#ff4438','#25d5d5','#b6e34a'];
 const SPELLEN={kluis:'De Kluis',doolhof:'Het Doolhof',tekenen:'Doorgetekend',toren:'De Snorrentoren',schatting:'De Schatting',volgorde:'Op Volgorde',klok:'Blind Klokken'};
-const RONDES={5:3,6:4,7:4,8:5,9:5,10:6};
+const RONDES=n=>n-2;   // elke ronde valt er precies één speler af, tot er twee over zijn
 
 /* plek van het schuivende blik op tijd t (0-100), overal hetzelfde uitgerekend */
 const torenX=(cur,t)=>{const f=((t-cur.van)/cur.duur%1+1)%1,d=f<.5?f*4-1:3-f*4;return 50+38*d*cur.kant};
@@ -52,18 +52,18 @@ G.doolhof={
   for(let i=0;i<7;i++){const c=rn(N),d=rn(4),b=buur(c,d);if(b>=0&&!val.includes(c)&&!val.includes(b)){m[c]|=1<<d;m[b]|=1<<(d+2)%4}}
   Object.assign(g,{W,H,m,uit,val,zak,pos:0,dir:-1,wil:-1,buit:0,klap:0,stap:nu()+900,teken:0});
   g.knop={};a.forEach(p=>g.knop[p]=[]);const s=hussel(a),f=hussel([0,1,2,3,4]);
-  if(a.length<5)f.forEach((k,i)=>g.knop[s[i%s.length]].push(k));else s.forEach((p,i)=>g.knop[p].push(i<5?f[i]:rn(5)));
-  S.tot=nu()+100000},
- doe(g,p,a){const k=a.k|0;if(a.t!=='knop'||!g.knop[p]?.includes(k))return;g.druk={k,n:(g.druk?.n||0)+1};if(k===4)g.dir=g.wil=-1;else g.wil=k;return 1},
- tik(g){if(nu()<g.stap)return;g.stap=nu()+470;const open=d=>d>=0&&g.m[g.pos]>>d&1;
+  if(a.length<5)f.filter(k=>k<4).forEach((k,i)=>g.knop[s[i%s.length]].push(k));   /* met drie spelers heeft er één twee kanten */else s.forEach((p,i)=>g.knop[p].push(i<5?f[i]:rn(5)));
+  S.tot=nu()+120000},
+ doe(g,p,a){const k=a.k|0;if(a.t!=='knop'||!g.knop[p]?.includes(k))return;g.druk={k,p,n:(g.druk?.n||0)+1};if(k===4)g.dir=g.wil=-1;else g.wil=k;return 1},
+ tik(g){if(nu()<g.stap)return;g.stap=nu()+560;const open=d=>d>=0&&g.m[g.pos]>>d&1;
   if(open(g.wil)){g.dir=g.wil;g.wil=-1}if(!open(g.dir)){if(g.dir>=0){g.dir=-1;wijzig()}return}
   g.pos+=DX[g.dir]+DY[g.dir]*g.W;g.teken++;
   const z=g.zak.indexOf(g.pos);if(z>=0){g.zak.splice(z,1);g.buit++}
   if(g.val.includes(g.pos)){g.klap++;g.pos=0;g.dir=g.wil=-1;g.stap=nu()+1200}
   if(g.pos===g.uit)return this.einde(g);wijzig()},
  einde(g){const uit=g.pos===g.uit;af(g,(uit?400:0)+g.buit*200-g.klap*100,`${uit?'Uitgang gehaald':'Uitgang niet gehaald'}, ${g.buit} van de 3 geldzakken${g.klap?`, ${g.klap} keer in de val`:''}`)},
- beeld:g=>({W:g.W,H:g.H,m:g.m,uit:g.uit,val:g.val,zak:g.zak,pos:g.pos,dir:g.dir,buit:g.buit,klap:g.klap,druk:g.druk||null}),
- geheim:(g,p)=>({knop:g.knop[p],tip:p===S.snor?'Druk net te laat, of net te vroeg. Een val kost €100.':null})
+ beeld:g=>({W:g.W,H:g.H,m:g.m,uit:g.uit,val:g.val,zak:g.zak,pos:g.pos,dir:g.dir,buit:g.buit,klap:g.klap,druk:g.druk?{k:g.druk.k,n:g.druk.n}:null}),
+ geheim:(g,p)=>({knop:g.knop[p],tip:p===S.snor?'Roep net te laat of net te vroeg. Een val kost €100.':null})
 };
 
 G.tekenen={
@@ -137,34 +137,38 @@ G.klok={
 };
 
 /* ---------- het verloop ---------- */
+/* meer rondes dan spellen? Dan komt er een nieuwe stapel bij, zonder twee keer hetzelfde achter elkaar */
+function vulVolg(n){const p=S.inst.spellen.length?S.inst.spellen:Object.keys(SPELLEN);while(S.volg.length<n){let h=hussel(p);if(h.length>1&&h[0]===S.volg.at(-1))h.push(h.shift());S.volg.push(...h)}}
 function begin(namen){const n=namen.length;if(n<5||n>10)return;const o=S;S=api.S=leeg();S.inst=o.inst;S.gebruikt=o.gebruikt;S.vorige=o.volg.slice(0,o.ronde).length?o.volg.slice(0,o.ronde):o.vorige;S.seq=o.seq;
- S.spelers=namen.map((naam,i)=>({id:i+1,naam:String(naam).slice(0,16)||`Speler ${i+1}`,kleur:KLEUREN[i],uit:false}));S.snor=kies(S.spelers).id;
- const r=RONDES[n];S.plan=Array.from({length:r},(_,i)=>1+(i<n-2-r?1:0));
- const p=S.inst.spellen.length?S.inst.spellen:Object.keys(SPELLEN);S.volg=hussel(p).sort((a,b)=>S.vorige.includes(a)-S.vorige.includes(b));while(S.volg.length<r+2)S.volg.push(...hussel(p));
+ S.spelers=namen.map((naam,i)=>({id:i+1,naam:String(naam).slice(0,20)||`Speler ${i+1}`,kleur:KLEUREN[i],uit:false}));S.snor=kies(S.spelers).id;
+ const r=RONDES(n);S.plan=Array(r).fill(1);
+ const p=S.inst.spellen.length?S.inst.spellen:Object.keys(SPELLEN);S.volg=hussel(p).sort((a,b)=>S.vorige.includes(a)-S.vorige.includes(b));vulVolg(r+2);
  fase('rol')}
 function intro(){S.game={id:S.volg[S.ronde]};fase('intro')}
 function speel(){const g=S.game;fase('spel');G[g.id].start(g,actief());wijzig()}
 function test(){S.test={van:nu(),in:{}};fase('test',S.inst.test)}
 function uitslag(){const a=actief(),r=a.filter(p=>p!==S.snor).map(p=>{const i=S.test.in[p];return{p,plek:i?i.l.indexOf(S.snor):99,ms:i?i.ms:1e9}}).sort((x,y)=>y.plek-x.plek||y.ms-x.ms);
- const k=Math.min(S.plan[S.ronde]||1,a.length-2),weg=r.slice(0,k).map(x=>x.p),st=a.length>7?2400:3200;
- S.uitslag={weg,rij:hussel(a).map((p,i)=>({p,op:nu()+4000+i*st}))};S.tel=0;fase('uitslag')}
+ const k=Math.min(S.plan[S.ronde]||1,a.length-2),weg=r.slice(0,k).map(x=>x.p),rij=hussel(a),laatste=Math.max(...weg.map(p=>rij.indexOf(p)));
+ /* per speler: op tijd n komt de naam in beeld, op tijd op de uitslag. Is iedereen die weg moet geweest, dan mag de rest in één keer door. */
+ const snel=a.length>7,spanning=snel?2200:3000,rust=snel?1700:2400;let t=nu()+3600;
+ S.uitslag={weg,rij:rij.map((p,i)=>{const n=t;if(i<=laatste){t+=spanning+rust;return{p,n,op:n+spanning}}return{p,n,op:n}})};S.tel=S.naam=0;fase('uitslag')}
 function finale(){const a=actief();S.winnaars=a.filter(p=>p!==S.snor);S.toonOp=nu()+7000;S.onthuld=false;fase('finale')}
 function verder(){switch(S.fase){
  case'rol':return intro();case'intro':return speel();
  case'spel':{const g=S.game,h=G[g.id];if(h.einde)return h.einde(g);if(h.toon&&g.sub!=='toon'&&g.sub!=='uit')h.toon(g);else if(h.tijd)h.tijd(g);return wijzig()}
  case'resultaat':return fase('overleg',S.inst.overleg);case'overleg':return test();case'test':return uitslag();
- case'uitslag':if(S.tel<S.uitslag.rij.length){S.uitslag.rij.forEach(r=>r.op=0);return tik()}S.spelers.forEach(p=>{if(S.uitslag.weg.includes(p.id))p.uit=true});S.ronde++;return actief().length<=2?finale():intro();
+ case'uitslag':if(S.tel<S.uitslag.rij.length){S.uitslag.rij.forEach(r=>r.n=r.op=0);return tik()}S.spelers.forEach(p=>{if(S.uitslag.weg.includes(p.id))p.uit=true});S.ronde++;return actief().length<=2?finale():intro();
  case'finale':if(!S.onthuld){S.toonOp=0;return tik()}return}}
 function weghalen(id){const p=S.spelers.find(x=>x.id===id);if(!p||p.uit||['lobby','finale'].includes(S.fase))return;
  if(S.fase==='uitslag')S.spelers.forEach(q=>{if(S.uitslag.weg.includes(q.id))q.uit=true});
  p.uit=p.weg=true;const a=actief(),was=S.fase;if(was==='uitslag')S.ronde++;
  if(a.length<=2)return finale();if(id===S.snor)S.snor=kies(a);
  /* rondes opnieuw verdelen over wie er nog is */
- const nog=a.length-2,r=Math.max(1,Math.min(nog,S.plan.length-S.ronde));S.plan=[...S.plan.slice(0,S.ronde),...Array.from({length:r},(_,i)=>Math.floor(nog/r)+(i<nog%r?1:0))];
- if(['resultaat','overleg','test'].includes(was))S.volg.splice(S.ronde,1);while(S.volg.length<S.ronde+r+1)S.volg.push(...hussel(S.inst.spellen));
+ const r=a.length-2;S.plan=[...S.plan.slice(0,S.ronde),...Array(r).fill(1)];
+ if(['resultaat','overleg','test'].includes(was))S.volg.splice(S.ronde,1);vulVolg(S.ronde+r+1);
  S.opnieuw=true;fase('rol')}
 function tik(){const t=nu();
- if(S.fase==='uitslag'){const n=S.uitslag.rij.filter(r=>t>=r.op).length;if(n!==S.tel){S.tel=n;wijzig()}return}
+ if(S.fase==='uitslag'){const n=S.uitslag.rij.filter(r=>t>=r.op).length,m=S.uitslag.rij.filter(r=>t>=r.n).length;if(n!==S.tel||m!==S.naam){S.tel=n;S.naam=m;wijzig()}return}
  if(S.fase==='finale'){if(!S.onthuld&&t>=S.toonOp){S.onthuld=true;wijzig()}return}
  if(S.fase==='spel'){const g=S.game,h=G[g.id];h.tik?.(g);if(S.fase==='spel'&&S.tot&&t>=S.tot){if(h.einde)h.einde(g);else h.tijd(g)}return}
  if(S.tot&&t>=S.tot){if(S.fase==='overleg')test();else if(S.fase==='test')uitslag()}}
@@ -181,7 +185,10 @@ function beeld(){const g=S.game,open=S.fase==='finale'&&S.onthuld;
  const b={fase:S.fase,seq:S.seq,nu:nu(),tot:S.tot,pot:S.pot,mis:S.mis,ronde:S.ronde,rondes:S.plan.length,opnieuw:!!S.opnieuw,klaar:S.klaar,inst:S.inst,hist:S.hist,
   spelers:S.spelers.map(({id,naam,kleur,uit,weg})=>({id,naam,kleur,uit:!!uit,weg:!!weg})),game:g?{id:g.id,geld:g.af?g.geld:null,uitleg:g.uitleg||null}:null};
  if(g&&['spel','resultaat'].includes(S.fase))Object.assign(b.game,G[g.id].beeld(g));
- if(S.fase==='uitslag')b.uitslag={aantal:S.uitslag.weg.length,rij:S.uitslag.rij.map((r,i)=>({p:r.p,af:i<S.tel?S.uitslag.weg.includes(r.p):null}))};
+ if(S.fase==='uitslag'){const U=S.uitslag,n=U.rij.length,klaar=S.tel>=n,i=S.naam-1;
+  b.uitslag={aantal:U.weg.length,rij:U.rij.map((r,i)=>({p:r.p,af:i<S.tel?U.weg.includes(r.p):null})),
+   /* wie nu in beeld staat; af is null zolang het nog spannend is */
+   nu:klaar?{p:U.weg,af:true,klaar}:i<0?null:{p:[U.rij[i].p],nr:i+1,af:i<S.tel?U.weg.includes(U.rij[i].p):null}}}
  if(S.fase==='finale'){b.toonOp=S.toonOp;b.onthuld=S.onthuld;b.over=actief();if(open){b.snor=S.snor;b.winnaars=S.winnaars}}
  return b}
 function voor(id){const b=beeld(),p=S.spelers.find(x=>x.id===id);if(!p)return{...b,ik:null};
