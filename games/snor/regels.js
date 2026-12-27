@@ -8,6 +8,7 @@
    Alleen spel.S weet wie de snor is. Het spel draait in het venster van Nabil: stuur S nooit naar een speler en laat hem nooit in beeld zien. */
 const KLEUREN=['#ff6a00','#2f9bff','#ffd21f','#2fd07a','#ff5fa8','#b58cff','#f4f4ff','#ff4438','#25d5d5','#b6e34a'];
 const SPELLEN={kluis:'De Kluis',doolhof:'Het Doolhof',tekenen:'Doorgetekend',toren:'De Snorrentoren',schatting:'De Schatting',volgorde:'Op Volgorde',klok:'Blind Klokken',getuige:'De Getuige',inbraak:'De Inbraak',koor:'Het Kapperskoor',gedachte:'Eén Gedachte',vast:'Niet Loslaten',lijn:'Eén Lijn'};
+const ONTHULT=6600; // zo lang duurt de animatie voor de onthulling (gelijk aan ONTHUL in anim.js)
 const RONDES=n=>n-2;   // elke ronde valt er precies één speler af, tot er twee over zijn
 
 /* plek van het schuivende blik op tijd t (0-100), overal hetzelfde uitgerekend */
@@ -237,13 +238,13 @@ function uitslag(){const a=actief(),r=a.filter(p=>p!==S.snor).map(p=>{const i=S.
  /* per speler: op tijd n komt de naam in beeld, op tijd op de uitslag. Is iedereen die weg moet geweest, dan mag de rest in één keer door. */
  const snel=a.length>7,spanning=snel?2200:3000,rust=snel?1700:2400;let t=nu()+3600;
  S.uitslag={weg,rij:rij.map((p,i)=>{const n=t;if(i<=laatste){t+=spanning+rust;return{p,n,op:n+spanning}}return{p,n,op:n}})};S.tel=S.naam=0;fase('uitslag')}
-function finale(){const a=actief();S.winnaars=a.filter(p=>p!==S.snor);S.toonOp=nu()+7000;S.onthuld=false;fase('finale')}
+function finale(){const a=actief();S.winnaars=a.filter(p=>p!==S.snor);S.toonOp=nu()+7000+ONTHULT;S.onthuld=false;fase('finale')}
 function verder(){switch(S.fase){
  case'rol':return intro();case'intro':return speel();
  case'spel':{const g=S.game,h=G[g.id];if(h.einde)return h.einde(g);if(h.toon&&g.sub!=='toon'&&g.sub!=='uit')h.toon(g);else if(h.tijd)h.tijd(g);return wijzig()}
  case'resultaat':return fase('overleg',S.inst.overleg);case'overleg':return test();case'test':return uitslag();
  case'uitslag':if(S.tel<S.uitslag.rij.length){S.uitslag.rij.forEach(r=>r.n=r.op=0);return tik()}S.spelers.forEach(p=>{if(S.uitslag.weg.includes(p.id))p.uit=true});S.ronde++;return actief().length<=2?finale():intro();
- case'finale':if(!S.onthuld){S.toonOp=0;return tik()}return}}
+ case'finale':if(!S.onthuld){if(S.toonOp-nu()>ONTHULT){S.toonOp=nu()+ONTHULT;return wijzig()}S.toonOp=0;return tik()}return}}
 function weghalen(id){const p=S.spelers.find(x=>x.id===id);if(!p||p.uit||['lobby','finale'].includes(S.fase))return;
  if(S.fase==='uitslag')S.spelers.forEach(q=>{if(S.uitslag.weg.includes(q.id))q.uit=true});
  p.uit=p.weg=true;const a=actief(),was=S.fase;if(was==='uitslag')S.ronde++;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie is de Snor? – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="snor.css?v=30">
+<link rel="stylesheet" href="snor.css?v=31">
 </head>
 <body>
 <main id="start" class="start">
@@ -44,6 +44,7 @@
 <svg id="zaal" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="z1" x2="0" y2="1"><stop stop-color="#0a0d4a"/><stop offset="1" stop-color="#03041a"/></linearGradient><linearGradient id="z2" x2="0" y2="1"><stop stop-color="#ffb066" stop-opacity=".34"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></linearGradient><linearGradient id="z3" x2="0" y2="1"><stop stop-color="#0c0f45"/><stop offset="1" stop-color="#02030f"/></linearGradient></defs>
 <rect width="1920" height="1080" fill="url(#z1)"/><g stroke="#141863" stroke-width="3"><path d="M0 240H1920M0 360H1920M0 480H1920M0 600H1920M0 720H1920"/><path d="M120 0V768M360 0V768M600 0V768M840 0V768M1080 0V768M1320 0V768M1560 0V768M1800 0V768"/></g>
 <rect y="770" width="1920" height="310" fill="url(#z3)"/><path d="M0 770H1920" stroke="#ff6a00" stroke-width="6"/><path d="M227 100 20 770H434z" fill="url(#z2)"/><path d="M1155 100 515 770H1795z" fill="url(#z2)" opacity=".6"/></svg>
+<div id="decor" aria-hidden="true"><img id="d-uit" alt=""><img id="d-aan" alt=""><canvas id="weer" width="712" height="305"></canvas><i class="nevel"></i><i class="nevel twee_"></i></div>
 <div id="balk" aria-hidden="true"></div>
 <img id="logo" alt="Wie is de Snor?" src="logo.webp">
 <div id="hostcam" class="cam"><video id="vNabil" autoplay playsinline muted hidden></video><p id="pNabil" hidden></p><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></div>
@@ -62,6 +63,7 @@
   </div></details>
   <label id="volBalk" for="vol"><span>Geluidjes</span><input type="range" id="vol" min="0" max="100"></label>
   <button type="button" class="knop s licht" id="dempAlle"></button>
+  <details class="la" id="dDes"><summary>Design</summary><div><label class="schuif" for="mvol"><span>Muziek</span><input type="range" id="mvol" min="0" max="100"></label><label class="check" for="wissel"><input type="checkbox" id="wissel"><span>Elke ronde een andere plek</span></label><label class="check" for="anim"><input type="checkbox" id="anim"><span>Animaties</span></label><label class="check" for="hapert"><input type="checkbox" id="hapert"><span>Het licht hapert soms</span></label><div id="designs"></div></div></details>
   <details class="la" id="dInst"><summary>Spellen</summary><div id="inst"></div></details>
   <details class="la" id="camInst"><summary>Camera</summary><div>
     <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
@@ -77,15 +79,15 @@
 <!-- Beeld van een speler -->
 <div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=30"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=30"></script><script src="regels.js?v=30"></script><script src="beeld.js?v=30"></script><script src="bots.js?v=30"></script>
+<script src="config.js?v=31"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=31"></script><script src="regels.js?v=31"></script><script src="klank.js?v=31"></script><script src="beeld.js?v=31"></script><script src="decor.js?v=31"></script><script src="anim.js?v=31"></script><script src="bots.js?v=31"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=30')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=31')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=30');
+    const { openSpel } = await import('../../js/kasmi.js?v=31');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=30' : './speler.js?v=30');
+    const { default: begin } = await import(spel.host ? './host.js?v=31' : './speler.js?v=31');
     await begin(spel);
   }
 } catch (e) {

@@ -33,7 +33,7 @@ export default async function (spel) {
   }
   function stuur() {
     // wie roept, licht op in de studio, maar niet op de telefoons
-    V = beeld(); off = 0; const dr = fase() === 'spel' && (regel.S.game.druk || regel.S.game.wie); if (dr) V.riep = { p: dr.p, n: dr.n }; studio(); cams(); finaleBeeld();
+    V = beeld(); off = 0; zetPlek(); const dr = fase() === 'spel' && (regel.S.game.druk || regel.S.game.wie); if (dr) V.riep = { p: dr.p, n: dr.n }; studio(); cams(); finaleBeeld();
     if (!lobby()) G.stoel.forEach((p, i) => { const r = R[p.uid]; if (p.test || !r?.conn?.open) return; const v = regel.voor(i + 1); if (v.game) v.game = { ...v.game }; nieuweLijnen(r, v); zend(r.conn, { t: 'V', v }); });
     teken();
   }
@@ -41,6 +41,21 @@ export default async function (spel) {
   // Voor de onthulling sturen allebei de finalisten even een scherper beeld. Allebei, zodat niemand eraan kan zien wie het is.
   let scherp = false;
   function finaleBeeld() { const f = fase() === 'finale'; if (f === scherp) return; scherp = f; if (f) G.stoel.forEach((p, i) => { if (!regel.S.spelers[i]?.uit) zend(R[p.uid]?.conn, { t: 'maat', m: krap ? [260, 360] : [1300, 720] }); }); }
+
+  /* ---------- de plek: beginnen en eindigen in de kapsalon, en elke ronde ergens anders ---------- */
+  let wissel = ls.get('snor.wissel') !== false && ls.get('snor.design') !== 'klassiek', hand = null, vast = ls.get('snor.design') || C.design;
+  function plekVan(ronde) {
+    const L = Object.keys(DESIGNS).filter(d => d !== 'klassiek' && d !== C.design); let z = G.id % 2147483647 || 1; const r = () => (z = z * 48271 % 2147483647) / 2147483647;
+    for (let i = L.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L[ronde % L.length];
+  }
+  function zetPlek() {
+    const f = fase(), k = ['lobby', 'rol', 'finale'].includes(f) ? f : 'r' + regel.S.ronde; if (hand && hand.k !== k) hand = null;
+    const was = design; zetDesign(hand ? hand.id : !wissel ? vast : k[0] === 'r' && k !== 'rol' ? plekVan(regel.S.ronde) : C.design); if (design !== was) toonDesign();
+    if (wissel && ['test', 'rol'].includes(f)) laadDecor(plekVan(regel.S.ronde + (f === 'test')));
+  }
+  const toonDesign = () => el('designs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === design));
+  // Zelf kiezen geldt tot de volgende ronde. Klassiek, of wisselen uit: dan blijft het staan.
+  function kiesDesign(id) { if (id === 'klassiek') { wissel = false; ls.set('snor.wissel', false); el('wissel').checked = false; } if (wissel) { const f = fase(); hand = { id, k: ['lobby', 'rol', 'finale'].includes(f) ? f : 'r' + regel.S.ronde }; } else { hand = null; vast = id; ls.set('snor.design', id); } zetPlek(); toonDesign(); }
 
   /* ---------- verbinding ---------- */
   const zend = (c, m) => { if (c?.open) c.send(m); };
@@ -135,7 +150,10 @@ export default async function (spel) {
   function opstaan(i) { const [p] = G.stoel.splice(i, 1); naarRij(p); nieuweMaat(); mengen(); rij(); bij(); }
   const TEST = ['Appie', 'Truus', 'Moes', 'Bep', 'Joop', 'Fatih', 'Loes', 'Karim', 'Greet', 'Hans'];
   const testers = n => { for (let i = 0; i < n; i++) { const naam = TEST.find(t => !G.stoel.some(p => p.naam === t)); zitten({ uid: 'test' + Date.now() + i, naam, test: true }); } };
-  function begin() { ls.set('snor.gehad', { gebruikt: regel.S.gebruikt, volg: regel.S.volg, ronde: regel.S.ronde }); G.id = Date.now(); G.prijs = {}; G.stoel.forEach(p => { delete p.weg; }); regel.host({ t: 'nieuw', namen: G.stoel.map(p => p.naam) }); rij(); }
+  // De intro speelt eerst. Pas daarna krijgt iedereen te zien wie hij is.
+  let introT = 0, introK;
+  function startIntro() { if (introT) return; if (!animAan) return begin(); introT = Date.now(); muziek(null); speelFilm('intro', introT); introK = setTimeout(begin, INTRO); teken(); }
+  function begin() { clearTimeout(introK); if (introT && Date.now() - introT < INTRO - 200) { stopFilm(); stil('intro', .3); stil('naam', .1); } introT = 0; if (!lobby() || G.stoel.length < C.min) return bij(); ls.set('snor.gehad', { gebruikt: regel.S.gebruikt, volg: regel.S.volg, ronde: regel.S.ronde }); G.id = Date.now(); G.prijs = {}; G.stoel.forEach(p => { delete p.weg; }); regel.host({ t: 'nieuw', namen: G.stoel.map(p => p.naam) }); rij(); }
   function klaar(zelfde) {
     ls.set('snor.gehad', { gebruikt: regel.S.gebruikt, volg: regel.S.volg, ronde: regel.S.ronde });
     const oud = G.stoel; regel.host({ t: 'lobby' }); if (zelfde) { G.id = Date.now(); G.prijs = {}; } else { oud.forEach(naarRij); G = leeg(); }
@@ -165,9 +183,10 @@ export default async function (spel) {
     let t = f === 'lobby' ? 'Regie' : `Ronde ${Math.min(S.ronde + 1, S.plan.length)} van ${S.plan.length}`, u = '';
     const nm = i => G.stoel[i - 1]?.naam;
     if (f === 'lobby') {
-      if (n >= C.min) b(`Start met ${n} spelers`, begin); else u = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : `Er zijn minstens ${C.min} spelers nodig. Wachten tot spelers hun camera aanzetten…`;
-      if (queue.length > 1 && n < C.max) b('Zet iedereen in het spel', () => [...queue].forEach(zitten), n >= C.min ? 'licht' : '');
-      if (n < C.max) b('Testspeler erbij', () => testers(1), 'licht'); if (n < C.min - 1) b(`Vul aan tot ${C.min} met testspelers`, () => testers(C.min - n), 'licht');
+      if (introT) { u = 'De intro loopt. Daarna krijgt iedereen zijn rol te zien.'; b('Sla de intro over', begin, 'licht'); }
+      else if (n >= C.min) b(`Start met ${n} spelers`, startIntro); else u = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : `Er zijn minstens ${C.min} spelers nodig. Wachten tot spelers hun camera aanzetten…`;
+      if (!introT && queue.length > 1 && n < C.max) b('Zet iedereen in het spel', () => [...queue].forEach(zitten), n >= C.min ? 'licht' : '');
+      if (!introT && n < C.max) b('Testspeler erbij', () => testers(1), 'licht'); if (n < C.min - 1) b(`Vul aan tot ${C.min} met testspelers`, () => testers(C.min - n), 'licht');
     }
     if (f === 'rol') { u = `Gekeken: ${S.klaar.length} van de ${over.length}.`; b(v.opnieuw ? 'Verder met deze ronde' : 'Start ronde 1', h('verder'), S.klaar.length < over.length ? 'licht' : ''); }
     if (f === 'intro') { u = SPELLEN[g.id] + ': leg het spel uit en begin als iedereen klaar is.'; b('Begin het spel', h('verder')); b('Ander spel kiezen', h('ander'), 'licht'); }
@@ -177,7 +196,7 @@ export default async function (spel) {
     if (f === 'test') { u = `Klaar: ${S.klaar.length} van de ${over.length}. Is iedereen klaar, dan komt de uitslag vanzelf.`; b('Test sluiten', vraagZeker('test', h('verder')), 'licht'); b('30 seconden erbij', h('tijd'), 'licht'); }
     if (f === 'uitslag') { const af = S.tel >= S.uitslag.rij.length; u = af ? 'Zwaai af: ' + S.uitslag.weg.map(nm).join(' en ') + '.' : 'De namen komen één voor één.'; if (af) b(over.length - S.uitslag.weg.length <= 2 ? 'Naar de onthulling' : 'Volgende ronde', h('verder')); else b('Toon alles nu', h('verder'), 'licht'); }
     if (f === 'finale') {
-      if (!S.onthuld) { t = 'De onthulling'; b('Onthul nu', h('verder')); }
+      if (!S.onthuld) { t = 'De onthulling'; b(S.toonOp - Date.now() > ONTHUL ? 'Onthul nu' : 'Direct onthullen', h('verder'), S.toonOp - Date.now() > ONTHUL ? '' : 'licht'); }
       else { t = nm(S.snor) + ' is de snor'; const kan = [...S.winnaars, S.snor].map(i => G.stoel[i - 1]).filter(p => p && !p.test && !G.prijs[p.uid]); kan.forEach((p, i) => b('Cadeau voor ' + p.naam, () => vraagCadeau(p), i ? 'licht' : '')); b('Nieuwe spelers', () => klaar(false), kan.length ? 'licht' : ''); b('Zelfde spelers opnieuw', () => klaar(true), 'licht'); }
     }
     if (!['lobby', 'finale'].includes(f)) b('Stop dit spel', vraagZeker('stop', () => klaar(true)), 'licht');
@@ -203,6 +222,13 @@ export default async function (spel) {
     if (e.code === 'Space') { e.preventDefault(); document.activeElement?.blur(); document.querySelector('#knoppen .knop:not(.licht)')?.click(); } if (e.code === 'KeyM') dempAlle();
   });
   // In het grote beeld staat alle bediening in de balk bovenin. Spelers, Spellen en Camera klappen daar uit naar beneden, één tegelijk.
+  // Het design: kiezen met één klik, ook tijdens het spel
+  el('mvol').value = mvol; el('mvol').oninput = () => zetMuziek(+el('mvol').value); el('mvol').onchange = e => e.target.blur();
+  el('wissel').checked = wissel; el('wissel').onchange = e => { wissel = e.target.checked; ls.set('snor.wissel', wissel); hand = null; if (wissel && vast === 'klassiek') { vast = C.design; ls.set('snor.design', vast); } e.target.blur(); bij(); };
+  el('anim').checked = animAan; el('anim').onchange = e => { animAan = e.target.checked; ls.set('snor.anim', animAan); if (!animAan) stopFilm(); e.target.blur(); };
+  el('designs').append(...Object.entries(DESIGNS).map(([k, n]) => { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.dataset.d = k; s.textContent = n; if (k !== 'klassiek') b.style.backgroundImage = `url(decor/${k}.webp?v=31)`; b.append(s); b.onclick = () => { kiesDesign(k); b.blur(); }; return b; }));
+  toonDesign(); el('hapert').checked = ls.get('snor.hapert') !== false; el('hapert').onchange = e => { ls.set('snor.hapert', e.target.checked); e.target.blur(); };
+  const hapert = () => setTimeout(() => { if (el('hapert').checked && V && ['lobby', 'intro', 'spel', 'resultaat', 'overleg', 'test'].includes(V.fase)) knip(); hapert(); }, 25000 + Math.random() * 45000); hapert();
   const lades = [...document.querySelectorAll('.regie .la')], isGroot = () => document.body.classList.contains('groot');
   function zetGroot(aan) { if (isGroot() === aan) return; document.body.classList.toggle('groot', aan); lades.forEach(d => { d.open = !aan && d.id === 'dSp'; }); }
   function vergroot(aan = !isGroot()) { zetGroot(aan); if (aan) { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
@@ -211,10 +237,10 @@ export default async function (spel) {
   el('groot').onclick = e => { vergroot(); e.currentTarget.blur(); }; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) zetGroot(false); });
   let muisT; addEventListener('mousemove', () => { document.body.classList.add('muis'); clearTimeout(muisT); muisT = setTimeout(() => document.body.classList.remove('muis'), 4000); });
 
-  let tel; window.snorBeeld = () => ({ V, nabil: stream?.getVideoTracks().length ? stream : null, pN: el('pNabil').hidden ? '' : el('pNabil').textContent, sp: Object.fromEntries(G.stoel.map((p, i) => [i + 1, R[p.uid]?.stream || null])) });
+  let tel; window.snorBeeld = () => ({ V, design, knipN, introT, animAan, nabil: stream?.getVideoTracks().length ? stream : null, pN: el('pNabil').hidden ? '' : el('pNabil').textContent, sp: Object.fromEntries(G.stoel.map((p, i) => [i + 1, R[p.uid]?.stream || null])) });
   function openTel() {
     if (tel && !tel.closed) return tel.focus(); const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=30', location.origin + location.pathname), 'snor-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=31', location.origin + location.pathname), 'snor-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.');
   }
   el('telKnop').onclick = openTel;

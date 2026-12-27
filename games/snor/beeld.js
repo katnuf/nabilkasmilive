@@ -93,12 +93,12 @@ function spiegel(v){const g=v.game,k=(t,c='k')=>`<div class="${c}">${t}</div>`;
  switch(v.fase){
  case'lobby':return{a:`<img src="${LOGO}" alt="De Snor" style="height:540px"><p style="color:#fff">${v.spelers.length<5?`Nog ${5-v.spelers.length} ${v.spelers.length===4?'plek':'plekken'} tot we kunnen beginnen`:`${v.spelers.length} spelers. Wie is de snor?`}</p>`};
  case'rol':return{a:`<h2 class="op">Eén van jullie<br>is de snor</h2><p>${v.opnieuw?'Kijk allemaal nog een keer op je telefoon.':'Kijk op je telefoon wie je bent. Laat het aan niemand zien.'}</p>`,b:k(`Gekeken: ${v.klaar.length} van de ${v.spelers.filter(p=>!p.uit).length}`)};
- case'intro':return{a:`<div class="sting"><img src="${LOGO}" alt=""></div><div class="rij">${plaat(g.id,430)}<div style="max-width:720px"><span class="k">${ronde}</span><h2>${SPELLEN[g.id]}</h2><p>${REGELS[g.id]}</p></div></div>`};
+ case'intro':return{a:`<div class="rij">${plaat(g.id,430)}<div style="max-width:720px"><span class="k">${ronde}</span><h2>${SPELLEN[g.id]}</h2><p>${REGELS[g.id]}</p></div></div>`};
  case'resultaat':if(g.id==='kluis')return{a:`<div class="rij op"><span class="geld" style="font-size:140px">${eur(g.geld)}</span><div><span class="k">De Kluis</span><p>${esc(g.uitleg)}. ${g.geld<1000?`${eur(1000-g.geld)} gaat naar de snor.`:'De snor krijgt niks.'}</p></div></div>${vakken(g)}`};
   return{a:`<div class="rij"><div class="op"><span class="k">${SPELLEN[g.id]}</span><span class="geld">${eur(g.geld)}</span><p>${esc(g.uitleg)}</p><p style="color:#fff">${g.geld<1000?`${eur(1000-g.geld)} gaat naar de snor.`:'De snor krijgt niks.'}</p></div>${plaat(g.id,330)}</div>`};
  case'overleg':return{a:`<span class="k">Overleg</span><h2 class="op">Wie vertrouw<br>je niet?</h2>`,b:`<span class="klokje cijfer" style="font-size:150px"></span>`};
  case'test':return{a:`<span class="k">De test</span><h2 class="op">Wie is de snor?</h2><p>Zet iedereen op volgorde, van meest naar minst verdacht. Snel zijn helpt: bij gelijkspel telt de tijd.</p>`,b:k(`Klaar: ${v.klaar.length} van de ${v.spelers.filter(p=>!p.uit).length}`)};
- case'uitslag':{const x=v.uitslag.nu;return{a:'<div class="afdr"></div>',b:x?`<div class="uits" data-p="${x.p}"><span class="k">${x.klaar?'De rest gaat door':`${x.nr} van de ${v.uitslag.rij.length}`}</span><h2 style="font-size:${x.p.length>1?92:124}px">${x.p.map(i=>wie(v,i)).join(' en ')}</h2><strong class="${x.af===null?'':'op'}">${x.af===null?'':x.af?'GESCHOREN':'BLIJFT'}</strong></div>`:`<h2 class="op">${v.uitslag.aantal>1?'Twee spelers worden':'Eén speler wordt'}<br>geschoren</h2>`}}
+ case'uitslag':{const x=v.uitslag.nu;return{a:'<div class="afdr"></div>',b:x?`<div class="uits" data-p="${x.p}"><span class="k">${x.klaar?'De rest gaat door':`${x.nr} van de ${v.uitslag.rij.length}`}</span><h2 style="font-size:${x.p.length>1?92:124}px">${x.p.map(i=>wie(v,i)).join(' en ')}</h2><strong class="${x.af===null?'':x.af?'op na':'op'}">${x.af===null?'':x.af?'GESCHOREN':'BLIJFT'}</strong></div>`:`<h2 class="op">${v.uitslag.aantal>1?'Twee spelers worden':'Eén speler wordt'}<br>geschoren</h2>`}}
  /* de onthulling: eerst de vraag, dan wordt het hele scherm de camera van de snor */
  case'finale':if(!v.onthuld)return{a:'<div class="afdr"></div>',b:`<div class="uits"><span class="k">Nog twee over</span><h2 class="op" style="font-size:150px">Wie is de snor?</h2><h3>${v.over.map(i=>wie(v,i)).join(' of ')}?</h3></div>`};
   {const s=v.spelers.find(p=>p.id===v.snor);return{a:`<div class="snorcam" style="--k:${s.kleur}">${mens(s.kleur,s.id-1).replace('</svg>',snor(100,124,64)+'</svg>').replaceAll(`l${s.id-1}`,'fin')}<video id="vSnor" autoplay playsinline muted hidden></video></div>`,
@@ -155,12 +155,18 @@ function studio(){if(V.riep&&V.riep.n!==roep.n){roep={...V.riep,t:Date.now()};se
  vul($('#sch'),d,s);
  if(v.fase==='spel'){if(g.id==='doolhof')man($('#sch'),g);if(g.id==='tekenen'||g.id==='lijn')$('#stdoek').innerHTML=lijnen(g,v);if(g.id==='toren')tekenToren($('#sch .st-t'),v,g,84,30)}
  afdruk($('#sch .afdr'),v.fase==='finale'?{af:null}:un);
- /* geluid */
- if(oudFase&&v.fase!==oudFase){if(v.fase==='intro')snd('intro');if(v.fase==='resultaat')snd(g.geld>=500?'goed':'slecht');if(v.fase==='test')snd('dreun')}
- if(un&&un.p[0]+'/'+un.af!==oudTel){oudTel=un.p[0]+'/'+un.af;if(!un.klaar)snd(un.af===null?'span':un.af?'slecht':'blijft')}if(!v.uitslag)oudTel='';
- const fs=v.fase==='finale'?v.onthuld?'open':'dicht':'';if(fs!==oudSl){oudSl=fs;if(fs==='open'){snd('intro');snd('goed')}if(fs==='dicht')snd('bonk')}
- if(g?.id==='toren'&&v.fase==='spel'){if(g.laatst&&g.laatst.n!==oudLaatst)snd(g.laatst.soort==='raak'?'goed':'tik');oudLaatst=g.laatst?.n??-1}
- oudFase=v.fase}
+ /* animatie, geluid en muziek (anim.js en klank.js) */
+ const was=oudFase;if(was&&v.fase!==was){if(v.fase==='intro'){stil('span');speelFilm('ronde')}if(v.fase==='test')speelFilm('stem');
+  if(v.fase==='resultaat'){const op=v0tot&&v0tot-nu()<400;if(op)snd('tijd');snd(g.geld>=300?'geld':'fout',{van:op?-1.1:0})}}v0tot=v.fase==='spel'?v.tot:0;
+ if(un&&un.p[0]+'/'+un.af!==oudTel){oudTel=un.p[0]+'/'+un.af;stil('span');if(un.af===null)snd('span');else if(un.af)speelFilm('weg');else snd('blijft')}if(!v.uitslag)oudTel='';
+ const fs=v.fase==='finale'?v.onthuld?'open':'dicht':'';if(fs!==oudSl){oudSl=fs;clearTimeout(winT);if(fs==='open')winT=setTimeout(()=>{if(V.onthuld)muziek('wacht')},9000)}
+ if(v.fase==='spel'){const k=g.sub==='toon'?v.seq+'/'+[g.z,g.b,g.q,g.r].join():'';if(k!==oudToon){oudToon=k;const r=k&&gelukt(g);if(k&&r!==null)snd(r?'goed':'fout')}
+  if(g.id==='toren'){if(g.laatst&&g.laatst.n!==oudLaatst)snd(g.laatst.soort==='raak'?'stapel':'fout');oudLaatst=g.laatst?.n??-1}}
+ if(!(filmNu==='intro'||v.fase==='finale'))muziek(v.fase==='spel'?g.id==='inbraak'?null:'spel':{lobby:'wacht',intro:'wacht',resultaat:'wacht',overleg:'overleg',test:'overleg'}[v.fase]||null);else if(fs==='dicht'&&filmNu!=='onthul'&&onthulK!==v.toonOp)muziek('finale');
+ zetLicht(design!=='klassiek'&&nacht(v));oudFase=v.fase}
+let v0tot=0,winT,oudToon='';
+/* is dit stukje goed gegaan? null = geen goed of fout */
+const gelukt=g=>g.id==='koor'?g.riep.length===g.doel:g.id==='tekenen'?g.goed>0:g.id==='vast'?g.sec>=g.duur*.6:g.id==='klok'?g.gem<1.5:'deel'in g?g.deel>=.3:null;
 /* de vingerafdruk uit het logo: blauw en kloppend zolang het spannend is, groen als iemand blijft, oranje als iemand weg moet */
 const afdruk=(e,x)=>{if(e)e.className='afdr '+(!x?'':x.af===null?'span':x.af?'weg':'blijf')};
 function tekenToren(el,v,g,h,bij){if(!el)return;const k=g.i+'|'+g.blok.length;if(el._k!==k){el._k=k;el.innerHTML=toren(v,g,h,bij).replace('<svg ','<svg style="width:100%;height:100%" ')}}
@@ -235,7 +241,7 @@ function duimen(t){const p=$('#scherm .pad');if(!p)return void(duim.aan=false);c
 function duimLos(){if(!duim.aan)return;duim.aan=false;duim.mis=0;doe({t:'los'})}
 
 /* ---------- elke beeldverversing: klokken en het schuivende blik ---------- */
-function loop(){requestAnimationFrame(loop);const v=V||P;if(!v)return;const t=nu(),g=v.game;
+function loop(){requestAnimationFrame(loop);const v=V||P;if(!v)return;if(!speler)filmTik();const t=nu(),g=v.game;
  const rest=v.fase==='finale'&&!v.onthuld?v.toonOp-t:v.tot?v.tot-t:null,sec=rest===null?'':Math.max(0,Math.ceil(rest/1000));
  document.querySelectorAll('.klokje').forEach(e=>{const pot=e.closest('#pot'),h=sec===''||pot&&['overleg','finale'].includes(v.fase)?'':e.closest('.top')?`· ${sec}s`:pot?`${sec/60|0}:${String(sec%60).padStart(2,'0')}`:String(sec);if(e.textContent!==h){e.textContent=h;e.classList.toggle('bijna',sec!==''&&sec<=10)}});
  if(v.fase==='spel'&&rest!==null&&sec<=5&&sec>0&&sec!==tikS&&!['toren'].includes(g.id)&&g.sub!=='toon')snd('tik');tikS=sec;
@@ -248,13 +254,6 @@ function levend(v,g,t){
  if(g.id==='inbraak'){const st=t<g.begin?'wacht':t<g.stil?'geluid':'stil';document.querySelectorAll('.sst').forEach(e=>{zetT(e,e.dataset[st]);e.classList.toggle('lawaai',st==='geluid')});const i=$('.inb');if(i)i.classList.toggle('lawaai',st==='geluid')}
  if(g.id==='koor'&&g.sub==='klaar'){const w=g.start-t,h=w>0?String(Math.min(3,Math.ceil(w/1000))):'NU!';document.querySelectorAll('.aftel').forEach(e=>zetT(e,w>3400?'':h))}
  if(g.id==='vast'){if(g.sub==='loop'){const x=Math.max(0,Math.min(g.duur,(t-g.start)/1000));document.querySelectorAll('.duurt').forEach(e=>zetT(e,komma(x)));const i=$('.vbalk i');if(i)i.style.width=x/g.duur*100+'%'}else{const i=$('.vbalk i');if(i)i.style.width=(g.sec||0)/g.duur*100+'%'}if(speler&&P?.ik?.g)duimen(t)}}
-
-/* ---------- geluid, allemaal hier gemaakt ---------- */
-let ac,uitG,vol=SNOR.volume;try{vol=JSON.parse(localStorage.getItem('snor.vol'))??vol}catch{}
-const wakeAudio=()=>{try{if(!ac){ac=new AudioContext();uitG=ac.createGain();uitG.gain.value=vol/50;uitG.connect(ac.destination)}ac.resume()}catch{}};
-function zetVolume(v){vol=v;try{localStorage.setItem('snor.vol',v)}catch{}if(uitG)uitG.gain.value=v/50}
-function toon(f,t,d,ty='sine',vol=.18,naar){const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,s);if(naar)o.frequency.exponentialRampToValueAtTime(naar,s+d);a.gain.setValueAtTime(0,s);a.gain.linearRampToValueAtTime(vol,s+.015);a.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(a).connect(uitG);o.start(s);o.stop(s+d+.05)}
-function snd(n){if(!ac||!vol||opTel||speler)return;({intro(){toon(55,0,2.4,'sawtooth',.16);toon(58.3,0,2.4,'sawtooth',.13);toon(90,.3,.7,'sine',.4,38);toon(622,.9,1.6,'sine',.05);toon(659,1.1,1.5,'sine',.05)},dreun(){toon(80,0,1.2,'sine',.4,36);toon(311,0,.9,'triangle',.06)},goed(){toon(392,0,.18,'triangle');toon(523,.12,.18,'triangle');toon(784,.24,.4,'triangle')},slecht(){toon(233,0,.5,'sawtooth',.12);toon(220,.05,.9,'sawtooth',.12,110)},blijft(){toon(523,0,.22,'triangle',.16);toon(784,.13,.6,'triangle',.16)},bonk(){for(let t=0,d=.95;t<6.6;t+=d,d=Math.max(.42,d*.9)){toon(72,t,.22,'sine',.5,40);toon(60,t+.17,.24,'sine',.35,36)}toon(82,0,6.8,'sawtooth',.03,330)},span(){for(const t of[0,.62,1.18,1.68,2.12,2.5])if(t<(V?.spelers.filter(p=>!p.uit).length>7?1.9:2.8)){toon(72,t,.22,'sine',.5,40);toon(60,t+.17,.24,'sine',.35,36)}toon(110,0,2.4,'sawtooth',.03,220)},tik(){toon(900,0,.05,'square',.05)}})[n]?.()}
 
 /* ---------- telefoon: aanraken ---------- */
 const T=$('#scherm');
