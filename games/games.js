@@ -1,6 +1,8 @@
 /* Lijst met spellen in het admin-paneel. Nieuw spel: zet het in games/<id>/index.html en voeg hier een regel toe.
-   url leeg = alleen de wachtruimte met join-verzoeken, zonder spelscherm. logo is optioneel. */
+   url leeg = alleen de wachtruimte met join-verzoeken, zonder spelscherm. logo is optioneel (transparant).
+   desc zien kijkers die willen joinen, kort staat op de kaart in het admin-paneel. binnenkort: true = wel op de kaart, nog niet te launchen. */
 export const GAMES = [
-  { id: 'miljonair', title: 'Wie wil een Millie?', desc: '11 vragen, van 1.000 tot een millie snorren. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/milli/', logo: 'games/milli/logo.webp' },
-  { id: 'drerrie', title: 'De Slimste Drerrie', desc: '3 spelers, 3 rondes: vragen, de puzzel en de finale. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/drerrie/', logo: 'games/drerrie/logo.webp' }
+  { id: 'miljonair', title: 'Wie wil een Millie?', kort: '11 vragen, van 1.000 tot een millie snorren.', desc: '11 vragen, van 1.000 tot een millie snorren. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/milli/', logo: 'games/milli/logo.webp' },
+  { id: 'drerrie', title: 'De Slimste Drerrie', kort: '3 spelers, 3 rondes en één winnaar.', desc: '3 spelers, 3 rondes: vragen, de puzzel en de finale. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/drerrie/', logo: 'games/logo/drerrie.webp' },
+  { id: 'snor', title: 'De Snor', kort: 'Eén speler saboteert stiekem de pot. Wie heeft de snor?', desc: '5 tot 10 spelers. Eén van jullie heeft de snor en saboteert stiekem de pot. Ontdek jij wie het is?', url: '', logo: 'games/logo/snor.webp', binnenkort: true }
 ];

@@ -296,10 +296,10 @@ function tekenAdmin() {
     if (v.dataset.mode === 'kies') return; setTimeout(() => heel(false)); /* niet overschrijven terwijl je typt */
     v.dataset.mode = 'kies';
     const naam = el('input', { id: 'eigen', maxLength: 60, placeholder: 'Bijvoorbeeld: Fortnite met kijkers' });
-    v.replaceChildren(el('div', { class: 'box' }, el('h1', {}, 'Kies een spel'), el('p', {}, 'Launch een spel en je kijkers zien meteen de knop Join game.'),
+    v.replaceChildren(el('div', { class: 'box kies' }, el('h1', {}, 'Kies een spel'), el('p', {}, 'Launch een spel en je kijkers zien meteen de knop Join game.'),
       el('div', { class: 'games' },
-        ...GAMES.map(g => el('div', { class: 'g' }, el('div', {}, logo(g), el('h3', {}, g.title), el('p', {}, g.desc), !g.url && el('p', { class: 'hint' }, 'Het spelscherm volgt nog. Joinen en accepteren werkt al.')), knop('Launch', '', () => launch(g)))),
-        el('div', { class: 'g' }, el('label', {}, el('span', {}, 'Eigen spel'), naam), knop('Launch', 'org', () => { if (!naam.value.trim()) throw nl('Vul eerst een naam in voor je spel.'); return launch({ id: 'eigen', title: naam.value.trim() }); }))),
+        ...GAMES.map(g => { const k = knop(g.binnenkort ? 'Komt eraan' : 'Launch', '', () => launch(g)); k.disabled = !!g.binnenkort; return el('div', { class: 'g' }, el('div', { class: 'gl' }, logo(g)), el('h2', {}, g.title), el('p', {}, g.kort || g.desc), k); })),
+        el('div', { class: 'eigen' }, el('label', {}, el('span', {}, 'Eigen spel'), naam), knop('Launch', 'org', () => { if (!naam.value.trim()) throw nl('Vul eerst een naam in voor je spel.'); return launch({ id: 'eigen', title: naam.value.trim() }); })),
       el('div', { class: 'row' }, knop('Bekijk als kijker', 'alt s', () => { alsKijker = true; return route(); }))));
     return;
   }
