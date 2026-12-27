@@ -31,7 +31,7 @@ const af=(g,geld,uitleg)=>{g.af=true;g.geld=klem(tien(geld),0,1000);g.uitleg=uit
 G.kluis={
  start(g,a){g.d=a.length>6?2:3;g.blok=hussel(a).map(p=>({p,c:Array.from({length:g.d},()=>rn(10)).join('')}));g.inv=g.blok.map(()=>'');g.kraker=kies(a);
   g.flits=kies(a.filter(p=>p!==S.snor));g.open={};S.tot=nu()+(a.length>6?120:90)*1000},
- doe(g,p,a){if(a.t==='kijk'&&!g.open[p]){g.open[p]=nu()+(p===g.flits?2500:5000);return 1}
+ doe(g,p,a){if(a.t==='kijk'&&!g.open[p]){g.open[p]=nu()+(p===g.flits?2500:5000);(g.zag||={})[p]=nu();return 1}
   if(p!==g.kraker)return;
   if(a.t==='vak'){const i=a.i|0;if(g.inv[i]===undefined)return;g.inv[i]=String(a.v).replace(/\D/g,'').slice(0,g.d);return 1}
   if(a.t==='klaar')return this.einde(g),1},
@@ -234,16 +234,17 @@ function intro(){S.game={id:S.volg[S.ronde]};fase('intro')}
 function speel(){const g=S.game;fase('spel');G[g.id].start(g,actief());wijzig()}
 function test(){S.test={van:nu(),in:{}};fase('test',S.inst.test)}
 function uitslag(){const a=actief(),r=a.filter(p=>p!==S.snor).map(p=>{const i=S.test.in[p];return{p,plek:i?i.l.indexOf(S.snor):99,ms:i?i.ms:1e9}}).sort((x,y)=>y.plek-x.plek||y.ms-x.ms);
- const k=Math.min(S.plan[S.ronde]||1,a.length-2),weg=r.slice(0,k).map(x=>x.p),rij=hussel(a),laatste=Math.max(...weg.map(p=>rij.indexOf(p)));
- /* per speler: op tijd n komt de naam in beeld, op tijd op de uitslag. Is iedereen die weg moet geweest, dan mag de rest in één keer door. */
- const snel=a.length>7,spanning=snel?2200:3000,rust=snel?1700:2400;let t=nu()+3600;
- S.uitslag={weg,rij:rij.map((p,i)=>{const n=t;if(i<=laatste){t+=spanning+rust;return{p,n,op:n+spanning}}return{p,n,op:n}})};S.tel=S.naam=0;fase('uitslag')}
+ const k=Math.min(S.plan[S.ronde]||1,a.length-2);S.uitslag={weg:r.slice(0,k).map(x=>x.p),van:a,rij:[]};S.tel=S.naam=0;fase('uitslag')}
+/* Nabil kiest wiens uitslag in beeld komt. De naam wordt ingetikt (tot n+ty), de vingerafdruk bouwt op, en op tijd op komt de uitslag. */
+const uitKlaar=()=>S.uitslag.weg.every(p=>S.uitslag.rij.some((r,i)=>r.p===p&&i<S.tel));
+function bekijk(id){const U=S.uitslag;if(S.fase!=='uitslag'||S.tel<U.rij.length||uitKlaar())return;const open=U.van.filter(p=>!U.rij.some(r=>r.p===p));if(id===undefined)id=kies(open);if(!open.includes(id))return;
+ const n=nu(),ty=500+130*S.spelers.find(p=>p.id===id).naam.length;U.rij.push({p:id,n,ty,op:n+ty+(U.van.length>7?2300:2900)});S.naam=U.rij.length;wijzig()}
 function finale(){const a=actief();S.winnaars=a.filter(p=>p!==S.snor);S.toonOp=nu()+7000+ONTHULT;S.onthuld=false;fase('finale')}
 function verder(){switch(S.fase){
  case'rol':return intro();case'intro':return speel();
  case'spel':{const g=S.game,h=G[g.id];if(h.einde)return h.einde(g);if(h.toon&&g.sub!=='toon'&&g.sub!=='uit')h.toon(g);else if(h.tijd)h.tijd(g);return wijzig()}
  case'resultaat':return fase('overleg',S.inst.overleg);case'overleg':return test();case'test':return uitslag();
- case'uitslag':if(S.tel<S.uitslag.rij.length){S.uitslag.rij.forEach(r=>r.n=r.op=0);return tik()}S.spelers.forEach(p=>{if(S.uitslag.weg.includes(p.id))p.uit=true});S.ronde++;return actief().length<=2?finale():intro();
+ case'uitslag':if(!uitKlaar()){const U=S.uitslag;U.weg.forEach(p=>{if(!U.rij.some(r=>r.p===p))U.rij.push({p,n:0,ty:0})});U.rij.forEach(r=>r.op=0);S.naam=U.rij.length;return tik()}S.spelers.forEach(p=>{if(S.uitslag.weg.includes(p.id))p.uit=true});S.ronde++;return actief().length<=2?finale():intro();
  case'finale':if(!S.onthuld){if(S.toonOp-nu()>ONTHULT){S.toonOp=nu()+ONTHULT;return wijzig()}S.toonOp=0;return tik()}return}}
 function weghalen(id){const p=S.spelers.find(x=>x.id===id);if(!p||p.uit||['lobby','finale'].includes(S.fase))return;
  if(S.fase==='uitslag')S.spelers.forEach(q=>{if(S.uitslag.weg.includes(q.id))q.uit=true});
@@ -254,7 +255,7 @@ function weghalen(id){const p=S.spelers.find(x=>x.id===id);if(!p||p.uit||['lobby
  if(['resultaat','overleg','test'].includes(was))S.volg.splice(S.ronde,1);vulVolg(S.ronde+r+1);
  S.opnieuw=true;fase('rol')}
 function tik(){const t=nu();
- if(S.fase==='uitslag'){const n=S.uitslag.rij.filter(r=>t>=r.op).length,m=S.uitslag.rij.filter(r=>t>=r.n).length;if(n!==S.tel||m!==S.naam){S.tel=n;S.naam=m;wijzig()}return}
+ if(S.fase==='uitslag'){const n=S.uitslag.rij.filter(r=>t>=r.op).length;if(n!==S.tel){S.tel=n;wijzig()}return}
  if(S.fase==='finale'){if(!S.onthuld&&t>=S.toonOp){S.onthuld=true;wijzig()}return}
  if(S.fase==='spel'){const g=S.game,h=G[g.id];h.tik?.(g);if(S.fase==='spel'&&S.tot&&t>=S.tot){if(h.einde)h.einde(g);else h.tijd(g)}return}
  if(S.tot&&t>=S.tot){if(S.fase==='overleg')test();else if(S.fase==='test')uitslag()}}
@@ -262,7 +263,7 @@ function doe(id,a){if(!actief().includes(id)||!a)return;
  if(S.fase==='rol'&&a.t==='gezien'&&!S.klaar.includes(id)){S.klaar.push(id);return wijzig()}
  if(S.fase==='test'&&a.t==='test'&&!S.test.in[id]&&Array.isArray(a.l)){const r=actief().filter(p=>p!==id),l=a.l.filter(p=>r.includes(p));if(new Set(l).size!==r.length||l.length!==r.length)return;S.test.in[id]={l,ms:nu()-S.test.van};S.klaar.push(id);if(S.klaar.length===actief().length)return uitslag();return wijzig()}
  if(S.fase==='spel'&&!S.game.af&&G[S.game.id].doe(S.game,id,a))wijzig()}
-function host(a){switch(a.t){case'nieuw':return begin(a.namen);case'verder':return verder();case'weg':return weghalen(a.id);
+function host(a){switch(a.t){case'nieuw':return begin(a.namen);case'verder':return verder();case'weg':return weghalen(a.id);case'wie':return bekijk(a.id);
  case'lobby':{const o=S;S=api.S={...leeg(),inst:o.inst,gebruikt:o.gebruikt,vorige:o.volg.slice(0,o.ronde),seq:o.seq};return fase('lobby')}
  case'ander':if(S.fase!=='intro')return;{const r=S.volg.splice(S.ronde,1)[0];S.volg.push(r);return intro()}
  case'tijd':if(S.tot&&!['toren','klok'].includes(S.fase==='spel'&&S.game.id)){S.tot+=30000;wijzig()}return;
@@ -271,13 +272,16 @@ function beeld(){const g=S.game,open=S.fase==='finale'&&S.onthuld;
  const b={fase:S.fase,seq:S.seq,nu:nu(),tot:S.tot,pot:S.pot,mis:S.mis,ronde:S.ronde,rondes:S.plan.length,opnieuw:!!S.opnieuw,klaar:S.klaar,inst:S.inst,hist:S.hist,
   spelers:S.spelers.map(({id,naam,kleur,uit,weg})=>({id,naam,kleur,uit:!!uit,weg:!!weg})),game:g?{id:g.id,geld:g.af?g.geld:null,uitleg:g.uitleg||null}:null};
  if(g&&['spel','resultaat'].includes(S.fase))Object.assign(b.game,G[g.id].beeld(g));
- if(S.fase==='uitslag'){const U=S.uitslag,n=U.rij.length,klaar=S.tel>=n,i=S.naam-1;
-  b.uitslag={aantal:U.weg.length,rij:U.rij.map((r,i)=>({p:r.p,af:i<S.tel?U.weg.includes(r.p):null})),
+ if(S.fase==='uitslag'){const U=S.uitslag,klaar=uitKlaar(),l=U.rij[U.rij.length-1];
+  b.uitslag={aantal:U.weg.length,klaar,rij:U.van.map(p=>{const i=U.rij.findIndex(r=>r.p===p);return{p,af:i>=0&&i<S.tel?U.weg.includes(p):klaar?false:null}}),
    /* wie nu in beeld staat; af is null zolang het nog spannend is */
-   nu:klaar?{p:U.weg,af:true,klaar}:i<0?null:{p:[U.rij[i].p],nr:i+1,af:i<S.tel?U.weg.includes(U.rij[i].p):null}}}
+   nu:klaar?{p:U.weg,af:true,klaar}:!l?null:{p:[l.p],nr:U.rij.length,n:l.n,ty:l.ty,op:l.op,af:S.tel>=U.rij.length?U.weg.includes(l.p):null}}}
  if(S.fase==='finale'){b.toonOp=S.toonOp;b.onthuld=S.onthuld;b.over=actief();if(open){b.snor=S.snor;b.winnaars=S.winnaars}}
  return b}
 function voor(id){const b=beeld(),p=S.spelers.find(x=>x.id===id);if(!p)return{...b,ik:null};
  const ik={id,uit:p.uit,snor:id===S.snor};if(S.fase==='spel'&&!p.uit&&!S.game.af)ik.g=G[S.game.id].geheim(S.game,id);
  if(S.fase==='test')ik.test=!!S.test.in[id];return{...b,ik}}
-const api={S,doe,host,tik,beeld,voor};return api}
+/* Meekijken met één speler, voor de kijkers. Alleen wat voor iedereen hetzelfde is: alles wat verraadt wie de snor is (of juist niet) blijft weg. */
+function meekijk(id){const p=S.spelers.find(x=>x.id===id),h=S.game;if(!p||p.uit||S.fase!=='spel'||h.af)return null;const was=S.snor;let g;S.snor=null;try{g={...G[h.id].geheim(h,id)}}finally{S.snor=was}
+ delete g.tip;delete g.zin;if(h.id==='kluis'){const o=h.zag?.[id];g.code=o&&nu()<o+5000?h.blok[g.vak].c:null}if(h.id==='klok')g.tijd=h.tijd_[id]??null;return{...beeld(),ik:{id,uit:false,snor:false,g}}}
+const api={S,doe,host,tik,beeld,voor,meekijk};return api}

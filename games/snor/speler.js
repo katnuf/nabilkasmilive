@@ -35,6 +35,14 @@ export default function (spel) {
   function meet(s) { const q = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())), h = ctx.createBiquadFilter(), a = ctx.createAnalyser(), g = ctx.createGain(); h.type = 'highpass'; h.frequency.value = 140; a.fftSize = 1024; g.gain.value = 0; q.connect(h).connect(a).connect(g).connect(ctx.destination); return { a, stop: () => { q.disconnect(); g.disconnect(); } }; }
   const maakOor = () => { try { ctx ||= new AudioContext(); ctx.resume(); } catch { } };
   function luister() { try { oor?.stop(); oor = meet(stream); oor.vloer = -60; oor.piek = -44; } catch (e) { console.error(e); oor = null; } }
+  // Kijkt Nabil met jou mee? Dan stuurt je telefoon door wat je aan het doen bent, ook voordat je het inlevert.
+  let meting = null, roepN = 0, mee = 0, meeOud = '';
+  function meeSturen() {
+    if (!mee || P?.fase !== 'spel') return; const pad = document.querySelector('#scherm .pad'), l = { r: roepN };
+    if (U.v !== null && U.v !== undefined) l.v = U.v; if (U.vak) l.vak = U.vak; if (U.k) l.k = U.k; if (el('mNiv') && meting) l.n = meting;
+    if (pad && duim.aan) { const b = pad.getBoundingClientRect(); l.d = [+((duim.x - b.left) / b.width).toFixed(3), +((duim.y - b.top) / b.height).toFixed(3)]; }
+    const s = JSON.stringify(l); if (s !== meeOud) { meeOud = s; send({ t: 'live', l }); }
+  }
   let ander = null, los = true, hard = 0, laatstR = 0;
   setInterval(() => {
     if (!oor) return; if (ctx.state === 'suspended') ctx.resume();
@@ -45,9 +53,9 @@ export default function (spel) {
     const grens = Math.max(-50, oor.vloer + 27 - gev * .2, oor.piek - 5 - gev * .12) + (ander && db(ander.a) > -40 ? 4 : 0), nu = Date.now();
     hard = n > grens ? hard + 1 : 0; if (n < grens - 4) los = true;
     const vak = el('roep'), niv = el('mNiv'); if (!vak || !niv) return;
-    const pr = x => Math.max(0, Math.min(100, (x + 68) / 58 * 100)); niv.style.width = pr(n) + '%'; el('mGrens').style.left = pr(grens) + '%';
+    const pr = x => Math.max(0, Math.min(100, (x + 68) / 58 * 100)); meting = [Math.round(pr(n)), Math.round(pr(grens))]; niv.style.width = pr(n) + '%'; el('mGrens').style.left = pr(grens) + '%';
     const s = el('gev'); if (s && !s.dataset.ok) { s.dataset.ok = 1; s.value = gev; s.oninput = () => { gev = +s.value; try { localStorage.setItem('snor.gev', gev); } catch { } }; }
-    if (hard < 2 || !los || nu - laatstR < 200) return; los = false; laatstR = nu;
+    if (hard < 2 || !los || nu - laatstR < 200) return; los = false; laatstR = nu; roepN++;
     vak.classList.add('aan'); setTimeout(() => vak.classList.remove('aan'), 260); if (vak.dataset.a && P?.fase === 'spel') { doe(JSON.parse(vak.dataset.a)); navigator.vibrate?.(30); }
   }, 30);
 
@@ -91,6 +99,7 @@ export default function (spel) {
     if (m.t === 'queue') return wacht(m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er mee mag doen!');
     if (m.t === 'stoel') { inSpel = true; vertel(false); return wacht(m.n < SNOR.min ? 'Je doet mee! We wachten nog op spelers.' : 'Je doet mee! Nabil begint zo.', false); }
     if (m.t === 'maat') { maat = m.m; const pc = call?.peerConnection; if (pc?.connectionState === 'connected') begrens(pc, maat); return; }
+    if (m.t === 'kijk') { clearInterval(mee); mee = m.aan ? setInterval(meeSturen, 90) : 0; meeOud = ''; return; }
     if (m.t === 'klaar') { if (m.prijs) { vertel(true); try { parent.naarLobby(); } catch { } } return; }
     if (m.t !== 'V' || !m.v?.ik) return;
     if (m.v.game?.erbij && !plak(m.v.game)) return send({ t: 'alles' });

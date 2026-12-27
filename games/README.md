@@ -35,5 +35,7 @@ if (spel.host) {
 - `beeld.js`: tekent de studio en het telefoonscherm. `host.js`, `speler.js` en `telefoon.js` (TikTok) regelen de verbinding.
 - `decor.js` en map `decor`: zes ruimtes, elk met licht aan en licht uit, liggend en staand. Begin en einde in `design` uit `config.js`, daartussen elke ronde een andere.
 - `anim.js` en map `clip`: intro (16,6 s), nieuwe ronde (2,4 s), stemming (1,4 s), geschoren (1,3 s) en onthulling (6,6 s). `ONTHUL` moet gelijk zijn aan `ONTHULT` in `regels.js`. De geluiden lopen gelijk met deze tijden.
+- `kijk.js`: meekijken met één speler tijdens een spel. Het beeld komt uit `meekijk()` in `regels.js`: nieuwe geheime info voor de snor hoort daar niet in te staan.
+- De uitslag: de host kiest wie aan de beurt is (`bekijk()` in `regels.js`).
 - `klank.js` en map `geluid`: alle geluiden, eigen werk. Welke versie (A, B of C) staat in `geluid` in `config.js`.
 - `bots.js`: testspelers, om het spel alleen te proberen of aan te vullen tot 5.

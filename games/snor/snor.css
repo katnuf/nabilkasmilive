@@ -104,7 +104,7 @@ body.telv{background:#000;display:grid;place-items:center}.telv .zaal{display:bl
 .telv #rij{left:40px;right:40px;top:1056px;height:auto;flex-wrap:wrap}.telv .sp{flex:0 0 325px;height:290px}.telv #rij:has(.sp:nth-child(7)) .sp{flex:0 0 240px;height:290px}.telv #rij.vol .sp{flex:0 0 190px;height:290px}
 /* ---- de uitslag: naam, spanning, en dan kleurt de vingerafdruk ---- */
 #sch{isolation:isolate}
-.afdr{position:absolute;z-index:-1;left:50%;top:50%;width:600px;height:680px;margin:-340px 0 0 -300px;background:var(--wacht);opacity:.4;-webkit-mask:url(afdruk.webp?v=31) center/contain no-repeat;mask:url(afdruk.webp?v=31) center/contain no-repeat;transition:background-color .25s,opacity .25s}
+.afdr{position:absolute;z-index:-1;left:50%;top:50%;width:600px;height:680px;margin:-340px 0 0 -300px;background:var(--wacht);opacity:.4;-webkit-mask:url(afdruk.webp?v=32) center/contain no-repeat;mask:url(afdruk.webp?v=32) center/contain no-repeat;transition:background-color .25s,opacity .25s}
 .afdr.span{opacity:.75;animation:klop .62s ease-in-out infinite alternate}.afdr.blijf{background:#1fd66b;opacity:.95}.afdr.weg{background:var(--o);opacity:.95}
 @keyframes klop{from{transform:scale(.97);opacity:.4}to{transform:scale(1.03);opacity:.85}}
 .uits{display:flex!important;flex-direction:column;align-items:center;gap:20px;text-align:center;text-shadow:0 0 26px #02030f,0 0 26px #02030f,0 3px 10px #02030f}
@@ -175,7 +175,7 @@ body.telv{background:#000;display:grid;place-items:center}.telv .zaal{display:bl
 .telv .f-intro .kop{left:140px!important;right:140px!important;width:800px;top:300px;height:940px}.telv .f-intro .kop.ach{inset:-60px!important;width:auto;height:auto}.telv .wie_,.telv .om .wie_{left:0;right:0;bottom:400px;text-align:center}
 .d5 img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:86%;filter:drop-shadow(0 0 70px #000)}.telv .d5 img{height:auto;width:86%}
 .fl{position:absolute;inset:0;background:#fff;opacity:0}.gat{width:100%;height:100%}.gat path{fill:#000}
-#film .ddk,#film .md{visibility:visible}.ddk{background:#02030af0}.afdr2{position:absolute;left:50%;top:50%;width:900px;height:1020px;margin:-510px 0 0 -450px;background:var(--wacht);-webkit-mask:url(afdruk.webp?v=31) center/contain no-repeat;mask:url(afdruk.webp?v=31) center/contain no-repeat}.scan{position:absolute;left:0;right:0;top:0;height:8px;background:#fff;box-shadow:0 0 60px 18px var(--wacht),0 -120px 160px 60px color-mix(in srgb,var(--wacht) 30%,#0000);opacity:0}
+#film .ddk,#film .md{visibility:visible}.ddk{background:#02030af0}.afdr2{position:absolute;left:50%;top:50%;width:900px;height:1020px;margin:-510px 0 0 -450px;background:var(--wacht);-webkit-mask:url(afdruk.webp?v=32) center/contain no-repeat;mask:url(afdruk.webp?v=32) center/contain no-repeat}.scan{position:absolute;left:0;right:0;top:0;height:8px;background:#fff;box-shadow:0 0 60px 18px var(--wacht),0 -120px 160px 60px color-mix(in srgb,var(--wacht) 30%,#0000);opacity:0}
 #film.f-weg{inset:0;overflow:hidden}.helft{position:absolute}.helft .kop{inset:0;border-radius:20px;border:4px solid var(--k)}.h1_{clip-path:polygon(-20% -20%,120% -20%,120% 22%,-20% 76%)}.h2_{clip-path:polygon(-20% 76%,120% 22%,120% 130%,-20% 130%)}
 .mes{position:absolute;width:1500px;filter:drop-shadow(0 30px 30px #000c)}.snede{position:absolute;width:0;height:0}.snede i{position:absolute;left:-1100px;top:-7px;width:2200px;height:14px;transform-origin:100% 50%;background:linear-gradient(90deg,#fff0,#fff 20%,#fff 80%,#fff0);box-shadow:0 0 46px 8px var(--o);clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%)}.snede{transform:rotate(-23deg)}
 .uits strong.na{animation-delay:.3s}.afdr.weg{transition-delay:.27s}
@@ -185,3 +185,20 @@ body.telv{background:#000;display:grid;place-items:center}.telv .zaal{display:bl
 .telv [data-klip=snor] .klip{object-fit:contain}
 .f-intro .d4::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 42%,#000e 88%)}.f-onthul .d4{transform-origin:50% 24%}
 #film .d4 .klip{object-position:50% 0}
+
+/* ---- de uitslag: naam intikken en de vingerafdruk van onder naar boven opbouwen ---- */
+.afdr.bouw{animation:bouw var(--z) var(--d) linear both,klop .62s ease-in-out infinite alternate}@keyframes bouw{from{clip-path:inset(100% -5% 0)}to{clip-path:inset(0 -5% 0)}}
+.scan3{position:absolute;left:50%;top:50%;width:660px;height:6px;margin:337px 0 0 -330px;border-radius:3px;background:#fff;box-shadow:0 0 34px 8px var(--wacht);opacity:0;z-index:-1}.afdr.bouw+.scan3{animation:scan3 var(--z) var(--d) linear both}@keyframes scan3{0%{opacity:0;transform:none}4%,96%{opacity:1}100%{opacity:0;transform:translateY(-680px)}}
+.typ{white-space:pre}
+.kies .sp:not(.uit){cursor:pointer}.kies .sp:not(.uit):hover .cam{outline:5px solid #fff;outline-offset:2px}.telv .kies .sp{cursor:auto}
+/* ---- meekijken met één speler ---- */
+#kijk{position:absolute;left:446px;top:148px;width:1424px;height:610px;border-radius:40px;overflow:hidden;background:#02030f;z-index:3;display:grid;grid-template-columns:1fr 590px;cursor:pointer}
+#kijk>.cam{border-right:8px solid var(--k);background:#02030f}#kijk>.cam svg,#kMens{position:absolute;inset:0;width:100%;height:100%}#kijk>.cam video{object-position:50% 30%}#kP{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#02030fd0;font-size:34px;font-weight:800}
+#kTel{position:relative;overflow:hidden;background:radial-gradient(90% 70% at 50% 0,#161c7a,#060833 70%)}#kTel .tel{position:absolute;left:50%;top:50%;width:420px;height:auto;overflow:visible;background:none;padding:6px 0;transform:translate(-50%,-50%) scale(var(--s,1.3));pointer-events:none}#kTel .top,#kTel .gh,#kTel .gev{display:none!important}
+#kNaam{position:absolute;left:50px;top:830px;z-index:3;display:grid;gap:4px;text-shadow:0 3px 16px #000,0 0 30px #000}#kNaam span{font-weight:700;font-size:30px}#kNaam b{font-weight:900;line-height:1.02;letter-spacing:-.055em;white-space:nowrap}
+.kijkt #rij{left:auto;right:50px;top:868px;height:196px;gap:10px}.kijkt .sp{flex:0 0 186px!important}.kijkt #rij.vol .sp{flex-basis:124px!important}.kijkt .sp.volg{display:none}.kijkt .sp .cam{bottom:36px;border-width:3px;border-radius:14px}.kijkt .sp b{font-size:18px!important;height:32px;line-height:32px}.kijkt .sp em{font-size:15px!important;padding:6px 8px}.kijkt .mic{transform:scale(.75);transform-origin:0 0}
+.duimp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#fff6;border:4px solid #fff}
+.telv #kijk{left:40px;top:570px;width:1000px;height:1000px;grid-template-columns:none;grid-template-rows:455px 1fr;border-radius:30px;background:none;cursor:auto}.telv #kijk>.cam{border:0;border-radius:30px}.telv #kTel{margin-top:22px;width:610px;border-radius:30px;box-shadow:0 0 0 6px var(--k);margin-left:6px;margin-bottom:6px}
+.telv #kNaam{left:690px;top:1060px;width:360px}.telv #kNaam b{white-space:normal;overflow-wrap:anywhere;max-width:350px}.telv #kNaam span{font-size:26px}
+.telv .kijkt #rij{left:690px;right:40px;top:1240px;height:auto}.telv .kijkt .sp,.telv .kijkt #rij.vol .sp{flex:0 0 105px!important;height:130px}
+.sp em{pointer-events:none}

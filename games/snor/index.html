@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie is de Snor? – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="snor.css?v=31">
+<link rel="stylesheet" href="snor.css?v=32">
 </head>
 <body>
 <main id="start" class="start">
@@ -50,6 +50,7 @@
 <div id="hostcam" class="cam"><video id="vNabil" autoplay playsinline muted hidden></video><p id="pNabil" hidden></p><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></div>
 <div id="pot"></div>
 <div id="spiegel"><div id="sch" aria-live="polite"></div></div><div id="rij"></div>
+<div id="kijk" hidden><div class="cam"><div id="kMens"></div><video id="kVid" autoplay playsinline muted hidden></video><p id="kP" hidden></p></div><div id="kTel"></div></div><div id="kNaam" hidden></div>
 </div>
 <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop s">Geef cadeau</button><button type="button" class="knop s licht" id="cadNiet">Toch niet</button></form>
 </div>
@@ -79,15 +80,15 @@
 <!-- Beeld van een speler -->
 <div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=31"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=31"></script><script src="regels.js?v=31"></script><script src="klank.js?v=31"></script><script src="beeld.js?v=31"></script><script src="decor.js?v=31"></script><script src="anim.js?v=31"></script><script src="bots.js?v=31"></script>
+<script src="config.js?v=32"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=32"></script><script src="regels.js?v=32"></script><script src="klank.js?v=32"></script><script src="beeld.js?v=32"></script><script src="decor.js?v=32"></script><script src="anim.js?v=32"></script><script src="kijk.js?v=32"></script><script src="bots.js?v=32"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=31')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=32')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=31');
+    const { openSpel } = await import('../../js/kasmi.js?v=32');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=31' : './speler.js?v=31');
+    const { default: begin } = await import(spel.host ? './host.js?v=32' : './speler.js?v=32');
     await begin(spel);
   }
 } catch (e) {

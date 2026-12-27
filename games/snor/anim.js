@@ -4,12 +4,12 @@ const INTRO = 16600, ONTHUL = 6600, KLIP = {}, KAMER = ['theater', 'landhuis', '
 const ZIN = ['Te vertrouwen?', 'Of toch niet?', 'Kijk goed.', 'Weet iets.', 'Lacht te vroeg.', 'Zegt niks.', 'Te rustig.', 'Knippert vaak.', 'Ziet er eerlijk uit.', 'Heeft een plan.'];
 let filmNu = null, filmWeg, filmDoek = [], animAan = true;
 try { animAan = JSON.parse(localStorage.getItem('snor.anim')) ?? !RUSTIG; } catch { }
-for (const k of ['snor', 'stoel']) { const v = KLIP[k] = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = `clip/${k}.mp4?v=31`; v.className = 'klip'; }
+for (const k of ['snor', 'stoel']) { const v = KLIP[k] = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = `clip/${k}.mp4?v=32`; v.className = 'klip'; }
 
 /* Een ruimte beeldvullend: alleen het stuk achter de ruit, zonder de muur eromheen */
 function kamer(id, l, x = .5) {
   const W = opTel ? 1080 : 1920, H = opTel ? 1920 : 958, s = Math.max(W / 1424, H / 610) * 1.07, bw = 1424 * s, bh = 610 * s, dx = Math.max(0, Math.min(bw - W, bw * (opTel ? .26 : x) - W / 2));
-  return `<i class="kmr" style="background-image:url(decor/${id}-liggend-${l}.webp?v=31);background-size:${1920 * s}px;background-position:${-446 * s - dx}px ${-148 * s - (bh - H) / 2}px"></i>`;
+  return `<i class="kmr" style="background-image:url(decor/${id}-liggend-${l}.webp?v=32);background-size:${1920 * s}px;background-position:${-446 * s - dx}px ${-148 * s - (bh - H) / 2}px"></i>`;
 }
 /* Camera van een speler groot in beeld: het getekende silhouet, met de echte camera eroverheen zodra die er is */
 const kop = (p, c = '') => `<div class="kop ${c}" data-kop="${p.id}" style="--k:${p.kleur}">${mens(p.kleur, p.id - 1).replaceAll(`l${p.id - 1}"`, `f${p.id}${c}"`).replaceAll(`#l${p.id - 1})`, `#f${p.id}${c})`)}<canvas></canvas></div>`;
@@ -72,7 +72,7 @@ const FILMS = {
   /* 1 seconde: het scheermes gaat door de naam en door de camera */
   weg(van, v) {
     const p = v.spelers.find(x => x.id === v.uitslag.nu.p[0]), t = $('#sp' + p.id + ' .cam'), r = $('#rij'), s = $('#spiegel'), sp = $('#sp' + p.id), bx = `left:${r.offsetLeft + sp.offsetLeft}px;top:${r.offsetTop + sp.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;
-    const a = film_('weg', `<div class="helft h1_" style="${bx}">${kop(p, 'hb')}</div><div class="helft h2_" style="${bx}">${kop(p, 'ho')}</div><div class="snede" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i></i></div><img class="mes" src="clip/mes.webp?v=31" alt="" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i class="fl"></i>`, 1300, van), W = s.offsetWidth;
+    const a = film_('weg', `<div class="helft h1_" style="${bx}">${kop(p, 'hb')}</div><div class="helft h2_" style="${bx}">${kop(p, 'ho')}</div><div class="snede" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i></i></div><img class="mes" src="clip/mes.webp?v=32" alt="" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i class="fl"></i>`, 1300, van), W = s.offsetWidth;
     filmDoek.forEach(c => { c.dataset.vast = 1; });
     a('.mes', [{ transform: `translate(-50%,-50%) translate(${W * .85}px,${-W * .36}px) rotate(-23deg) scale(1.25)`, opacity: 1 }, { transform: `translate(-50%,-50%) translate(${-W * .95}px,${W * .40}px) rotate(-23deg) scale(1.25)`, opacity: 1, offset: .96 }, { opacity: 0 }], 0, 340, 'cubic-bezier(.5,0,.6,1)');
     a('.snede i', [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .3 }, { transform: 'scaleX(1) scaleY(.1)', opacity: 0 }], 150, 420, 'ease-out'); a.flits(300, 150, .28);
