@@ -26,9 +26,9 @@ function drawBoard(S, role) {
   $('stand').textContent = S.phase === 'end' ? 'Afgelopen' : S.phase === 'intro' ? '' : `Vraag ${S.level + 1} van ${N} voor ${nl(MILLI.ladder[S.level])} snorren`;
 
   // Goed? Dan kiest de speler zelf: door of claimen
-  const kz = $('keuze'), cadHier = S.right > 0 && S.cad?.[S.right - 1]; kz.hidden = S.phase !== 'reveal';
+  const kz = $('keuze'), cadHier = S.right > 0 && S.cad?.[S.right - 1]; kz.hidden = S.phase !== 'reveal' || (!speler && !cadHier);   // alleen als er een cadeau te winnen is, valt er iets te kiezen
   if (!kz.hidden) {
-    const h = speler ? `<button type="button" class="knop" data-d="door">Volgende vraag</button><button type="button" class="knop licht" data-d="claim">${cadHier ? 'Claim cadeau ' + S.right : 'Stop met ' + nl(verdiend(S.right)) + ' snorren'}</button>` : `<span>${cadHier ? 'Doorgaan of cadeau ' + S.right + ' claimen?' : 'Doorgaan of stoppen?'}</span>`;
+    const h = speler ? `<button type="button" class="knop" data-d="door">Volgende vraag</button>${cadHier ? `<button type="button" class="knop licht" data-d="claim"><b>Stop hier<small>en claim cadeau ${S.right}</small></b></button>` : ''}` : `<span>Doorgaan of cadeau ${S.right} claimen?</span>`;
     if (kz.dataset.k !== h) { kz.dataset.k = h; kz.innerHTML = h; }
   }
 
@@ -55,7 +55,7 @@ function drawBoard(S, role) {
   $('opts').hidden = !q;
 
   // Hulplijnknoppen
-  const stopMag = speler && S.right > 0 && !S.busy && (S.phase === 'q' || S.phase === 'reveal');
+  const stopMag = speler && cadHier && !S.busy && (S.phase === 'q' || S.phase === 'reveal');
   flits(S.flits);
   $('lifes').innerHTML = LIFES.map(([k, t]) => `<button type="button" class="life ${S.lives[k] ? '' : 'op'}" data-k="${k}" ${mine && S.lives[k] ? '' : 'disabled'}><i>${ICO[k]}</i><span>${t}</span></button>`).join('') +
     `<button type="button" class="life${speler && !stopMag ? ' uit' : ''}" data-k="stop" ${stopMag ? '' : 'disabled'}><i>${ICO.stop}</i><span>Stoppen</span></button>`;

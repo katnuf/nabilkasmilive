@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=17'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=18'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -109,7 +109,7 @@ export default async function (spel) {
     if (m.t === 'join') { c.wil = true; if (c.uid) mee(c); else koppel(); return; }
     if (!G || act?.conn !== c) return;
     if (m.t === 'cam') { G.cam = !!m.ok; if (m.ok) bel(); else { $('pSpeler').textContent = 'Camera of microfoon uit'; $('pSpeler').hidden = false; } return bij(); }
-    if (m.t === 'stop' && m.q === G.nr && G.right > 0 && !bezig() && (G.phase === 'q' || G.phase === 'reveal')) return einde('stop');
+    if (m.t === 'stop' && m.q === G.nr && cadIs()[G.right - 1] && !bezig() && (G.phase === 'q' || G.phase === 'reveal')) return einde('stop');
     if (m.t === 'door' && m.q === G.nr && G.phase === 'reveal') return volgende();
     if (G.phase !== 'q' || bezig() || m.q !== G.nr) return;
     if (m.t === 'pick' && Number.isInteger(m.i) && m.i >= 0 && m.i < 4 && G.q.opts[m.i] !== null) { if (G.sel === m.i) return; G.sel = m.i; return bij(); }
@@ -167,7 +167,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=17', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=18', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }

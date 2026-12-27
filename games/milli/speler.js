@@ -81,8 +81,9 @@ export default function (spel) {
   }
   function teken() {
     if (!S) return; drawBoard(S, 'speler');
+    const cadHier = S.right > 0 && S.cad?.[S.right - 1]; if (!cadHier) kies = null;
     $('zeker').hidden = kies !== 'stop';
-    if (kies === 'stop') $('zekerT').textContent = `Stoppen met ${nl(verdiend(S.right))} snorren${S.cad?.[S.right - 1] ? ' en cadeau ' + S.right : ''}?`;
+    if (kies === 'stop') $('zekerT').textContent = `Hier stoppen en cadeau ${S.right} claimen?`;
     if (kies === 'stop') $('keuze').hidden = true;
     $('opnieuw').hidden = !klaar; $('naarCad').hidden = !(S.phase === 'end' && S.prijs);
   }
