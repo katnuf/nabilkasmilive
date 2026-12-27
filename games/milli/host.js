@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=25'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=26'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -141,8 +141,8 @@ export default async function (spel) {
   function laatZien() { $('camS').classList.toggle('dicht', !zicht); $('vSpeler').muted = !zicht; const p = $('pSpeler'); if (!$('vSpeler').srcObject) return; p.hidden = zicht; if (!zicht) p.textContent = 'Even verborgen'; knoppen(); }
 
   // Het spel
-  const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op || G.flits || G.riser);
-  const beeld = () => ({ naam: G.naam, dicht: !zicht || undefined, cad: cadIs(), flits: G.flits || undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
+  const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op || G.flits || G.riser || G.show);
+  const beeld = () => ({ naam: G.naam, dicht: !zicht || undefined, cad: cadIs(), flits: G.flits || undefined, show: G.show ? { k: G.show.k, left: Math.max(0, G.show.end - Date.now()) } : undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
   // De klok loopt alleen als de speler echt kan antwoorden
   function klok() {
     const loop = G.phase === 'q' && G.sel == null && !bezig() && !G.pauze && !!act?.conn;
@@ -150,7 +150,10 @@ export default async function (spel) {
     if (!loop && G.tEnd) { G.tLeft = Math.max(0, G.tEnd - Date.now()); G.tEnd = null; }
   }
   setInterval(() => { if (G?.tEnd && Date.now() >= G.tEnd) { G.tLeft = 0; G.tEnd = null; G.op = true; bij(); } }, 200);
-  function volgende() { if (G?.phase !== 'reveal') return; G.level++; trek(); bij(); }
+  function volgende() { if (G?.phase !== 'reveal') return; G.level++; trek(); if (G.level === N - 1) speelShow('laatste'); else bij(); }
+  // Openingsshow bij de start en de animatie bij de laatste vraag: pas als die klaar is, loopt de klok en mag de speler kiezen
+  let showT; function speelShow(k) { const ms = MILLI.showSeconds * 1000; clearTimeout(showT); if (ms > 0) { G.show = { k, end: Date.now() + ms }; const g = G; showT = setTimeout(() => { if (G === g) naShow(); }, ms); } bij(); }
+  function naShow() { clearTimeout(showT); if (G?.show) { G.show = null; bij(); } }
   // Vraag Nabil: één klik op A, B, C of D
   function gok(i) { if (!G?.nabil || G.nabil.pick != null || !G.q || G.q.opts[i] == null) return; G.nabil = { pick: i }; bij(); }
   $('nabilKies').onclick = e => { const b = e.target.closest('button'); if (b) gok(+b.dataset.i); };
@@ -168,7 +171,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=25', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=26', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }
@@ -229,7 +232,7 @@ export default async function (spel) {
     if (G.sel !== G.q.good) return einde('fout');
     G.right++; if (G.right === N) return einde('win'); G.phase = 'reveal'; bij();
   }
-  function einde(how) { sluitStem(true); G.flits = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; const cv = cadVan(); G.won = how === 'win' || cv >= 0; bij(); if (cv >= 0) geefVast(cv); }
+  function einde(how) { sluitStem(true); G.flits = G.show = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; const cv = cadVan(); G.won = how === 'win' || cv >= 0; bij(); if (cv >= 0) geefVast(cv); }
   // Na elk spel vult Nabil in wat de speler heeft gewonnen. Het cadeau komt op het account van de speler te staan.
   function vraagCadeau() {
     const oud = ls.get('milli.cadeaus') || []; $('cadEerder').replaceChildren(...oud.map(c => new Option(c)));
@@ -331,9 +334,10 @@ export default async function (spel) {
     const p = t => { const x = document.createElement('b'); x.textContent = t; k.append(x); };
     $('regNiv').textContent = !G || G.phase === 'intro' ? 'Regie' : G.phase === 'end' ? G.right + ' van ' + N + ' goed' : 'Vraag ' + (G.level + 1) + ' van ' + N;
     if (!G) return p(queue.length ? 'Klik op Verbind. Jullie kunnen dan eerst praten.' : 'Wachten tot een speler zijn camera en geluid aanzet…');
-    if (G.phase === 'intro') b('Start het spel', () => { trek(); bij(); });
+    if (G.phase === 'intro') b('Start het spel', () => { trek(); speelShow('start'); });
     if (G.phase === 'q') {
-      if (G.riser) p('Spannend…');
+      if (G.show) { p(G.show.k === 'start' ? 'De show begint…' : 'De laatste vraag…'); b('Overslaan', naShow, 'licht'); }
+      else if (G.riser) p('Spannend…');
       else if (G.flits) p('Hulplijn ingeschakeld…');
       else if (G.op) { p('De tijd is om!'); b(`Geef ${MILLI.extraSeconds} seconden extra`, () => { G.op = false; G.tLeft = MILLI.extraSeconds * 1000; bij(); }); b('Stop het spel', () => einde('tijd'), 'licht'); }
       else if (G.vote?.open) b('Stop stemmen', () => sluitStem());
@@ -423,7 +427,7 @@ export default async function (spel) {
   $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
   G = ss.get(SK); if (G?.dicht) zicht = false;
   if (G?.vote?.open) sluitStem(true);
-  if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; if (G.phase === 'lock') G.phase = 'q'; if (G.flits) zetHulp(G.flits); if (G.riser) uitslag(); }
+  if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; if (G.phase === 'lock') G.phase = 'q'; G.show = null; if (G.flits) zetHulp(G.flits); if (G.riser) uitslag(); }
   $('stage').classList.add('hst'); $('plekDono').hidden = $('plekChat').hidden = $('modi').hidden = false; tekenCads();
   $('chatAan').checked = ls.get('milli.chat') !== false; const cz = () => { $('plekChat').classList.toggle('leeg', !$('chatAan').checked); ls.set('milli.chat', $('chatAan').checked); }; $('chatAan').onchange = cz; cz();
   $('volBalk').hidden = false; hard(volume.m, volume.e); $('volM').onchange = $('volE').onchange = e => e.target.blur(); $('volM').oninput = $('volE').oninput = () => hard(+$('volM').value, +$('volE').value);
