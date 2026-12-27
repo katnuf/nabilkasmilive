@@ -149,4 +149,14 @@ dialog{border:0;padding:12px;background:none;width:min(980px,100%);max-height:10
 .tel #logo{display:block;position:relative;order:0;height:calc(24*var(--u));width:auto;justify-self:center;margin-top:calc(-2*var(--u));-webkit-mask:radial-gradient(closest-side,#000 80%,#0000);mask:radial-gradient(closest-side,#000 80%,#0000)}
 .tel .stage>#host{order:1;grid-row:auto;width:calc(92*var(--u));max-height:none;margin:0 auto}.tel #wand{order:2;height:calc(54*var(--u))}.tel #stoelen{order:3;height:calc(36*var(--u))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.staand:not(.tel) .stage:not([data-f=r2])>#wand{height:calc(54*var(--u))}.toets .stage>#wand{height:calc(40*var(--u))!important}.staand:not(.tel) .stage>#host{min-height:0}
+/* Speler op telefoon: vier camera's in een blok van 2 bij 2 (Nabil linksboven), daaronder de vraag en de knoppen */
+.staand:not(.tel) .stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,42cqw)) auto auto;align-content:start;gap:calc(2.6*var(--u))}
+.staand:not(.tel) #stoelen{display:contents}.staand:not(.tel) .stoel{order:1}.staand:not(.tel) .stage>#host{order:0;grid-row:auto;height:auto;min-height:0;max-height:none;margin:0}
+.staand:not(.tel) .stage>:is(#wand,#ctrl){grid-column:1/-1}.staand:not(.tel) .stage>#wand{height:calc(50*var(--u));margin:0}.staand:not(.tel) .stage[data-f=r2]>#wand{height:calc(62*var(--u))}
+.staand:not(.tel) .stage[data-n="2"]:not([data-f=intro])>#host{grid-row:1/3}
+.staand:not(.tel) .tijd{font-size:15cqw}.staand:not(.tel) .nm{font-size:7.6cqw}.staand:not(.tel) .hart{height:9cqw}.staand:not(.tel) .tag img{height:6.5cqw}
+.staand #ctrl{gap:calc(1.8*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u))}.staand #ctrl input{height:calc(12.5*var(--u))}.staand #ctrl .knop{height:calc(11.5*var(--u))}
+.toets .stage{grid-template-rows:auto auto!important}.toets .stage>#host,.toets .stoel{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}.toets .stage>#wand{height:calc(40*var(--u))!important}
+/* TikTok: Nabil groot in beeld met het logo in de hoek */
+.tel .stage{grid-template-rows:minmax(0,1fr) auto auto;padding-top:calc(6*var(--u))}.tel .stage>#host{order:1;grid-row:auto;width:auto;height:auto;max-height:none;margin:calc(1*var(--u))}.tel .stage>#wand{height:calc(50*var(--u))}
+.tel #logo{position:absolute;left:calc(1*var(--u));top:calc(2.5*var(--u));width:calc(38*var(--u));height:auto;margin:0;z-index:3;-webkit-mask:none;mask:none;clip-path:ellipse(40% 49.5% at 51% 48.5%)}
