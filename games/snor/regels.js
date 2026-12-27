@@ -7,7 +7,7 @@
    spel.voor(spelerId)                  hetzelfde + de geheime info van alleen die speler
    Alleen spel.S weet wie de snor is. Het spel draait in het venster van Nabil: stuur S nooit naar een speler en laat hem nooit in beeld zien. */
 const KLEUREN=['#ff6a00','#2f9bff','#ffd21f','#2fd07a','#ff5fa8','#b58cff','#f4f4ff','#ff4438','#25d5d5','#b6e34a'];
-const SPELLEN={kluis:'De Kluis',doolhof:'Het Doolhof',tekenen:'Doorgetekend',toren:'De Snorrentoren',schatting:'De Schatting',volgorde:'Op Volgorde',klok:'Blind Klokken'};
+const SPELLEN={kluis:'De Kluis',doolhof:'Het Doolhof',tekenen:'Doorgetekend',toren:'De Snorrentoren',schatting:'De Schatting',volgorde:'Op Volgorde',klok:'Blind Klokken',getuige:'De Getuige',inbraak:'De Inbraak',koor:'Het Kapperskoor',gedachte:'Eén Gedachte',vast:'Niet Loslaten',lijn:'Eén Lijn'};
 const RONDES=n=>n-2;   // elke ronde valt er precies één speler af, tot er twee over zijn
 
 /* plek van het schuivende blik op tijd t (0-100), overal hetzelfde uitgerekend */
@@ -134,6 +134,91 @@ G.klok={
  tijd(g){if(g.sub!=='toon')return;if(g.r<2)return this.ronde(g),wijzig();const d=g.af_.reduce((x,y)=>x+y,0)/g.af_.length;af(g,d<.5?1000:d<1?500:d<2?250:0,`Gemiddeld ${d.toFixed(1).replace('.',',')} seconde ernaast`)},
  beeld:g=>({sub:g.sub,r:g.r,doel:g.doel,start:g.start,lijst:g.sub==='toon'?g.lijst:null,gem:g.af_.length?g.af_.reduce((x,y)=>x+y,0)/g.af_.length:null}),
  geheim:(g,p)=>({gedrukt:g.tijd_[p]!==undefined,tip:p===S.snor?'Druk een paar seconden te vroeg of te laat. De tijden komen zonder namen in beeld.':null})
+};
+
+/* De Getuige: zes getekende verdachten met vijf kenmerken. Ieder ziet er even één van de dader, de rechercheur wijst aan. */
+const KENMERK=[6,4,5,6,4];   /* hoofd, ogen, snor, jas, bijzonder: zoveel soorten zijn er van elk */
+G.getuige={
+ start(g,a){g.z=-1;g.som=0;this.zaak(g)},
+ zaak(g){const a=actief(),vorig=g.rech;g.z++;g.sub='zoek';do g.rech=kies(a);while(g.rech===vorig);g.open={};g.mis=[];g.ken={};
+  const s=hussel(a),vol=hussel([0,1,2,3,4]);s.forEach((p,i)=>g.ken[p]=vol[i%5]);const wat=[...new Set(Object.values(g.ken))];
+  for(let poging=0;poging<400;poging++){const d=KENMERK.map(n=>rn(n)),L=[d];while(L.length<6){const v=[...d];hussel([0,1,2,3,4]).slice(0,poging<200?2:3).forEach(k=>{v[k]=(d[k]+1+rn(KENMERK[k]-1))%KENMERK[k]});if(!L.some(x=>x.join()===v.join()))L.push(v)}
+   /* met alle kenmerken samen is er maar één dader, en geen enkel kenmerk verraadt hem alleen */
+   if(L.slice(1).every(v=>wat.some(k=>v[k]!==d[k]))&&wat.every(k=>L.filter(v=>v[k]===d[k]).length>=2)||poging===399){g.verd=hussel(L);g.dader=g.verd.indexOf(d);break}}
+  S.tot=nu()+(60+a.length*4)*1000},
+ doe(g,p,a){if(g.sub!=='zoek')return;if(a.t==='kijk'&&!g.open[p]){g.open[p]=nu()+4500;return 1}
+  if(a.t==='wijs'&&p===g.rech){const i=a.i|0;if(!g.verd[i]||g.mis.includes(i))return;if(i===g.dader){g.deel=g.mis.length?.5:1;this.toon(g);return 1}g.mis.push(i);if(g.mis.length>1){g.deel=0;this.toon(g)}return 1}},
+ tik(g){for(const p in g.open)if(g.open[p]!==-1&&nu()>g.open[p]){g.open[p]=-1;wijzig()}},
+ toon(g){if(g.sub==='toon')return;g.sub='toon';g.deel??=0;g.som+=g.deel;S.tot=nu()+8000},
+ tijd(g){if(g.sub==='zoek'){g.deel=0;return this.toon(g),wijzig()}g.deel=null;if(g.z<1)return this.zaak(g),wijzig();af(g,500*g.som,g.som===2?'Beide daders gepakt':g.som?'Niet elke zaak ging goed':'Beide daders lopen nog rond')},
+ beeld:g=>({sub:g.sub,z:g.z,rech:g.rech,verd:g.verd,mis:g.mis,gezien:Object.keys(g.open).length,van:actief().length,dader:g.sub==='toon'||g.af?g.dader:null,deel:g.sub==='toon'?g.deel:null}),
+ geheim(g,p){const o=g.open[p],zie=o&&o!==-1&&nu()<o;return{k:g.ken[p],w:zie?g.verd[g.dader][g.ken[p]]:null,geweest:!!o,tip:p===S.snor?`De dader is nummer ${g.dader+1}. Praat ze rustig naar een ander.`:null}}
+};
+
+/* De Inbraak: hoe langer het stil is, hoe meer buit. Maar soms krijgt iemand stiekem de opdracht om iets hardop te zeggen. */
+G.inbraak={
+ start(g,a){const D=80;g.buit=0;g.alarm=0;g.max=a.length+5;g.stil=0;g.t=nu()+4000;g.begin=g.t;g.laatst={};g.boete=0;
+  const o=hussel(a.filter(p=>p!==S.snor)),stuk=(D-18)/o.length;g.op=o.map((p,i)=>({p,z:pak('zinnen',inhoud.zinnen.length),van:g.t+(7+i*stuk+kans()*Math.max(0,stuk-6))*1000,klaar:0}));S.tot=g.t+D*1000},
+ doe(g,p,a){const t=nu();if(a.t!=='geluid'||t<g.begin||t-(g.laatst[p]||0)<1500)return;g.laatst[p]=t;g.alarm++;g.stil=t+2500;g.wie={p,n:(g.wie?.n||0)+1};
+  const o=g.op.find(o=>o.p===p&&!o.klaar&&t>=o.van&&t<o.van+6500);if(o)o.klaar=1;if(g.alarm>=g.max)this.einde(g);return 1},
+ tik(g){const t=nu();if(t>=g.t){if(t>=g.stil&&t>=g.begin){const oud=Math.floor(g.buit/10);g.buit=Math.min(1000,g.buit+(t-g.t)/1000*1000/60);if(Math.floor(g.buit/10)!==oud)wijzig()}g.t=t}
+  for(const o of g.op){if(!o.nu&&t>=o.van&&!o.klaar){o.nu=1;wijzig()}if(!o.klaar&&t>=o.van+6500){o.klaar=-1;g.boete+=80;wijzig()}}
+  if(g.buit>=1000&&g.op.every(o=>o.klaar))this.einde(g)},
+ einde(g){const n=g.op.filter(o=>o.klaar===1).length;af(g,g.buit-g.boete,`${g.alarm} keer geluid, en maar ${n} keer was het een opdracht${g.boete?`. ${g.op.filter(o=>o.klaar===-1).length} keer niet gezegd: €${g.boete} boete`:''}`)},
+ beeld:g=>({buit:tien(g.buit),alarm:g.alarm,max:g.max,stil:g.stil,begin:g.begin,wie:g.wie?.n||0}),
+ geheim(g,p){const t=nu(),o=g.op.find(o=>o.p===p&&!o.klaar&&t>=o.van);return{zin:o?inhoud.zinnen[o.z]:null,tip:p===S.snor?'Maak af en toe geluid. Zeg straks dat je een opdracht had.':null}}
+};
+
+/* Het Kapperskoor: er moeten precies zoveel mensen tegelijk roepen als er op het scherm staat. Overleggen mag niet. */
+G.koor={
+ start(g,a){g.r=-1;g.goed=0;this.ronde(g)},
+ ronde(g){const n=actief().length;g.r++;g.sub='klaar';let x;do x=rn(n+1);while(x===g.doel||x===0&&kans()<.6);g.doel=x;g.riep=[];g.start=nu()+4200;S.tot=g.start+1900},
+ doe(g,p,a){const t=nu();if(a.t!=='geluid'||g.sub!=='klaar'||t<g.start-250||g.riep.includes(p))return;g.riep.push(p);g.wie={p,n:(g.wie?.n||0)+1};return 1},
+ toon(g){if(g.sub==='toon')return;g.sub='toon';if(g.riep.length===g.doel)g.goed++;S.tot=nu()+3600},
+ tijd(g){if(g.sub==='klaar')return this.toon(g),wijzig();if(g.r<7)return this.ronde(g),wijzig();af(g,125*g.goed,`${g.goed} van de 8 keer precies genoeg stemmen`)},
+ beeld:g=>({sub:g.sub,r:g.r,doel:g.doel,start:g.start,goed:g.goed,riep:g.sub==='toon'?g.riep:null}),
+ geheim:(g,p)=>({tip:p===S.snor?'Roep als je denkt dat het al genoeg is, of hou juist je mond.':null})
+};
+
+/* Eén Gedachte: kies hetzelfde als de rest, zonder te praten */
+G.gedachte={
+ start(g,a){g.r=-1;g.som=0;this.vraag(g)},
+ vraag(g){g.r++;g.sub='kies';const[v,o]=inhoud.gedachten[pak('gedachten',inhoud.gedachten.length)];g.vr=v;g.opt=hussel(o);g.keus={};S.tot=nu()+18000},
+ doe(g,p,a){if(g.sub!=='kies'||a.t!=='kies'||g.keus[p]!==undefined||!g.opt[a.i|0])return;g.keus[p]=a.i|0;if(actief().every(q=>g.keus[q]!==undefined))this.toon(g);return 1},
+ toon(g){if(g.sub==='toon')return;g.sub='toon';g.tel=g.opt.map((_,i)=>Object.values(g.keus).filter(k=>k===i).length);g.deel=Math.max(0,Math.max(...g.tel)-1)/(actief().length-1);g.som+=g.deel;S.tot=nu()+7000},
+ tijd(g){if(g.sub==='kies')return this.toon(g),wijzig();if(g.r<3)return this.vraag(g),wijzig();af(g,250*g.som,g.som>3?'Jullie denken bijna hetzelfde':g.som>1.5?'Soms op één lijn, soms niet':g.som>0?'Bijna iedereen dacht iets anders':'Iedereen dacht iets anders')},
+ beeld:g=>({sub:g.sub,r:g.r,vr:g.vr,opt:g.opt,binnen:Object.keys(g.keus).length,van:actief().length,tel:g.sub==='toon'?g.tel:null,deel:g.sub==='toon'?g.deel:null}),
+ geheim:(g,p)=>({eigen:g.keus[p]??null,tip:p===S.snor?'Kies iets waar niemand anders aan denkt.':null})
+};
+
+/* Niet Loslaten: iedereen houdt zijn duim op een rondje dat steeds verspringt. Laat er één los, dan stopt de teller. */
+const VASTTIJD=20;
+G.vast={
+ start(g,a){g.r=-1;g.som=0;this.poging(g)},
+ poging(g){g.r++;g.sub='klaar';g.duim=[];g.zaad=rn(1e6);g.start=null;S.tot=nu()+14000},
+ begin(g){g.sub='loop';g.start=nu();S.tot=nu()+VASTTIJD*1000;if(g.duim.length<actief().length)this.toon(g)},
+ doe(g,p,a){if(a.t==='vast'&&g.sub==='klaar'&&!g.duim.includes(p)){g.duim.push(p);if(g.duim.length===actief().length)S.tot=Math.min(S.tot,nu()+1500);return 1}
+  if(a.t==='los'&&g.duim.includes(p)){g.duim=g.duim.filter(q=>q!==p);if(g.sub==='loop')this.toon(g);else if(g.sub==='klaar')S.tot=Math.max(S.tot,nu()+6000);return 1}},
+ toon(g){if(g.sub==='toon')return;const was=g.sub;g.sub='toon';g.sec=was==='loop'?Math.min(VASTTIJD,(nu()-g.start)/1000):0;g.som+=g.sec/VASTTIJD;S.tot=nu()+6000},
+ tijd(g){if(g.sub==='klaar')return this.begin(g),wijzig();if(g.sub==='loop')return this.toon(g),wijzig();if(g.r<2)return this.poging(g),wijzig();af(g,1000*g.som/3,`${Math.round(g.som*VASTTIJD)} van de ${VASTTIJD*3} seconden volgehouden`)},
+ beeld:g=>({sub:g.sub,r:g.r,start:g.start,duim:g.duim.length,van:actief().length,sec:g.sub==='toon'?g.sec:null,som:g.som,duur:VASTTIJD}),
+ geheim:(g,p)=>({zaad:(g.zaad+p*7919)%1e6,vast:g.duim.includes(p),tip:p===S.snor?'Laat los als het rondje verspringt. Dat overkomt iedereen wel eens.':null})
+};
+
+/* Eén Lijn: iedereen behalve de rader kent het woord, en ieder mag telkens maar één lijn tekenen */
+G.lijn={
+ start(g,a){g.b=-1;g.som=0;this.beurt(g)},
+ beurt(g){const a=actief(),vorig=g.rader;g.b++;g.sub='teken';do g.rader=kies(a);while(g.rader===vorig);g.set=hussel(inhoud.woorden[pak('woorden',inhoud.woorden.length)]);g.woord=kies(g.set);
+  const t=hussel(a.filter(p=>p!==g.rader)),l=a.length<=4?3:a.length<=6?2:1;g.rij=[];for(let i=0;i<l;i++)g.rij.push(...t);g.i=0;g.lijn=[];g.n=0;g.rev=0;g.mis=[];g.bezig=false;S.tot=nu()+15000},
+ volgende(g){g.i++;g.bezig=false;if(g.i>=g.rij.length){g.sub='raad';S.tot=nu()+25000}else S.tot=nu()+13000},
+ doe(g,p,a){if(g.sub==='teken'&&p===g.rij[g.i]){
+   if(a.t==='lijn'&&Array.isArray(a.p)&&a.p.length>1){const pt=a.p.slice(0,Math.min(400,a.p.length&~1)).map(v=>Math.round(num(v,0,1000)));if(!g.bezig){g.lijn.push({k:p,p:pt});g.bezig=true}else if(g.lijn.at(-1).p.length<3000)g.lijn.at(-1).p.push(...pt);g.n++;return 1}
+   if(a.t==='klaar'&&g.bezig)return this.volgende(g),1;return}
+  if(g.sub==='raad'&&p===g.rader&&a.t==='raad'&&g.set.includes(a.w)&&!g.mis.includes(a.w)){if(a.w===g.woord){g.deel=g.mis.length?.5:1;this.toon(g);return 1}g.mis.push(a.w);if(g.mis.length>1){g.deel=0;this.toon(g)}return 1}},
+ toon(g){if(g.sub==='toon')return;g.sub='toon';g.deel??=0;g.som+=g.deel;S.tot=nu()+8000},
+ tijd(g){if(g.sub==='teken')return this.volgende(g),wijzig();if(g.sub==='raad'){g.deel=0;return this.toon(g),wijzig()}g.deel=null;if(g.b<1)return this.beurt(g),wijzig();af(g,500*g.som,g.som===2?'Twee keer goed geraden':g.som?'Het lukte maar half':'Niemand snapte die lijnen')},
+ beeld:g=>({sub:g.sub,b:g.b,lijn:g.lijn,n:g.n,rev:g.rev,beurt:g.sub==='teken'?g.rij[g.i]:null,straks:g.sub==='teken'?g.rij[g.i+1]??null:null,i:g.i,aantal:g.rij.length,rader:g.rader,mis:g.mis,woord:g.sub==='toon'?g.woord:null,deel:g.sub==='toon'?g.deel:null}),
+ geheim:(g,p)=>({woord:p!==g.rader?g.woord:null,set:g.set,tip:p!==S.snor?null:p===g.rader?`Het is “${g.woord}”. Kies iets anders en geef de tekening de schuld.`:`Trek een lijn die ook bij ${g.set.filter(w=>w!==g.woord).slice(0,2).join(' of ')} past.`})
 };
 
 /* ---------- het verloop ---------- */

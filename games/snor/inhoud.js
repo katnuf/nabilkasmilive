@@ -124,6 +124,110 @@ Dingen die je fluistert | mag iedereen weten | neem mee in je graf
 Dingen bij de grenscontrole | loop maar door | mee naar het kamertje
 Redenen om te bellen | had een appje kunnen zijn | bel direct`.split('\n').map(r=>r.split('|').map(w=>w.trim())),
 
+/* Eén Gedachte: vraag | zes antwoorden. Het team moet zoveel mogelijk hetzelfde kiezen */
+gedachten:`Het beste op brood | pindakaas, hagelslag, kaas, jam, smeerkaas, chocopasta
+Dit neem je mee naar een onbewoond eiland | mes, telefoon, tent, zonnebrand, hengel, beste vriend
+De lekkerste pizza | margherita, salami, tonijn, shoarma, vier kazen, hawaï
+Hier ga je heen op vakantie | Marokko, Spanje, Turkije, Italië, Griekenland, Japan
+De engste plek | kelder, kerkhof, bos, lift, zolder, tunnel
+Het beste dier als maatje | hond, kat, papegaai, paard, konijn, slang
+Dit doe je als eerste met een miljoen | huis kopen, auto kopen, op reis, sparen, weggeven, feest geven
+De beste superkracht | vliegen, onzichtbaar, gedachten lezen, tijdreizen, supersterk, teleporteren
+Het mooiste kapsel | fade, krullen, kaal, knot, matje, vlechten
+De lekkerste snack | frikandel, kroket, bitterbal, kaassoufflé, nuggets, loempia
+Dit vergeet je altijd | sleutels, oplader, portemonnee, afspraak, paraplu, wachtwoord
+De fijnste dag | maandag, woensdag, donderdag, vrijdag, zaterdag, zondag
+Zo wil je wakker worden | door de zon, door koffie, door een wekker, door een kind, door regen, vanzelf
+De beste sport om te kijken | voetbal, boksen, tennis, darts, basketbal, kickboksen
+Dit eet je bij de film | popcorn, chips, nacho's, snoep, ijs, niks
+De mooiste kleur | blauw, rood, groen, zwart, oranje, paars
+Het beste vervoer | auto, trein, fiets, vliegtuig, scooter, lopen
+Een goede smoes | trein te laat, ziek, wekker stuk, file, hond ziek, vergeten
+Dit koop je op de markt | vis, stroopwafel, fruit, sokken, olijven, bloemen
+De beste snor | krulsnor, borstelsnor, potloodsnor, hangsnor, walrussnor, geen snor
+Wat zegt een kapper altijd | hoe wil je het, kort of lang, druk vandaag, wat doe je, zo goed, gel erin
+Het beste drankje | muntthee, cola, koffie, water, sinaasappelsap, ijsthee
+Zo ziet een dief eruit | bivakmuts, capuchon, net pak, pet, zonnebril, heel gewoon
+Het beste seizoen | lente, zomer, herfst, winter, carnaval, ramadan
+De beste plek in de bus | achterin, voorin, bij het raam, gangpad, staan, bij de deur
+Dit hoor je 's nachts | wind, kat, buren, regen, krakende trap, brommer
+Het beste kamertje in huis | keuken, woonkamer, slaapkamer, badkamer, zolder, wc
+De beste saus | mayonaise, ketchup, knoflooksaus, sambal, andalouse, curry
+Dit zeg je als je de weg kwijt bent | bijna daar, even bellen, linksaf, sorry, kijk op maps, waar is dit
+Het beste gereedschap | hamer, schroevendraaier, boormachine, ducttape, zaag, tang
+De leukste baan | piloot, artiest, kok, dokter, streamer, brandweer
+Het lekkerste toetje | ijs, tiramisu, brownie, baklava, fruit, appeltaart
+Dit zit in een detectivetas | loep, notitieblok, zaklamp, handschoenen, camera, broodje
+De beste bijnaam | baas, chef, koning, maestro, professor, kapitein
+Dit breek je per ongeluk | telefoon, glas, bord, stoel, bril, belofte
+Het beste feest | verjaardag, bruiloft, oud en nieuw, suikerfeest, Koningsdag, housewarming
+Hier verstop je geld | matras, sok, vriezer, boek, plafond, bank
+Het beste moment van de dag | ochtend, lunch, middag, avond, nacht, avondeten
+Dit neem je mee naar oma | bloemen, taart, chocola, foto's, was, honger
+De beste films gaan over | misdaad, liefde, oorlog, ruimte, superhelden, muziek
+De beste geur | brood, koffie, regen, benzine, parfum, gras
+Dit doe je in de file | bellen, zingen, mopperen, eten, podcast luisteren, staren
+Een goede schuilplek | kast, onder het bed, achter het gordijn, kelder, boom, douche
+De beste groente | tomaat, komkommer, paprika, aubergine, broccoli, wortel
+Dit doe je als niemand kijkt | dansen, snoepen, zingen, neuspeuteren, spiegelen, niks
+Het beste cijfer | 1, 3, 7, 10, 13, 100
+De beste manier om te winnen | slim zijn, geluk, bluffen, samenwerken, snel zijn, valsspelen
+Dit mis je na een week weg | bed, moeder, eten, wifi, huisdier, douche
+De beste stad | Amsterdam, Rotterdam, Parijs, Istanbul, Marrakesh, New York
+Zo maak je iemand blij | complimentje, eten, cadeau, knuffel, geld, grap
+Dit ligt altijd in de auto | bonnetjes, water, zonnebril, oplader, kauwgom, muntgeld
+De raarste gewoonte | nagelbijten, in jezelf praten, alles ruiken, tellen, fluiten, knokkels kraken
+Het beste ontbijt | eieren, yoghurt, brood, pannenkoek, niks, cornflakes
+Dit pakt een dief eerst | geld, telefoon, sieraden, tv, laptop, koekjes
+De beste muziek voor onderweg | rap, pop, chaabi, house, R&B, radio
+Dit doe je op zondag | slapen, voetbal, familie, schoonmaken, wandelen, streamen
+Een teken dat iemand liegt | zweten, wegkijken, lachen, stotteren, te snel praten, heel stil zijn
+De beste stoel | bureaustoel, bank, hangmat, kappersstoel, strandstoel, wc
+Het beste cadeau | geld, parfum, sneakers, boek, reis, spelcomputer
+Het lekkerste op de barbecue | kip, worst, vis, maïs, burger, lamskotelet`.split('\n').map(r=>{const[a,b]=r.split('|').map(w=>w.trim());return[a,b.split(',').map(w=>w.trim())]}),
+
+/* De Inbraak: wat je hardop moet zeggen als je een opdracht krijgt */
+zinnen:`Ik heb jeuk aan mijn neus
+Wie heeft er gepoept?
+Hatsjoe!
+Mijn sok zakt af
+Is er nog koffie?
+Oeps, dat was mijn knie
+Mama, ik ben op tv
+Ik hoor een geit
+Mijn snor kriebelt
+Wat een mooie lamp
+Ik moet eigenlijk plassen
+Au, mijn teen
+Hoe laat is het?
+Heeft iemand een kauwgom?
+Ik ruik pannenkoeken
+Lekker weertje, hè?
+Ik ben mijn sleutels kwijt
+Boe!
+Wie heeft het licht uitgedaan?
+Mijn buik rommelt
+Ik zag een spook
+Doe jij de was vandaag?
+Ik kan niet meer
+Miauw
+Mag het raam dicht?
+Ik ben niet bang
+Dat is niet mijn hand
+Proost!
+Wat stinkt hier zo?
+Eén twee drie, test
+Ik wil naar huis
+Hebben we iets vergeten?
+Mijn scheet, sorry
+Sst, niet zo hard
+Ik ben allergisch voor stof
+Lekker gewerkt vandaag
+Is dit een kluis of een koelkast?
+Goedemorgen allemaal
+Ik zweer het, ik was het niet
+Wie wil er een snoepje?`.split('\n'),
+
 /* De Schatting: vraag | antwoord | eenheid (jaartallen: eenheid 'jaar') */
 feiten:`Hoe hoog is de Eiffeltoren? | 330 | meter
 Hoe hoog is de Burj Khalifa? | 828 | meter

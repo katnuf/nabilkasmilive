@@ -30,6 +30,7 @@ if (spel.host) {
 
 - `inhoud.js`: woorden, thema's en vragen. Vrij aan te vullen, één per regel.
 - `config.js`: tijden, volume en camerakwaliteit.
+- Dertien spellen, in `SPELLEN` in `regels.js`. De host vinkt ze aan of uit onder Spellen. Een nieuw spel staat vanzelf aan.
 - `regels.js`: alle spelregels, zonder beeld. Draait in het venster van Nabil. `S` weet wie de snor is: stuur die nooit naar een speler.
 - `beeld.js`: tekent de studio en het telefoonscherm. `host.js`, `speler.js` en `telefoon.js` (TikTok) regelen de verbinding.
 - `bots.js`: testspelers, om het spel alleen te proberen of aan te vullen tot 5.

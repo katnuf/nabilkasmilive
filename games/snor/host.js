@@ -14,7 +14,7 @@ export default async function (spel) {
 
   /* ---------- het spel zelf ---------- */
   const regel = maakSpel({ inhoud: INHOUD, kans, wijzig: () => { vuil = true; }, S: oud?.S || null }), fase = () => regel.S.fase, lobby = () => fase() === 'lobby';
-  if (!oud) { const i = ls.get('snor.inst'), g = ls.get('snor.gehad'); regel.S.inst = { ...regel.S.inst, overleg: C.overleg, test: C.test, ...i }; if (g) Object.assign(regel.S, g); }
+  if (!oud) { const i = ls.get('snor.inst'), g = ls.get('snor.gehad'); regel.S.inst = { ...regel.S.inst, overleg: C.overleg, test: C.test, ...i }; const oudste = ['kluis', 'doolhof', 'tekenen', 'toren', 'schatting', 'volgorde', 'klok']; if (i?.spellen) regel.S.inst.spellen = [...i.spellen, ...Object.keys(SPELLEN).filter(k => !(i.bekend || oudste).includes(k))]; if (g) Object.assign(regel.S, g); }
   const bots = maakBots(regel, () => G.stoel.map((p, i) => p.test ? 0 : i + 1).filter(Boolean), kans);
   let bewaard = 0;
   setInterval(() => { regel.tik(); if (!['lobby', 'finale'].includes(fase())) bots(); if (vuil) { vuil = false; stuur(); } if (Date.now() - bewaard > 1200) { bewaard = Date.now(); ss.set(SK, { G, S: regel.S }); } }, 50);
@@ -26,14 +26,14 @@ export default async function (spel) {
   }
   // Een tekening groeit snel: stuur elke speler alleen de lijnen die er nieuw bij zijn
   function nieuweLijnen(r, v) {
-    const g = v.game; if (g?.id !== 'tekenen' || !g.lijn) return; const k = v.seq + '/' + g.b + '/' + g.rev, L = g.lijn; if (r.tek?.k !== k) r.tek = { k, n: 0, p: 0 };
+    const g = v.game; if (!g?.lijn) return; const k = v.seq + '/' + g.b + '/' + g.rev, L = g.lijn; if (r.tek?.k !== k) r.tek = { k, n: 0, p: 0 };
     const T = r.tek, x = { k }, i = Math.max(0, T.n - 1), eind = L.at(-1)?.p.length || 0; delete g.lijn;
     if (L.length !== T.n || eind !== T.p) { if (T.n) { x.i = i; x.p = T.p; x.l = [{ k: L[i].k, p: L[i].p.slice(T.p) }, ...L.slice(i + 1)]; } else { x.i = 0; x.p = 0; x.l = L; } }
     T.n = L.length; T.p = eind; g.erbij = x;
   }
   function stuur() {
     // wie roept, licht op in de studio, maar niet op de telefoons
-    V = beeld(); off = 0; const dr = fase() === 'spel' && regel.S.game.druk; if (dr) V.riep = { p: dr.p, n: dr.n }; studio(); cams(); finaleBeeld();
+    V = beeld(); off = 0; const dr = fase() === 'spel' && (regel.S.game.druk || regel.S.game.wie); if (dr) V.riep = { p: dr.p, n: dr.n }; studio(); cams(); finaleBeeld();
     if (!lobby()) G.stoel.forEach((p, i) => { const r = R[p.uid]; if (p.test || !r?.conn?.open) return; const v = regel.voor(i + 1); if (v.game) v.game = { ...v.game }; nieuweLijnen(r, v); zend(r.conn, { t: 'V', v }); });
     teken();
   }
@@ -171,7 +171,7 @@ export default async function (spel) {
     }
     if (f === 'rol') { u = `Gekeken: ${S.klaar.length} van de ${over.length}.`; b(v.opnieuw ? 'Verder met deze ronde' : 'Start ronde 1', h('verder'), S.klaar.length < over.length ? 'licht' : ''); }
     if (f === 'intro') { u = SPELLEN[g.id] + ': leg het spel uit en begin als iedereen klaar is.'; b('Begin het spel', h('verder')); b('Ander spel kiezen', h('ander'), 'licht'); }
-    if (f === 'spel') { u = SPELLEN[g.id] + ' loopt en stopt vanzelf.'; b(['tekenen', 'schatting', 'volgorde', 'klok'].includes(g.id) ? 'Sla dit stukje over' : g.id === 'toren' ? 'Laat dit blik vallen' : 'Rond dit spel af', vraagZeker('spel', h('verder')), 'licht'); }
+    if (f === 'spel') { u = SPELLEN[g.id] + ' loopt en stopt vanzelf.'; b(['tekenen', 'schatting', 'volgorde', 'klok', 'getuige', 'koor', 'gedachte', 'vast', 'lijn'].includes(g.id) ? 'Sla dit stukje over' : g.id === 'toren' ? 'Laat dit blik vallen' : 'Rond dit spel af', vraagZeker('spel', h('verder')), 'licht'); }
     if (f === 'resultaat') { u = `${eur(g.geld)} verdiend.`; b('Naar het overleg', h('verder')); }
     if (f === 'overleg') { u = 'Laat iedereen praten. Daarna start de test vanzelf.'; b('Start de test', h('verder')); b('30 seconden erbij', h('tijd'), 'licht'); }
     if (f === 'test') { u = `Klaar: ${S.klaar.length} van de ${over.length}. Is iedereen klaar, dan komt de uitslag vanzelf.`; b('Test sluiten', vraagZeker('test', h('verder')), 'licht'); b('30 seconden erbij', h('tijd'), 'licht'); }
@@ -193,7 +193,7 @@ export default async function (spel) {
       if (!p.test) d.append(knop(p.dicht ? 'Toon' : 'Verberg', () => { p.dicht = !p.dicht; mengen(); bij(); }, p.dicht ? 'rood' : 'licht')); return d; }));
   }
   // Spellen aan of uit en de tijden
-  const I = () => regel.S.inst, bewaarInst = () => ls.set('snor.inst', I());
+  const I = () => regel.S.inst, bewaarInst = () => ls.set('snor.inst', { ...I(), bekend: Object.keys(SPELLEN) });
   el('inst').append(...Object.entries(SPELLEN).map(([k, n]) => { const l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'); l.className = 'check'; c.type = 'checkbox'; c.id = 'sp-' + k; c.checked = I().spellen.includes(k); s.textContent = n; l.append(c, s); c.onchange = () => { const L = c.checked ? [...I().spellen, k] : I().spellen.filter(x => x !== k); if (!L.length) { c.checked = true; return; } regel.host({ t: 'inst', inst: { spellen: L } }); bewaarInst(); c.blur(); }; return l; }),
     ...[['overleg', 'Overleg in seconden', 10, 900], ['test', 'Test in seconden', 20, 300]].map(([k, n, a, z]) => { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'number'; c.id = 'in-' + k; c.min = a; c.max = z; c.value = I()[k]; c.onchange = () => { c.value = Math.max(a, Math.min(z, +c.value || I()[k])); regel.host({ t: 'inst', inst: { [k]: +c.value } }); bewaarInst(); }; l.append(n, c); return l; }));
 
@@ -214,7 +214,7 @@ export default async function (spel) {
   let tel; window.snorBeeld = () => ({ V, nabil: stream?.getVideoTracks().length ? stream : null, pN: el('pNabil').hidden ? '' : el('pNabil').textContent, sp: Object.fromEntries(G.stoel.map((p, i) => [i + 1, R[p.uid]?.stream || null])) });
   function openTel() {
     if (tel && !tel.closed) return tel.focus(); const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=29', location.origin + location.pathname), 'snor-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=30', location.origin + location.pathname), 'snor-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.');
   }
   el('telKnop').onclick = openTel;

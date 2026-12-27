@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie is de Snor? – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="snor.css?v=29">
+<link rel="stylesheet" href="snor.css?v=30">
 </head>
 <body>
 <main id="start" class="start">
@@ -77,15 +77,15 @@
 <!-- Beeld van een speler -->
 <div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=29"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=29"></script><script src="regels.js?v=29"></script><script src="beeld.js?v=29"></script><script src="bots.js?v=29"></script>
+<script src="config.js?v=30"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=30"></script><script src="regels.js?v=30"></script><script src="beeld.js?v=30"></script><script src="bots.js?v=30"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=29')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=30')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=29');
+    const { openSpel } = await import('../../js/kasmi.js?v=30');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=29' : './speler.js?v=29');
+    const { default: begin } = await import(spel.host ? './host.js?v=30' : './speler.js?v=30');
     await begin(spel);
   }
 } catch (e) {

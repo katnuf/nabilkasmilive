@@ -48,7 +48,7 @@ export default function (spel) {
     const pr = x => Math.max(0, Math.min(100, (x + 68) / 58 * 100)); niv.style.width = pr(n) + '%'; el('mGrens').style.left = pr(grens) + '%';
     const s = el('gev'); if (s && !s.dataset.ok) { s.dataset.ok = 1; s.value = gev; s.oninput = () => { gev = +s.value; try { localStorage.setItem('snor.gev', gev); } catch { } }; }
     if (hard < 2 || !los || nu - laatstR < 200) return; los = false; laatstR = nu;
-    vak.classList.add('aan'); setTimeout(() => vak.classList.remove('aan'), 260); if (vak.dataset.kant && P?.fase === 'spel') { doe({ t: 'knop', k: +vak.dataset.kant }); navigator.vibrate?.(30); }
+    vak.classList.add('aan'); setTimeout(() => vak.classList.remove('aan'), 260); if (vak.dataset.a && P?.fase === 'spel') { doe(JSON.parse(vak.dataset.a)); navigator.vibrate?.(30); }
   }, 30);
 
   function wacht(t, klaar = true) { P = null; wachtTekst = t; if (klaar) { inSpel = false; vertel(true); } telefoon(); }
