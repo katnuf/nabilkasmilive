@@ -154,13 +154,15 @@ export default async function (spel) {
   // Telefoonversie: een tweede venster dat dit spel staand laat zien (telefoon.js haalt hier steeds het beeld op)
   let tel; const zichtbaar = id => $(id).hidden ? '' : $(id).textContent;
   window.milliBeeld = () => ({ S: G ? beeld() : null, cad: cadIs(), modus, dicht: !!G && !zicht, nabil: stream || null, speler: G ? $('vSpeler').srcObject : null, pS: zichtbaar('pSpeler'), pN: zichtbaar('pNabil') });
-  function openTel() {
-    if (tel && !tel.closed) return tel.focus();
+  function openTel(stil) {
+    if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
     tel = window.open(new URL('?tel=1&v=14', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
-    if (!tel) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
+    if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
+    return !!tel;
   }
-  $('telKnop').onclick = openTel;
+  $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };
+  addEventListener('keydown', () => wakeAudio());
   addEventListener('pointerdown', () => { wakeAudio(); if ($('vSpeler').srcObject && $('vSpeler').paused) $('vSpeler').play().catch(() => { }); });
 
   function bij() { klok(); modusBij(); ss.set(SK, G); const S = beeld(); zend(act?.conn, { t: 'S', S }); soundFor(S); teken(); }
@@ -388,9 +390,9 @@ export default async function (spel) {
       $('ipDicht').onclick = () => stelIn(() => toon('ipKeus'));
     });
   }
-  // Eén klik om te beginnen: daarmee mag de browser geluid afspelen en het tweede venster openen
-  toon('klaarK'); const los1 = matchMedia('(pointer:coarse)').matches; $('telOok').closest('label').hidden = $('telKnop').hidden = los1; $('telOok').checked = !los1 && ls.get('milli.telOok') !== false; $('kOpen').focus();
-  await new Promise(ok => { $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!los1) { ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(); } ok(); }; });
+  // De telefoonversie opent vanzelf als pop-ups voor de site aan staan. Anders is er één klik nodig. Na verversen midden in een spel ook, want zonder klik blijft het geluid uit.
+  const los1 = matchMedia('(pointer:coarse)').matches; $('telOok').closest('label').hidden = $('telKnop').hidden = los1; $('telOok').checked = !los1 && ls.get('milli.telOok') !== false;
+  if (ss.get(SK) || !(los1 || !$('telOok').checked || openTel(true))) await new Promise(ok => { toon('klaarK'); $('kOpen').focus(); $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!los1) { ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(); } ok(); }; });
   // Extra vragen (extra.js) toevoegen aan de lijst in de database. De regiecode is één keer nodig en wordt daarna veilig bewaard.
   const X = window.MILLI_EXTRA;
   if (X && vr?.vragen && vr.extra !== X.iv) {
