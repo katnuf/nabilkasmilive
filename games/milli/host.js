@@ -1,17 +1,18 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=13'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=14'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
-  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], conf = 1, voteT, chatWs, weg = false, zicht = true, herlaad = false, stuk = null, krap = false;
+  let bank, stream, peer, spelers = [], zetten = [], conns = new Set(), G = null, act = null, queue = [], voteT, chatWs, weg = false, zicht = true, herlaad = false, stuk = null, krap = false;
   const st = (id, ok, t) => { $(id).className = 'st ' + (ok === null ? '' : ok ? 'ja' : 'nee'); $(id).textContent = t; };
 
   // Vragenlijst openen met de regiecode
-  async function open(pw) {
-    const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), B = MILLI_BANK;
+  async function open(pw, B = MILLI_BANK) {
+    const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(B.s), iterations: B.n, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(B.iv) }, key, b(B.d))));
@@ -60,6 +61,8 @@ export default async function (spel) {
     if (e.repeat || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); document.activeElement?.blur(); ($('klaarzone').hidden ? document.querySelector('#knoppen .knop:not(.licht):not(.kl)') : document.querySelector('#klaarzone .knop'))?.click(); }
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); hard(Math.max(0, Math.min(100, volume.m + (e.code === 'ArrowUp' ? 5 : -5))), volume.e); }
+    if (/^Digit[1-4]$/.test(e.code)) zetModus(MODI[+e.code.at(-1) - 1][0]);
+    if (/^Key[A-D]$/.test(e.code)) gok(e.code.charCodeAt(3) - 65);
     if (e.code === 'KeyV' && act?.conn) { zicht = !zicht; laatZien(); }
   });
 
@@ -107,6 +110,7 @@ export default async function (spel) {
     if (!G || act?.conn !== c) return;
     if (m.t === 'cam') { G.cam = !!m.ok; if (m.ok) bel(); else { $('pSpeler').textContent = 'Camera of microfoon uit'; $('pSpeler').hidden = false; } return bij(); }
     if (m.t === 'stop' && m.q === G.nr && G.right > 0 && !bezig() && (G.phase === 'q' || G.phase === 'reveal')) return einde('stop');
+    if (m.t === 'door' && m.q === G.nr && G.phase === 'reveal') return volgende();
     if (G.phase !== 'q' || bezig() || m.q !== G.nr) return;
     if (m.t === 'pick' && Number.isInteger(m.i) && m.i >= 0 && m.i < 4 && G.q.opts[m.i] !== null) { if (G.sel === m.i) return; G.sel = m.i; return bij(); }
     if (m.t === 'life' && LIFES.some(l => l[0] === m.k) && G.lives[m.k]) hulp(m.k);
@@ -136,7 +140,30 @@ export default async function (spel) {
     if (!loop && G.tEnd) { G.tLeft = Math.max(0, G.tEnd - Date.now()); G.tEnd = null; }
   }
   setInterval(() => { if (G?.tEnd && Date.now() >= G.tEnd) { G.tLeft = 0; G.tEnd = null; G.op = true; bij(); } }, 200);
-  function bij() { klok(); ss.set(SK, G); const S = beeld(); zend(act?.conn, { t: 'S', S }); soundFor(S); teken(); }
+  function volgende() { if (G?.phase !== 'reveal') return; G.level++; trek(); bij(); }
+  // Vraag Nabil: één klik op A, B, C of D
+  function gok(i) { if (!G?.nabil || G.nabil.pick != null || !G.q || G.q.opts[i] == null) return; G.nabil = { pick: i }; bij(); }
+  $('nabilKies').onclick = e => { const b = e.target.closest('button'); if (b) gok(+b.dataset.i); };
+
+  // Beeld kiezen: alles, alleen Nabil, alleen de speler of allebei groot. Gebeurt er iets in het spel, dan springt het beeld terug naar Main.
+  const MODI = [['main', 'Main'], ['cam1', 'Camera 1'], ['cam2', 'Camera 2'], ['cams', "Camera's"]]; let modus = 'main', mk = '';
+  function zetModus(m) { modus = m; $('stage').dataset.m = m; for (const b of $('modi').children) b.setAttribute('aria-pressed', b.dataset.m === m); }
+  $('modi').replaceChildren(...MODI.map(([m, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.textContent = t; b.onclick = () => { zetModus(m); b.blur(); }; return b; })); zetModus('main');
+  function modusBij() { const k = [G.nr, G.riser, G.flits, G.op, G.phase === 'end'].join('|'); if (k !== mk) { mk = k; if (G.phase === 'q' || G.phase === 'end') zetModus('main'); } }
+
+  // Telefoonversie: een tweede venster dat dit spel staand laat zien (telefoon.js haalt hier steeds het beeld op)
+  let tel; const zichtbaar = id => $(id).hidden ? '' : $(id).textContent;
+  window.milliBeeld = () => ({ S: G ? beeld() : null, cad: cadIs(), modus, dicht: !!G && !zicht, nabil: stream || null, speler: G ? $('vSpeler').srcObject : null, pS: zichtbaar('pSpeler'), pN: zichtbaar('pNabil') });
+  function openTel() {
+    if (tel && !tel.closed) return tel.focus();
+    const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
+    tel = window.open(new URL('?tel=1&v=14', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    if (!tel) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
+  }
+  $('telKnop').onclick = openTel;
+  addEventListener('pointerdown', () => { wakeAudio(); if ($('vSpeler').srcObject && $('vSpeler').paused) $('vSpeler').play().catch(() => { }); });
+
+  function bij() { klok(); modusBij(); ss.set(SK, G); const S = beeld(); zend(act?.conn, { t: 'S', S }); soundFor(S); teken(); }
   // Welke vragen al zijn geweest: als korte codes, ook in de cloud zodat het op elke computer klopt
   const code = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
   const used = new Set((ls.get('milli.used') || []).map(code).concat(ls.get('milli.geweest') || [])); let gebT;
@@ -163,7 +190,7 @@ export default async function (spel) {
     G.flits = null;
     if (k === 'pas') trek();
     if (k === 'ff') { const f = schud([0, 1, 2, 3].filter(i => i !== G.q.good)); G.q.opts[f[0]] = G.q.opts[f[1]] = null; if (G.q.opts[G.sel] === null) G.sel = null; G.nabil = G.nabil?.pick != null && G.q.opts[G.nabil.pick] === null ? null : G.nabil; }
-    if (k === 'nabil') G.nabil = { pick: null, conf: 0 };
+    if (k === 'nabil') G.nabil = { pick: null };
     if (k === 'chat') {
       { G.vote = { open: true, by: {}, n: [0, 0, 0, 0], total: 0, end: Date.now() + MILLI.voteSeconds * 1000 }; clearTimeout(voteT); voteT = setTimeout(() => sluitStem(), MILLI.voteSeconds * 1000); }
     }
@@ -189,7 +216,7 @@ export default async function (spel) {
     if (G.sel !== G.q.good) return einde('fout');
     G.right++; if (G.right === N) return einde('win'); G.phase = 'reveal'; bij();
   }
-  function einde(how) { sluitStem(true); G.flits = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; G.won = how === 'win' || cadVan() >= 0; bij(); }
+  function einde(how) { sluitStem(true); G.flits = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; const cv = cadVan(); G.won = how === 'win' || cv >= 0; bij(); if (cv >= 0) geefVast(cv); }
   // Na elk spel vult Nabil in wat de speler heeft gewonnen. Het cadeau komt op het account van de speler te staan.
   function vraagCadeau() {
     const oud = ls.get('milli.cadeaus') || []; $('cadEerder').replaceChildren(...oud.map(c => new Option(c)));
@@ -219,14 +246,16 @@ export default async function (spel) {
     }));
   }
   function bewaar() { ls.set('milli.cads', cads); if (G) bij(); else { teken(); rij(); } }
-  async function geefVast(i, knop) {
-    const g = G; knop.disabled = true;
-    try { await geef(g, cadNaam(i)); cads[i].is = false; cads[i].wat = ''; tekenCads(); bewaar(); }
-    catch (err) { console.error(err); meld('Het cadeau is niet opgeslagen. Probeer het opnieuw.'); knop.disabled = false; }
+  // Claimt de speler een cadeau van de lijst, dan staat het meteen op zijn account
+  let geeft = false;
+  async function geefVast(i) {
+    if (geeft) return; const g = G; geeft = true; knoppen();
+    try { await geef(g, cadNaam(i)); cads[i].is = false; cads[i].wat = ''; geeft = false; tekenCads(); bewaar(); }
+    catch (err) { console.error(err); geeft = false; meld('Het cadeau is niet opgeslagen. Probeer het opnieuw.'); knoppen(); }
   }
   function kies(x) {
     if (G) return; queue = queue.filter(y => y !== x); act = x; zicht = true; wakeAudio(); prev = null; $('vSpeler').srcObject = null;
-    G = { id: Date.now(), uid: x.uid, naam: x.naam, right: 0, level: 0, nr: 0, phase: 'intro', q: null, sel: null, cam: true, vote: null, nabil: null, score: 0, lives: { ff: true, chat: true, nabil: true, pas: true } };
+    G = { id: Date.now(), uid: x.uid, naam: x.naam, right: 0, level: 0, nr: 0, phase: 'intro', q: null, sel: null, cam: true, vote: null, nabil: null, score: 0, lives: { ff: true, chat: true, nabil: true, pas: true } }; mk = '';
     laatZien(); bel(); rij(); bij();
   }
   function klaar(uit) {
@@ -287,6 +316,7 @@ export default async function (spel) {
     const k = $('knoppen'); k.innerHTML = ''; weg = false;
     const b = (t, f, c = '') => { const x = document.createElement('button'); x.type = 'button'; x.className = 'knop s ' + c; x.textContent = t; x.onclick = f; k.append(x); return x; };
     const p = t => { const x = document.createElement('b'); x.textContent = t; k.append(x); };
+    $('regNiv').textContent = !G || G.phase === 'intro' ? 'Regie' : G.phase === 'end' ? G.right + ' van ' + N + ' goed' : 'Vraag ' + (G.level + 1) + ' van ' + N;
     if (!G) return p(queue.length ? 'Klik op Verbind. Jullie kunnen dan eerst praten.' : 'Wachten tot een speler zijn camera en geluid aanzet…');
     if (G.phase === 'intro') b('Start het spel', () => { trek(); bij(); });
     if (G.phase === 'q') {
@@ -295,20 +325,19 @@ export default async function (spel) {
       else if (G.op) { p('De tijd is om!'); b(`Geef ${MILLI.extraSeconds} seconden extra`, () => { G.op = false; G.tLeft = MILLI.extraSeconds * 1000; bij(); }); b('Stop het spel', () => einde('tijd'), 'licht'); }
       else if (G.vote?.open) b('Stop stemmen', () => sluitStem());
       else if (G.nabil && G.nabil.pick == null) {
-        p('Jouw gok:'); LET.forEach((l, i) => { if (G.q.opts[i] !== null) b(l, () => { G.nabil = { pick: i, conf }; bij(); }, 'kl'); });
-        const s = document.createElement('select'); s.setAttribute('aria-label', 'Hoe zeker ben je?'); CONF.forEach((c, i) => s.add(new Option(c, i, false, i === conf))); s.onchange = () => { conf = +s.value; }; k.append(s);
+        p('Klik in beeld op jouw gok, of druk op A, B, C of D.');
       } else if (G.sel != null) b('Laat antwoord zien', onthul);
       else b(G.pauze ? 'Klok weer aan' : 'Klok op pauze', () => { G.pauze = !G.pauze; bij(); }, 'licht');
     }
-    if (G.phase === 'reveal') b('Volgende vraag', () => { G.level++; trek(); bij(); });
-    if (G.phase === 'end') { const cv = G.prijs === undefined ? cadVan() : -1; if (cv >= 0) { const x = b('Geef ' + cadNaam(cv), () => geefVast(cv, x)); }
+    if (G.phase === 'reveal') { p(G.naam + ' kiest zelf: volgende vraag of claimen.'); b('Volgende vraag voor hem klikken', volgende, 'licht'); }
+    if (G.phase === 'end') { const cv = G.prijs === undefined ? cadVan() : -1; if (geeft) return p('Cadeau opslaan…'); if (cv >= 0) b('Geef ' + cadNaam(cv), () => geefVast(cv));
       if (G.prijs === undefined) b(cv >= 0 ? 'Ander cadeau' : 'Zelf cadeau geven', vraagCadeau, 'licht'); b('Volgende speler', () => klaar(), G.prijs === undefined && cadVan() >= 0 ? 'licht' : ''); }
     if (act?.conn) b(zicht ? 'Verberg speler' : 'Toon speler', () => { zicht = !zicht; laatZien(); }, zicht ? 'licht' : '');
     if (G.phase !== 'end') { const x = b('Verwijder speler', () => { if (weg) klaar(true); else { weg = true; x.textContent = 'Zeker weten?'; } }, 'licht'); }
   }
 
   // Openen: vragen uit de beveiligde instellingen, niks invullen
-  const toon = id => { for (const x of ['laden', 'ipKeus', 'formT', 'formH']) $(x).hidden = x !== id; };
+  const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK', 'formT', 'formH']) $(x).hidden = x !== id; };
   $('vNabil').muted = true; $('vNabil').classList.add('spiegel');
   const lees = t => { const L = []; for (const r of t.split(/[\n~]/)) { const x = r.trim(); if (!x) continue; if (x[0] === '#') { L.push([]); L.at(-1).leuk = +x.split(' ')[2] || 0; } else { const p = x.split('|'); if (p.length === 5) L.at(-1)?.push(p); } } return L.length === N && L.every(l => l.length) ? L : null; };
   const [vr, geb] = await Promise.all([spel.leesInstelling('milli'), spel.leesInstelling('gebruikt').catch(() => null)]);
@@ -359,13 +388,30 @@ export default async function (spel) {
       $('ipDicht').onclick = () => stelIn(() => toon('ipKeus'));
     });
   }
+  // Eén klik om te beginnen: daarmee mag de browser geluid afspelen en het tweede venster openen
+  toon('klaarK'); const los1 = matchMedia('(pointer:coarse)').matches; $('telOok').closest('label').hidden = $('telKnop').hidden = los1; $('telOok').checked = !los1 && ls.get('milli.telOok') !== false; $('kOpen').focus();
+  await new Promise(ok => { $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!los1) { ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(); } ok(); }; });
+  // Extra vragen (extra.js) toevoegen aan de lijst in de database. De regiecode is één keer nodig en wordt daarna veilig bewaard.
+  const X = window.MILLI_EXTRA;
+  if (X && vr?.vragen && vr.extra !== X.iv) {
+    const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const voegToe = async pw => {
+      const E = await open(pw, X); if (E.length !== N) throw Error('Extra vragen kloppen niet');
+      const al = new Set(bank.flat().map(q => norm(q[0]))), L = bank.map((l, i) => { const e = E[i].filter(q => !al.has(norm(q[0]))), n = [...e, ...l]; n.leuk = e.length + (l.leuk || 0); return n; });
+      const vragen = L.map((l, i) => '# ' + (i + 1) + ' ' + l.leuk + '\n' + l.map(q => q.join('|')).join('\n')).join('\n'); if (!lees(vragen)) throw Error('Samenvoegen mislukt');
+      await spel.zetInstelling('milli', { ...vr, vragen, extra: X.iv }); await spel.zetInstelling('sleutel', { code: pw }).catch(console.error);
+      const erbij = L.flat().length - bank.flat().length; bank = L; $('extraV').hidden = true; teken(); meld(erbij + ' nieuwe vragen toegevoegd.');
+    };
+    const vraagCode = () => { $('extraT').textContent = 'Er staan nieuwe vragen klaar!'; $('extraV').hidden = false; $('extraV').onsubmit = async e => { e.preventDefault(); const k = e.target.querySelector('button'); k.disabled = true; try { await voegToe($('extraC').value); } catch (err) { console.error(err); meld(err?.name === 'OperationError' ? 'Deze regiecode klopt niet.' : 'Toevoegen lukte niet. Probeer het opnieuw.'); } k.disabled = false; }; };
+    spel.leesInstelling('sleutel').then(s => s?.code ? voegToe(s.code) : vraagCode()).catch(e => { console.error(e); vraagCode(); });
+  }
   const kant = () => { koppel(); rij(); };
   spel.spelers(l => { spelers = l; kant(); }); spel.zetten(l => { zetten = l; kant(); });
   $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
   G = ss.get(SK);
   if (G?.vote?.open) sluitStem(true);
   if (G) { act = { uid: G.uid, naam: G.naam }; G.tEnd = null; if (G.phase === 'lock') G.phase = 'q'; if (G.flits) zetHulp(G.flits); if (G.riser) uitslag(); }
-  $('stage').classList.add('hst'); $('plekDono').hidden = $('plekChat').hidden = false; tekenCads();
+  $('stage').classList.add('hst'); $('plekDono').hidden = $('plekChat').hidden = $('modi').hidden = false; tekenCads();
   $('chatAan').checked = ls.get('milli.chat') !== false; const cz = () => { $('plekChat').classList.toggle('leeg', !$('chatAan').checked); ls.set('milli.chat', $('chatAan').checked); }; $('chatAan').onchange = cz; cz();
   $('volBalk').hidden = false; hard(volume.m, volume.e); $('volM').onchange = $('volE').onchange = e => e.target.blur(); $('volM').oninput = $('volE').oninput = () => hard(+$('volM').value, +$('volE').value);
   teken(); chat();

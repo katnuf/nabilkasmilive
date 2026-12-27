@@ -82,6 +82,7 @@ export default function (spel) {
     if (!S) return; drawBoard(S, 'speler');
     $('zeker').hidden = kies !== 'stop';
     if (kies === 'stop') $('zekerT').textContent = `Stoppen met ${nl(verdiend(S.right))} snorren${S.cad?.[S.right - 1] ? ' en cadeau ' + S.right : ''}?`;
+    if (kies === 'stop') $('keuze').hidden = true;
     $('opnieuw').hidden = !klaar; $('naarCad').hidden = !(S.phase === 'end' && S.prijs);
   }
   // De accountpagina laat het gewonnen cadeau zien zodra de speler klaar is
@@ -91,6 +92,7 @@ export default function (spel) {
   // Antwoord aanklikken gaat meteen naar Nabil. Wisselen mag tot hij het antwoord laat zien.
   $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled || S?.phase !== 'q') return; kies = null; const i = +b.dataset.i; if (i === S.sel) return; send({ t: 'pick', i, q: S.nr }); });
   $('lifes').addEventListener('click', e => { const b = e.target.closest('.life'); if (!b || b.disabled) return; if (b.dataset.k === 'stop') { kies = 'stop'; return teken(); } kies = null; send({ t: 'life', k: b.dataset.k, q: S.nr }); });
+  $('keuze').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || S?.phase !== 'reveal') return; if (b.dataset.d === 'claim') { kies = 'stop'; return teken(); } b.disabled = true; setTimeout(() => { b.disabled = false; }, 3000); send({ t: 'door', q: S.nr }); });
   $('zNee').onclick = () => { kies = null; teken(); };
   $('zJa').onclick = () => { if (kies === 'stop') send({ t: 'stop', q: S.nr }); kies = null; $('zeker').hidden = true; };
   $('opnieuw').onclick = () => { klaar = false; if (conn?.open) send({ t: 'join' }); else maakConn(); };

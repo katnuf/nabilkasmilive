@@ -3,7 +3,7 @@
 1. Zet het spel in `games/<id>/index.html`.
 2. Voeg een regel toe in `games/games.js` met `url: 'games/<id>/'`.
 
-Het spel opent in een iframe met `?sid=...` zodra de admin op "Start spel" klikt, bij de admin en bij elke geaccepteerde speler.
+Zodra de admin op "Start spel" klikt, opent het spel met `?sid=...`: bij de admin in een eigen venster (zodat de lobby op een ander scherm open blijft), bij elke geaccepteerde speler in een iframe.
 Login is al geregeld. Het spel gebruikt alleen dit:
 
 ```html

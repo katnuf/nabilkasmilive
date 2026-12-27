@@ -14,7 +14,6 @@ const ICO = {
   stop: '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M36 3h22v42H36v-6h16V9H36Z"/><path d="M24 11v9h20v8H24v9L6 24Z"/></svg>'
 };
 const LIFES = [['ff', '50-50'], ['chat', 'Vraag de chat'], ['nabil', 'Vraag Nabil'], ['pas', 'Pas']];
-const CONF = ['Geen idee, puur gokje', 'Ik twijfel', 'Best wel zeker', 'Honderd procent zeker'];
 const N = MILLI.ladder.length;
 
 // Wat je houdt als je fout zit, en als je stopt.
@@ -23,8 +22,23 @@ const verdiend = right => right ? MILLI.ladder[right - 1] : 0;
 
 function drawBoard(S, role) {
   const q = S.q, speler = role === 'speler', mine = speler && S.phase === 'q' && !S.busy;
-  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && !['end', 'intro', 'reveal'].includes(S.phase) ? ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
+  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && S.naam && S.phase !== 'end' ? S.phase === 'reveal' ? ' net' : ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
   $('stand').textContent = S.phase === 'end' ? 'Afgelopen' : S.phase === 'intro' ? '' : `Vraag ${S.level + 1} van ${N} voor ${nl(MILLI.ladder[S.level])} snorren`;
+
+  // Groot in beeld: bij welke vraag de speler is en waar hij voor speelt
+  const nv = $('niveau'); nv.hidden = !S.naam || S.phase === 'end';
+  if (!nv.hidden) nv.innerHTML = `<div class="nv${S.phase === 'reveal' ? ' goed' : ''}"><span>Vraag</span><b>${S.level + 1}</b><span>van ${N}</span></div><div class="nv${S.phase === 'reveal' ? ' goed' : ''}"><span>${S.phase === 'reveal' ? 'Gehaald' : 'Voor'}</span><b>${nl(MILLI.ladder[S.level])}</b>${SNOR}${S.cad?.[S.level] ? CAD : ''}</div>`;
+
+  // Goed? Dan kiest de speler zelf: door of claimen
+  const kz = $('keuze'), cadHier = S.right > 0 && S.cad?.[S.right - 1]; kz.hidden = S.phase !== 'reveal';
+  if (!kz.hidden) {
+    const h = speler ? `<button type="button" class="knop" data-d="door">Volgende vraag</button><button type="button" class="knop licht" data-d="claim">${cadHier ? 'Claim cadeau ' + S.right : 'Stop met ' + nl(verdiend(S.right)) + ' snorren'}</button>` : `<span>${cadHier ? 'Doorgaan of cadeau ' + S.right + ' claimen?' : 'Doorgaan of stoppen?'}</span>`;
+    if (kz.dataset.k !== h) { kz.dataset.k = h; kz.innerHTML = h; }
+  }
+
+  // Vraag Nabil: grote letters, alleen voor Nabil zelf
+  const nk = $('nabilKies'); nk.hidden = !(role === 'host' && S.nabil && S.nabil.pick == null);
+  if (!nk.hidden) { const h = LET.map((l, i) => q.opts[i] === null ? '' : `<button type="button" data-i="${i}" aria-label="${l}">${l}</button>`).join(''); if (nk.dataset.k !== S.nr + h) { nk.dataset.k = S.nr + h; nk.innerHTML = h; } }
 
   // Vraagbalk: vraag, of de uitslag aan het eind
   if (S.phase === 'end') {
@@ -33,13 +47,13 @@ function drawBoard(S, role) {
     $('vraag').firstChild.textContent = S.prijs ? S.naam + ' wint: ' + S.prijs + '!' : S.won && S.how === 'stop' ? 'Gewonnen! Cadeau ' + S.right + ' is voor jou!' : t;
   } else $('vraag').textContent = q ? q.text : role === 'host' && S.naam ? `Welkom ${S.naam}!` : 'Ben je er klaar voor?';
 
-  const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine, S.riser]);
+  const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine, S.riser, S.nabil?.pick, S.vote && !S.vote.open && S.vote.n]);
   if ($('opts').dataset.k !== sleutel) {
     $('opts').dataset.k = sleutel;
     $('opts').innerHTML = q ? q.opts.map((o, i) => {
       let c = o === null ? 'weg' : ''; if (S.sel === i) c += S.riser ? ' sel spannend' : ' sel';
       if (S.phase === 'reveal' || S.phase === 'end') { if (i === S.good) c += ' ok'; else if (S.sel === i) c += ' no'; }
-      return `<div class="lijn"><button type="button" class="ruit opt ${c}" data-i="${i}" ${mine && o !== null ? '' : 'disabled'}><i>${LET[i]}:</i><span>${o === null ? '' : esc(o)}</span></button></div>`;
+      return `<div class="lijn"><button type="button" class="ruit opt ${c}" data-i="${i}" ${mine && o !== null ? '' : 'disabled'}><i>${LET[i]}:</i><span>${o === null ? '' : esc(o)}</span>${o !== null && S.nabil?.pick === i ? `<em class="tn" title="Nabils gok">${SNOR}</em>` : ''}${o !== null && S.vote && !S.vote.open && S.vote.total ? `<em class="pct">${Math.round(S.vote.n[i] / S.vote.total * 100)}%</em>` : ''}</button></div>`;
     }).join('') : '';
   }
   $('opts').hidden = !q;
@@ -52,9 +66,9 @@ function drawBoard(S, role) {
 
   // Scherm in het midden: chatstemming en Nabils gok
   const v = S.vote; let html = '';
-  if (v) html += `<div class="box"><h2>${v.open ? 'De chat stemt <span id="tik"></span>' : 'De chat zegt'}</h2><p>${v.open ? 'Typ A, B, C of D. ' : ''}${v.total} ${v.total === 1 ? 'stem' : 'stemmen'}</p><div class="bars">` +
+  if (v) html += `<div class="box${v.open ? '' : ' klaar'}"><h2>${v.open ? 'De chat stemt <span id="tik"></span>' : 'De chat zegt'}</h2><p>${v.open ? 'Typ A, B, C of D. ' : ''}${v.total} ${v.total === 1 ? 'stem' : 'stemmen'}</p><div class="bars">` +
     LET.map((l, i) => { if (q && q.opts[i] === null) return ''; const p = v.total ? Math.round(v.n[i] / v.total * 100) : 0; return `<div>${p}%<span><i style="height:${p}%"></i></span><b>${l}</b></div>`; }).join('') + '</div></div>';
-  if (S.nabil) html += `<div class="box praat"><h2>Nabil ${S.nabil.pick == null ? 'denkt na…' : 'zegt ' + LET[S.nabil.pick]}</h2><p>${S.nabil.pick == null ? 'Hij weet het antwoord zelf ook niet.' : esc(CONF[S.nabil.conf]) + '.'}</p></div>`;
+  if (S.nabil) html += `<div class="box praat"><h2>Nabil ${S.nabil.pick == null ? 'denkt na…' : 'zegt ' + LET[S.nabil.pick]}</h2><p>${S.nabil.pick == null ? 'Hij weet het antwoord zelf ook niet.' : esc(q?.opts[S.nabil.pick] ?? '')}</p></div>`;
   $('hulp').innerHTML = html; $('hulp').hidden = !html;
 
   // Klok
@@ -74,6 +88,10 @@ function flits(k) {
   $('flits').innerHTML = `<div class="stralen"></div><div class="fl"><p>Hulplijn ingeschakeld</p><i>${ICO[k]}</i><strong>${LIFES.find(l => l[0] === k)[1]}</strong></div>`;
 }
 $('vol').onclick = () => vergroot();
+// Rechtop (telefoon, of het staande venster voor TikTok) krijgt een eigen indeling
+const rechtop = matchMedia('(max-width:700px) and (orientation:portrait)');
+const zetStaand = () => document.body.classList.toggle('staand', rechtop.matches || document.body.classList.contains('tel'));
+rechtop.addEventListener('change', zetStaand); zetStaand();
 document.querySelectorAll('[data-lobby]').forEach(b => { b.onclick = () => { vergroot(false); try { parent.naarLobby(); } catch { } }; });
 function volScherm(wissel) { try { if (document.fullscreenElement) { if (wissel) document.exitFullscreen(); } else document.documentElement.requestFullscreen?.().catch(() => { }); } catch { } }
 // Vergroot: alleen het spel in beeld, de regieknoppen verschijnen bovenin als je de muis beweegt.
@@ -102,7 +120,7 @@ function snd(k) {
 }
 // Gekozen geluiden (config.js, geluid). Muziek loopt naadloos rond en wisselt met het spel mee.
 const volume = (() => { try { return { ...MILLI.volume, ...JSON.parse(localStorage.getItem('milli.volume')) }; } catch { return { ...MILLI.volume }; } })();
-const bufs = {}; let muz = null, muzWil = null;
+const bufs = {}; let muz = null, muzWil = null, muzNa = 0;
 const GEL = MILLI.geluid || {};
 const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const naamVan = k => Array.isArray(GEL[k]) ? GEL[k][0] : GEL[k];
@@ -117,6 +135,7 @@ async function muziek(k) {
   if (muzWil === k) return; muzWil = k;
   if (muz) { muz.g.gain.setTargetAtTime(0, ac.currentTime, .12); muz.s.stop(ac.currentTime + .7); muz = null; }
   if (!k || !GEL[k] || !ac) return;
+  const rust = muzNa - performance.now(); if (rust > 0) { await new Promise(r => setTimeout(r, rust)); if (muzWil !== k || muz) return; }
   const [n, d] = GEL[k], b = await laadGeluid(n); if (!b || muzWil !== k || muz) return;
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + d;
   g.gain.value = 0; g.gain.setTargetAtTime(volume.m / 100, ac.currentTime + .1, .25); s.connect(g).connect(ac.destination); s.start(0, .1); muz = { s, g };
@@ -124,6 +143,8 @@ async function muziek(k) {
 let prev = null;
 function soundFor(S) {
   const p = prev; prev = { ph: S.phase, nr: S.nr, sel: S.sel, fl: S.flits, ri: S.riser, op: S.op, n: S.nabil?.pick, v: S.vote?.open, pr: S.prijs };
+  // Eerst het startgeluid (of de belletjes van goed) laten uitklinken, dan pas de muziek
+  if (p && S.phase !== p.ph) { const g = S.phase === 'q' && p.ph === 'intro' ? 'start' : S.phase === 'reveal' ? 'goed' : null; if (g && GEL[g]?.[1] > 0) muzNa = performance.now() + GEL[g][1] * 1000; }
   muziek(S.phase !== 'q' || S.flits || S.op || S.sel != null ? null : 'vraag');
   if (!p) return;
   if (S.phase !== p.ph) {

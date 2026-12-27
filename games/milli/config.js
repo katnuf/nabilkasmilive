@@ -9,7 +9,8 @@ window.MILLI = {
   flitsSeconds: 2.6,           // hoe lang "Hulplijn ingeschakeld" groot in beeld staat
   // Geluiden uit de map geluid/. Weggelaten = nog niet gekozen, dan klinkt een kort piepje. Muziek = [bestand, lengte van de lus in seconden].
   // riser = spanning tussen "Laat antwoord zien" en goed of fout; het antwoord verschijnt na dat aantal seconden.
-  geluid: { vraag: ['vraag2', 36.9231], klik: 'klik1', riser: ['riser3', 3.4], goed: 'goed2', fout: 'fout1', hulp: 'hulp4', start: 'start3', gewonnen: 'gewonnen3', tijd: 'tijd2' },
+  // start en goed: zo lang wacht de muziek tot dat geluid is uitgeklonken.
+  geluid: { vraag: ['vraag2', 36.9231], klik: 'klik1', riser: ['riser3', 3.4], goed: ['goed2', 1.6], fout: 'fout1', hulp: 'hulp4', start: ['start3', 4.6], gewonnen: 'gewonnen3', tijd: 'tijd2' },
   volume: { m: 15, e: 29 },    // beginvolume (0-100) van muziek en geluidjes. Nabil past het aan met de schuiven boven in beeld.
   // Tussenserver die Nabils IP-adres verbergt. Gebruikersnaam en wachtwoord vul je in op het startscherm, NOOIT hier.
   // Je mag er meer invullen: het spel pakt de eerste die werkt. krap = weinig gratis data, dus zuinig beeld.

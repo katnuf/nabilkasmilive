@@ -52,7 +52,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #ladder li>span{text-align:right}
 #ladder .safe,#ladder li:last-child{color:#fff;font-weight:800}
 #ladder .ok{color:#ffd9a6}#ladder .ok>span::before{content:""}
-#ladder .now{background:linear-gradient(#ffcf5c,#f08a10);color:#2a0c00;font-weight:800}
+#ladder .now,#ladder .net{flex:1.7;background:linear-gradient(#ffdf7a,#ff9a10);color:#2a0c00;font-weight:800;font-size:calc(2.5*var(--u))}#ladder .net{background:linear-gradient(#4fe07a,#159a3a);color:#fff}
 #ladder .ok:not(.now) .snor{fill:var(--goud)}
 /* Klok, vraag, antwoorden: vorm zoals in een echte quizshow */
 #vul{position:absolute;z-index:-1;inset:max(2px,calc(.22*var(--u)));clip-path:none;transform-origin:0 50%;background:linear-gradient(#ffa63a,#ee7000 45%,#c44c00);transition:transform .1s linear}
@@ -106,7 +106,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .hst .cam{top:calc(7.4*var(--u));height:calc(20.6*var(--u))}
 .hst #hulp{top:calc(7.4*var(--u))}
 .hst .bord{bottom:auto;height:calc(32*var(--u));padding:calc(.8*var(--u)) calc(.8*var(--u)) calc(.5*var(--u));gap:calc(.6*var(--u));border-bottom:calc(.2*var(--u)) solid #ff8a1f}
-.hst #ladder li{font-size:calc(1.6*var(--u))}
+.hst #ladder li{font-size:calc(1.6*var(--u))}.hst #ladder :is(.now,.net){font-size:calc(2.2*var(--u))}
 .plek{border-radius:calc(.8*var(--u))}
 .plek>span{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #ffc64a90;border-radius:inherit;color:#ffe2a0;font-size:calc(1.5*var(--u))}
 .groot .plek>span,.plek:not(.leeg)#plekChat>span{display:none}
@@ -115,7 +115,38 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #plekChat.leeg #chatIn{display:none}
 #chatIn{position:absolute;inset:auto 0 0;padding:calc(.8*var(--u)) calc(1*var(--u));display:grid;gap:calc(.45*var(--u));font-size:calc(1.3*var(--u));line-height:1.25}
 #chatIn p{overflow-wrap:anywhere}#chatIn b{color:color-mix(in srgb,var(--k) 50%,#fff)}#chatIn img{height:1.5em;width:auto;vertical-align:middle;margin:0 .1em}
-.cad{width:1em;height:1em;fill:#ffe08a;color:#ffe08a}#ladder .now .cad{fill:#7a2700;color:#7a2700}
+.cad{width:1em;height:1em;fill:#ffe08a;color:#ffe08a}#ladder .now .cad{fill:#7a2700;color:#7a2700}#ladder .net .cad{fill:#fff;color:#fff}#ladder .ok:not(.net){opacity:.75}
+.hst #chatIn{bottom:calc(4.4*var(--u))}.groot #chatIn{bottom:0}
+/* Bij welke vraag is de speler */
+#niveau{left:calc(1.8*var(--u));width:calc(75.4*var(--u));top:calc(28.5*var(--u));height:calc(5.4*var(--u));display:flex;justify-content:space-between;pointer-events:none}
+.nv{display:flex;align-items:center;gap:.35em;white-space:nowrap;padding:0 calc(1.6*var(--u));background:#1c0800f2;border:calc(.25*var(--u)) solid var(--goud);border-radius:calc(1.1*var(--u));font-size:calc(2*var(--u));line-height:1}
+.nv b{font-size:calc(4.2*var(--u));color:#ffe08a;font-variant-numeric:tabular-nums}.nv:last-child b{font-size:calc(3.4*var(--u))}.nv .snor{width:2.2em;height:.8em;fill:#ffe08a}.nv .cad{width:1.5em;height:1.5em}
+.nv.goed{background:#0d6b28;border-color:#8dffae}.nv.goed :is(b,.snor){color:#fff;fill:#fff}
+/* Goed antwoord: de speler kiest zelf */
+#keuze{left:calc(16*var(--u));width:calc(47*var(--u));top:calc(28.4*var(--u));height:calc(5.6*var(--u));display:flex;gap:calc(1*var(--u));justify-content:center;align-items:center;z-index:4}
+#keuze .knop{flex:1;font-size:calc(2.2*var(--u));min-height:calc(5.4*var(--u));padding:0 calc(1*var(--u));line-height:1.05;animation:opkom .35s .5s both}
+#keuze span{background:#1c0800f2;border:calc(.2*var(--u)) solid var(--goud);border-radius:calc(1.2*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u));font-weight:800;font-size:calc(1.9*var(--u));line-height:1.15;text-align:center}
+#niveau:has(~#keuze:not([hidden]) .knop){visibility:hidden}
+.stage>#keuze:has(span){left:calc(31*var(--u));width:calc(17*var(--u));top:calc(9*var(--u));height:auto}#keuze span{animation:opkom .35s .5s both}
+.stage:has(>#keuze:not([hidden]) span)>#hulp{display:none}
+@keyframes opkom{from{opacity:0;transform:scale(.8)}}
+/* Vraag Nabil: grote letters voor Nabil */
+#nabilKies{left:calc(1.8*var(--u));width:calc(75.4*var(--u));top:calc(27.4*var(--u));height:calc(7*var(--u));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(1*var(--u));z-index:9}
+#nabilKies button{border:calc(.35*var(--u)) solid #fff3d0;border-radius:calc(1.4*var(--u));background:linear-gradient(#ffd45e,#f08a10);color:#2a0c00;font:800 calc(6*var(--u))/1 Saira,Arial,sans-serif;cursor:pointer;box-shadow:0 0 calc(2*var(--u)) #ff8a1f;animation:lok .7s ease-in-out alternate infinite}
+#nabilKies button:hover,#nabilKies button:focus-visible{background:#fff}@keyframes lok{to{box-shadow:0 0 calc(4*var(--u)) #ffd45e}}
+/* Zolang Nabil een letter moet kiezen, staat er niets overheen */
+.groot:has(#nabilKies:not([hidden])) .regie{opacity:0!important;pointer-events:none!important}.stage:has(>#nabilKies:not([hidden])) .praat{display:none}
+.tn{margin-left:auto;font-style:normal;color:#ffe08a}.tn .snor{width:2em;height:.75em}.pct{margin-left:auto;font-style:normal;font-weight:800;color:#ffe08a;display:none}
+/* Beeld kiezen, onder de chat. In volledig scherm alleen te zien als Nabil de muis beweegt */
+#modi{right:0;bottom:0;width:calc(21*var(--u));height:calc(4.2*var(--u));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(.4*var(--u));padding:calc(.5*var(--u));background:#1a0a03;z-index:11}
+#modi button{border:calc(.15*var(--u)) solid #c96a1e;border-radius:calc(.7*var(--u));background:#3a1400;color:var(--licht);font:800 max(11px,calc(1.15*var(--u)))/1.05 Saira,Arial,sans-serif;padding:0;cursor:pointer}
+#modi button:hover{background:#6b2a08}#modi [aria-pressed=true]{background:var(--goud);color:#2a0c00;border-color:#fff3d0}
+.groot #modi{opacity:0;pointer-events:none;transition:opacity .2s}.groot.muis #modi,.groot #modi:hover{opacity:1;pointer-events:auto}
+.stage:is([data-m=cam1],[data-m=cam2],[data-m=cams]) :is(#vraagL,#opts,#niveau,#keuze,#hulp,#stand),[data-m=cam1]>#camS,[data-m=cam2]>#camN{display:none}
+.hst:is([data-m=cam1],[data-m=cam2])>.cam{left:calc(1.8*var(--u));width:calc(75.4*var(--u));height:calc(47*var(--u))}
+.hst[data-m=cams]>.cam{height:calc(47*var(--u));width:calc(37.2*var(--u))}.hst[data-m=cams]>.cam.rechts{left:calc(40*var(--u))}
+.hst:is([data-m=cam1],[data-m=cam2],[data-m=cams])>.cam>b{font-size:calc(3*var(--u))}
+#extraV{display:grid;gap:8px;background:#4a1c02;border:2px solid var(--goud);border-radius:14px;padding:12px}#extraV[hidden]{display:none}
 /* Volume boven in beeld: in volledig scherm alleen te zien als Nabil de muis beweegt */
 #volBalk{top:calc(1.6*var(--u));left:calc(39.5*var(--u));transform:translateX(-50%);z-index:11;display:flex;gap:22px;align-items:center;white-space:nowrap;background:#1a0a03f0;border:2px solid var(--goud);border-radius:99px;padding:2px 22px}
 #volBalk label{display:flex;gap:10px;align-items:center;font-size:17px}#volBalk input{width:clamp(90px,11*var(--u),210px)}#volBalk output{min-width:1.8em;font-variant-numeric:tabular-nums}
@@ -140,23 +171,48 @@ input[type=range]{width:100%;accent-color:#ff7a00;height:32px}
 .groot .zaal .stage,.groot .zaal:has(.regie:not([hidden])) .stage{width:min(100vw,177.78dvh)}
 .groot .zaal,.groot .zaal:has(.regie:not([hidden])){flex-direction:row;justify-content:center}
 .groot:has(#klaarzone:not([hidden])) .regie{display:none}
-.groot .regie{position:fixed;top:calc(50% + min(100vw,177.78dvh)*.0065);left:39.5vw;transform:translateX(-50%);width:max-content;max-width:72vw;padding:4px 10px;border-radius:99px;background:#1a0a03d9;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s;overflow:visible}
+.groot .regie{flex-direction:row;position:fixed;top:calc(50% + min(100vw,177.78dvh)*.0065);left:39.5vw;transform:translateX(-50%);width:max-content;max-width:72vw;padding:4px 10px;border-radius:99px;background:#1a0a03f2;z-index:12;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s;overflow:visible}
 .groot.muis .regie,.groot .regie:focus-within{opacity:1;pointer-events:auto}
-.groot .regie>:not(#knoppen){display:none}.groot #knoppen{flex-wrap:nowrap;white-space:nowrap}.groot #knoppen .knop{flex:none}.groot #knoppen .kl{min-width:52px}.groot #knoppen select{width:auto}
+.groot .regie>:not(#knoppen):not(#regNiv){display:none}.groot #regNiv{white-space:nowrap;font-size:20px}.groot #knoppen{flex-wrap:nowrap;white-space:nowrap}.groot #knoppen .knop{flex:none}.groot #knoppen .kl{min-width:52px}.groot #knoppen select{width:auto}
 .groot:not(.muis){cursor:none}.groot:not(.muis) .vol{opacity:0}
-/* Telefoon rechtop */
-@media(max-width:700px) and (orientation:portrait){
-.start{grid-template-columns:minmax(0,1fr);align-content:center;padding:20px 16px}.start img{width:min(72%,300px)}.glas{padding:20px}
-.stage,.zaal:has(.regie:not([hidden])) .stage{--u:4px;container-type:normal;width:100vw;min-height:100dvh;aspect-ratio:auto;background:linear-gradient(#12050000,#120500d0 60%),url(studio.webp) 39.5% 0/auto 62vh no-repeat,var(--bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:10px}
-.stage>*{position:relative;left:auto!important;top:auto;right:auto;bottom:auto;width:auto;grid-column:1/-1}
-.cam{height:24dvh;border-width:2px;border-radius:14px}.cam.links{grid-column:1}.cam.rechts{grid-column:2}.cam>b{font-size:16px;padding:0 10px}.cam.rechts>b{left:auto;right:0;border-radius:10px 0 0 0}.cam>p{font-size:17px}
-.bord{background:#1c0800d0;border:0;border-radius:14px;padding:8px;gap:8px}#lifes{gap:8px}.life{font-size:13px}.life i{border-width:2px;max-width:58px}
-#ladder{flex-direction:row;gap:3px}#ladder li{height:9px;padding:0;clip-path:none;border-radius:9px;background:#4d2109}#ladder li>*{display:none}#ladder .safe,#ladder li:last-child{box-shadow:0 0 0 1px #fff}#ladder .ok{background:var(--goud)}#ladder .now{background:#ff7a00}
-#flits{--u:9px;position:fixed!important;inset:0!important;width:auto}.fl i{width:170px}#tijd{font-size:22px;right:20px}.ruit.vraag{padding:10px 50px}
-#stand{order:1;text-align:center;font-weight:800;color:var(--goud)}#vraagL,#opts,.zeker,#hulp,#opnieuw,#naarCad{order:2}#hulp{order:1}
-#vraagL,#opts,#hulp,#stand,#opnieuw,#naarCad,.zeker{left:auto;top:auto;width:auto}#vraagL{height:auto;padding:0}.ruit{--p:16px;padding:10px 24px;min-height:52px;font-size:19px}.vraag{font-size:22px;min-height:84px}
-#opts{grid-template-columns:minmax(0,1fr);gap:7px}.zeker span{flex:1 1 100%;text-align:center}#opts .lijn,#opts .lijn:nth-child(even){height:auto;padding:0}
-.zeker{height:auto;flex-wrap:wrap;font-size:20px;background:#1c0800;border:2px solid var(--goud);border-radius:14px;padding:10px; position:fixed!important;left:10px!important;right:10px!important;bottom:10px!important;z-index:9}.zeker .knop.s{font-size:17px;min-height:46px}
-.box{font-size:16px;border-width:2px;border-radius:14px;padding:10px 14px}.box h2{font-size:21px}.bars span{height:56px}
-.vol{display:none}}
+/* Startscherm op telefoon */
+@media(max-width:700px) and (orientation:portrait){.start{grid-template-columns:minmax(0,1fr);align-content:center;padding:20px 16px}.start img{width:min(72%,300px)}.glas{padding:20px}}
+/* Rechtop: telefoon van de speler en het staande venster voor TikTok. --b = breedte van het beeld, --u = 1% daarvan */
+.staand .stage{--b:100vw;width:var(--b)!important;height:100dvh;aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(calc(var(--b)*.34),1fr);grid-auto-rows:auto;gap:calc(var(--b)*.022);padding:calc(var(--b)*.026);overflow:hidden auto;background:linear-gradient(#12050030,#120500b0 55%),url(studio.webp) 39.5% 50%/auto 100% no-repeat,var(--bg)}
+.tel .stage{--b:min(100vw,56.25dvh);height:min(100dvh,177.78vw);padding-top:calc(var(--b)*.1)}
+.tel{overflow:hidden}.staand .zaal{flex-direction:column}
+.staand .stage>*{grid-column:1/-1}.staand .stage>:not(#_){position:relative;inset:auto;width:auto;height:auto}
+.staand .bord{display:contents}
+.staand :is(#plekDono,#plekChat,#volBalk,#stand,.vol){display:none}
+.staand .cam{grid-row:1;height:100%;border-width:calc(.8*var(--u));border-radius:calc(4*var(--u))}.staand .cam.links{grid-column:1}.staand .cam.rechts{grid-column:2}
+.staand .cam>b{font-size:calc(5*var(--u));padding:0 calc(3*var(--u)) calc(1.4*var(--u));text-shadow:0 0 calc(1*var(--u)) #000,0 calc(.5*var(--u)) calc(1.5*var(--u)) #000}.staand .cam.rechts>b{left:auto;right:0}.staand .cam>p{font-size:calc(5*var(--u))}
+.staand #niveau{order:1;gap:calc(2*var(--u))}.staand .nv{flex:1;justify-content:center;font-size:calc(4.4*var(--u));padding:calc(.8*var(--u));border-width:calc(.5*var(--u));border-radius:calc(3*var(--u))}.staand .nv b{font-size:calc(8.4*var(--u))}.staand .nv:last-child b{font-size:calc(6.6*var(--u))}.staand .nv:last-child span{display:none}.staand .nv .snor{width:1.7em}
+.staand #ladder{order:2;grid-column:1/-1;flex-direction:row;gap:calc(1*var(--u))}
+.staand #ladder li{flex:1!important;height:calc(2.6*var(--u));padding:0;clip-path:none;border-radius:9px;background:#5a2a10;opacity:1!important}.staand #ladder li>*{display:none}.staand #ladder :is(.safe,li:last-child){box-shadow:0 0 0 1px #fff}.staand #ladder .ok{background:var(--goud)}.staand #ladder .now{background:#ff7a00;box-shadow:0 0 0 2px #fff}.staand #ladder .net{background:#2fc659}
+.staand #hulp{grid-row:1;align-self:end;z-index:3;margin:calc(2*var(--u));gap:calc(1.4*var(--u))}
+.staand .box{font-size:calc(4.2*var(--u));border-width:calc(.5*var(--u));border-radius:calc(3*var(--u));padding:calc(1.6*var(--u)) calc(3*var(--u))}.staand .box h2{font-size:calc(5.4*var(--u))}.staand .box.klaar{display:none}.staand .bars{gap:calc(2*var(--u));margin-top:calc(1*var(--u))}.staand .bars span{height:calc(9*var(--u));border-radius:calc(1.4*var(--u))}
+.staand .praat{display:flex;gap:.5em;align-items:baseline}
+.staand #vraagL{order:4;padding:0}.staand .ruit{--p:calc(4*var(--u));font-size:calc(5*var(--u));min-height:calc(13*var(--u));padding:calc(1.2*var(--u)) calc(6*var(--u))}
+.staand .ruit.vraag{font-size:calc(5.9*var(--u));min-height:calc(25*var(--u));padding:calc(2*var(--u)) calc(12*var(--u))}.staand #tijd{font-size:calc(6*var(--u));right:calc(4*var(--u))}
+.staand #opts{order:5;grid-template-columns:minmax(0,1fr);gap:calc(1.7*var(--u))}.staand #opts .lijn,.staand #opts .lijn:nth-child(even){height:auto;padding:0}.staand .lijn{background-size:100% calc(.4*var(--u))}
+.staand .pct{display:block}.staand .tn~.pct{margin-left:0}
+.staand #lifes{order:7;grid-column:1/-1;gap:calc(2.4*var(--u));background:#1c0800d0;border-radius:calc(3.4*var(--u));padding:calc(1.6*var(--u)) calc(2*var(--u))}.staand .life{font-size:calc(3.3*var(--u));gap:calc(.6*var(--u))}.staand .life i{border-width:calc(.5*var(--u));width:auto;height:calc(10.5*var(--u))}
+.staand .stage:has(>:is(#keuze,#zeker,#nabilKies,#klaarzone):not([hidden])) #lifes{display:none}
+.staand .stage:has(>:is(#opnieuw,#naarCad):not([hidden])) #lifes,.staand .stage:has(>#niveau[hidden]) #hulp{display:none}
+.staand #keuze{order:6}.staand #keuze .knop{font-size:calc(5.6*var(--u));min-height:calc(17*var(--u));border-width:calc(.6*var(--u));border-radius:calc(4*var(--u));line-height:1.1;padding:calc(1*var(--u)) calc(2*var(--u))}.staand #keuze span{font-size:calc(4.8*var(--u));padding:calc(2*var(--u)) calc(4*var(--u))}.staand #niveau:has(~#keuze:not([hidden]) .knop){visibility:visible}
+.staand .zeker{order:6;flex-wrap:wrap;font-size:calc(5.4*var(--u));gap:calc(2*var(--u));border-width:calc(.5*var(--u));border-radius:calc(4*var(--u));padding:calc(3*var(--u))}.staand .zeker span{flex:1 1 100%;text-align:center}.staand .zeker .knop.s{flex:1;font-size:calc(5*var(--u));min-height:calc(14*var(--u))}
+.staand #nabilKies{order:6;gap:calc(2*var(--u))}.staand #nabilKies button{font-size:calc(13*var(--u));min-height:calc(21*var(--u));border-width:calc(.8*var(--u));border-radius:calc(4*var(--u))}
+.staand :is(#klaarzone){order:6;padding:calc(3*var(--u));gap:calc(2*var(--u))}.staand #klaarzone b{font-size:calc(5.4*var(--u))}.staand #klaarzone .knop{font-size:calc(5*var(--u));min-height:calc(13*var(--u))}
+.staand .stage>#cadeau{position:absolute;inset:calc(12*var(--u)) calc(4*var(--u)) auto;padding:calc(4*var(--u));gap:calc(2.4*var(--u))}.staand #cadeau b{font-size:calc(6*var(--u))}.staand #cadeau input{font-size:calc(5*var(--u));min-height:calc(13*var(--u))}.staand #cadeau .knop{flex:1;font-size:calc(4.6*var(--u));min-height:calc(13*var(--u));padding:0 calc(2*var(--u))}
+.staand :is(#opnieuw,#naarCad){order:8;font-size:calc(5.4*var(--u));min-height:calc(15*var(--u))}
+.staand #modi{order:9;gap:calc(1.4*var(--u));padding:calc(1.4*var(--u));border-radius:calc(3*var(--u))}.staand #modi button{font-size:calc(3.8*var(--u));min-height:calc(11*var(--u));border-radius:calc(2*var(--u))}
+.staand .stage>#flits{--u:1.7cqw;position:absolute;inset:0}
+.staand .stage:is([data-m=cam1],[data-m=cam2],[data-m=cams]) :is(#lifes,#ladder){display:none}
+.staand :is([data-m=cam1],[data-m=cam2])>.cam{grid-column:1/-1!important;width:auto;height:100%}
+.staand .stage[data-m=cams]{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.staand [data-m=cams]>.cam{grid-column:1/-1!important;width:auto;height:100%}.staand [data-m=cams]>.cam.rechts{grid-row:2}
+/* TikTok: antwoorden naast elkaar, onderaan ruimte met het logo waar TikTok de reacties toont */
+.tel #opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(1.7*var(--u)) 0}.tel .ruit.opt{font-size:calc(4.5*var(--u));min-height:calc(16*var(--u));padding:calc(1*var(--u)) calc(4.6*var(--u));--p:calc(3*var(--u))}.tel .ruit.vraag{min-height:calc(23*var(--u));font-size:calc(5.6*var(--u))}
+.tel .stage::after{content:"";order:20;grid-column:1/-1;height:calc(var(--b)*.3);background:url(logo.webp) center/contain no-repeat}
+/* Korte telefoons: antwoorden twee aan twee, dan past alles zonder scrollen */
+@container (min-aspect-ratio:595/1000){.staand:not(.tel) #opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(1.5*var(--u)) 0}.staand:not(.tel) .ruit.opt{font-size:calc(4.6*var(--u));padding:calc(1*var(--u)) calc(5*var(--u))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

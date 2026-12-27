@@ -1,5 +1,5 @@
-import { ready, auth, db, isAdmin } from './kasmi.js?v=13';
-import { GAMES } from '../games/games.js?v=13';
+import { ready, auth, db, isAdmin } from './kasmi.js?v=14';
+import { GAMES } from '../games/games.js?v=14';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
@@ -202,15 +202,31 @@ function volgSpelers() {
 function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 
 /* Het spel-iframe blijft staan zolang de sessie loopt, zodat een update van de lijst het spel niet herlaadt. */
-function frame(host) {
-  if (live?.status !== 'playing' || !/^games\/[a-z0-9-]+\/$/.test(live.url || '')) return null;
-  const src = live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=13';   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+const spelSrc = () => /^games\/[a-z0-9-]+\/$/.test(live?.url || '') ? live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=14' : null;   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+function frame() {
+  const src = live?.status === 'playing' && spelSrc(); if (!src) return null;
   const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; f.onload = () => f.focus(); return f;
 }
 function plaatsFrame(plek) {
   const n = frame(), oud = plek.firstElementChild;
   if (n && oud?.dataset.src === n.dataset.src) return;
   plek.replaceChildren(...(n ? [n] : [])); heel(true);
+}
+/* Nabil speelt in een eigen venster. Zo blijft deze lobby open op een ander scherm en komt hij niet op stream. */
+let spelVenster = null;
+function openVenster() {
+  const src = spelSrc(); if (!src) return true;
+  const w = window.open('', 'kasmi-spel', 'popup,width=' + Math.min(1600, screen.availWidth) + ',height=' + Math.min(900, screen.availHeight - 60));
+  if (!w) return false;
+  let zelfde = false; try { zelfde = w.location.search.includes('sid=' + live.sid); } catch (e) {}
+  if (!zelfde) w.location.href = new URL(src, location.href).href;
+  w.focus(); spelVenster = w; return true;
+}
+const POPUP = 'Je browser hield het spelvenster tegen. Sta pop-ups toe voor deze site en klik op Open het spel.';
+function vensterVak(plek) {
+  const src = live.status === 'playing' && spelSrc(); if (plek.dataset.src === (src || '')) return; plek.dataset.src = src || '';
+  plek.replaceChildren(...(src ? [el('div', { class: 'box' }, el('h2', {}, 'Het spel staat in een eigen venster'), el('p', {}, 'Zet dat venster op het scherm dat je streamt. Hier accepteer je intussen je spelers.'),
+    el('div', { class: 'row' }, knop('Open het spel', 'ok', () => { if (!openVenster()) throw nl(POPUP); })))] : []));
 }
 /* Het spel vult het hele venster. Het spel zelf kan naarLobby() aanroepen. */
 function heel(aan) {
@@ -280,10 +296,10 @@ function tekenAdmin() {
   const [kop, spel, lijsten] = v.children, wacht = spelers.filter(p => p.status === 'pending'), mee = spelers.filter(p => p.status === 'accepted'), niet = spelers.filter(p => p.status === 'rejected');
   kop.replaceChildren(el('span', { class: 'live' }, live.status === 'playing' ? 'Spel is bezig' : live.open ? 'Kijkers kunnen joinen' : 'Joinen is gesloten'), el('h1', {}, live.title),
     el('div', { class: 'row' },
-      live.status !== 'playing' && knop('Start spel', 'ok', () => updateDoc(liveRef(), { status: 'playing', open: false })),
+      live.status !== 'playing' && knop('Start spel', 'ok', async () => { const ok = openVenster(); await updateDoc(liveRef(), { status: 'playing', open: false }); if (!ok) throw nl(POPUP); }),
       knop(live.open ? 'Sluit joinen' : 'Open joinen', 'alt', () => updateDoc(liveRef(), { open: !live.open })),
-      knop('Stop spel', '', () => deleteDoc(liveRef()))));
-  plaatsFrame(spel);
+      knop('Stop spel', '', async () => { await deleteDoc(liveRef()); try { spelVenster?.close(); } catch (e) {} spelVenster = null; })));
+  vensterVak(spel);
   lijsten.replaceChildren(el('div', { class: 'lists' },
     lijstje('Wil meedoen', wacht, 'Nog geen aanvragen.', p => [knop('Accepteer', 'ok s', () => zet(p, 'accepted')), knop('Weiger', 'alt s', () => zet(p, 'rejected'))]),
     lijstje('Doet mee', mee, 'Nog niemand.', p => [knop('Eruit', 'alt s', () => zet(p, 'rejected'))]),
