@@ -3,11 +3,12 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SNORIMG = '<img class="snor" src="snor.webp" alt="" width="560" height="282">';
 
+const MIC = $('micAlle').innerHTML;
 const HART = '<svg class="hart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.5 1 11.7 1 7a6 6 0 0 1 11-3.3A6 6 0 0 1 23 7c0 4.700-4 8.500-11 14Z"/></svg>';
 
 // Drie spelers naast elkaar: camera met daaronder de seconden en de naam.
-$('stoelen').innerHTML = [0, 1, 2].map(i => `<div class="stoel" id="s${i}"><div class="si"><div class="cam"><video id="v${i}" autoplay playsinline></video><div class="gezicht" hidden>${SNORIMG}</div><p id="p${i}">Vrije plek</p><em class="pog" hidden></em><strong class="pasT">Pas</strong><span class="harten" hidden></span></div>
-  <div class="plint"><b class="tijd"></b><span class="nm"></span></div></div></div>`).join('');
+$('stoelen').innerHTML = [0, 1, 2].map(i => `<div class="stoel" id="s${i}"><div class="si"><div class="cam"><video id="v${i}" autoplay playsinline></video><div class="gezicht" hidden>${SNORIMG}</div><p id="p${i}">Vrije plek</p><em class="pog" hidden></em><strong class="pasT">Pas</strong><span class="harten" hidden></span><i class="glans"></i><button type="button" class="mic" data-i="${i}" hidden>${MIC}</button></div>
+  <div class="plint"><span class="nm"></span><b class="tijd"></b></div></div></div>`).join('');
 
 // S komt altijd van de host. Hier wordt alleen getekend.
 let S = null, sT = 0;   // sT = moment waarop S binnenkwam
@@ -21,7 +22,7 @@ const nm = i => esc(S.sp[i]?.naam || (i === S.eruit && S.afval) || 'Speler ' + (
 
 function wandHtml(ik) {
   const c = S.cfg, v = S.v, kop = (l, r) => `<div class="kop"><b>${l}</b><span>${r || ''}</span></div>`;
-  const wie = S.beurt >= 0 && !S.klaar ? (S.beurt === ik ? 'Jij bent aan de beurt' : nm(S.beurt) + ' is aan de beurt') : '';
+  const wie = S.beurt >= 0 && !S.klaar ? (S.beurt === ik ? 'Jij bent aan de beurt' : nm(S.beurt) + ' is aan de beurt') : S.volgt >= 0 ? `Volgende ${S.fase === 'r2' ? 'puzzel' : 'vraag'}: ${S.volgt === ik ? 'jij!' : nm(S.volgt)}` : '';
   switch (S.fase) {
     case 'wacht': return `<div class="mid"><h2>${esc(S.tekst)}</h2>${SNORIMG}</div>`;
     case 'intro': { const n = S.sp.filter(Boolean).length; return `<div class="mid"><h2>${n ? 'Welkom in de studio' : 'Wie is de slimste drerrie?'}</h2><p>${n === 3 ? 'Alle spelers zijn er. We kunnen beginnen!' : n ? `Nog ${3 - n} ${n === 2 ? 'plek' : 'plekken'} vrij` : 'Drie spelers, drie rondes, één winnaar.'}</p>${SNORIMG}</div>`; }
@@ -32,7 +33,7 @@ function wandHtml(ik) {
     case 'dag': return `<div class="mid"><h3>Helaas, je ligt eruit</h3><h2 class="wint">${nm(S.eruit)}</h2><p>Goed gespeeld! Nog een laatste woord?</p></div>`;
     case 'weg': return `<div class="mid"><h3>Bedankt voor het spelen</h3><h2 class="wint">Dag ${nm(S.eruit)}!</h2></div>`;
     case 'r3i': return `<div class="mid"><h3>De finale</h3><h2>Wat weet jij van…?</h2><p>Elk goed antwoord kost je tegenstander ${c.aftrek} seconden. Wie op 0 staat, verliest.</p></div>`;
-    case 'einde': return `<div class="mid"><h3>De Slimste Drerrie ter Wereld is</h3><h2 class="wint">${nm(S.win)}</h2>${S.prijs ? `<p>Gewonnen: ${esc(S.prijs)}</p>` : SNORIMG}</div>`;
+    case 'einde': return `<div class="mid"><h3>De Slimste Drerrie ter Wereld is</h3><h2 class="wint">${nm(S.win)}</h2>${S.slot ? `<small class="slot">${S.slot.w ? `Winnende woord: <b>${esc(S.slot.w)}</b> (${esc(S.slot.o)})` : `De tijd van ${esc(S.slot.n)} was op`}</small>` : ''}${S.prijs ? `<p>Gewonnen: ${esc(S.prijs)}</p>` : SNORIMG}</div>`;
     case 'r1': return kop(`Vraag ${S.qi + 1} van ${S.qn}`, wie) + `<div class="mid"><h2 class="vr ${v.tekst.length > 75 ? 'lang' : ''}">${esc(v.tekst)}</h2>${v.antw ? `<div class="antw">${esc(v.antw)}</div>` : ''}</div>`;
     case 'r2': {
       const mij = S.beurt === ik && !S.klaar;
@@ -62,8 +63,9 @@ function drawStudio(ik = -1) {
   for (let i = 0; i < 3; i++) {
     const p = S.sp[i], e = $('s' + i), aan = S.beurt === i && !S.klaar, over = ['dag', 'weg'].includes(S.fase);
     e.hidden = !p && !['intro', 'wacht'].includes(S.fase);
-    for (const [c, w] of Object.entries({ aan, leeg: !p, dicht: !!p?.dicht, gepast: !aan && !S.klaar && !!S.gepast?.includes(i) && S.pog?.i !== i, wint: S.fase === 'einde' && S.win === i, af: over && S.eruit === i, rust: over && S.eruit !== i, vliegt: S.fase === 'weg' && S.eruit === i })) e.classList.toggle(c, w);
+    for (const [c, w] of Object.entries({ aan, leeg: !p, dicht: !!p?.dicht, gepast: !aan && !S.klaar && !!S.gepast?.includes(i) && S.pog?.i !== i, wint: S.fase === 'einde' && S.win === i, volgt: S.volgt === i, stil: !!p?.stil, af: over && S.eruit === i, rust: over && S.eruit !== i, vliegt: S.fase === 'weg' && S.eruit === i })) e.classList.toggle(c, w);
     e.querySelector('.nm').textContent = p ? p.naam : 'Vrij'; e.querySelector('.gezicht').hidden = !p?.test;
+    const mic = e.querySelector('.mic'); mic.hidden = !p || p.test || (!mic.onclick && !p.stil); mic.ariaLabel = p?.stil ? p.naam + ' weer laten praten' : (p?.naam || '') + ' dempen';
     const h = e.querySelector('.harten'), hv = S.fase === 'r2' && aan ? S.hart ?? 0 : -1; if (h.dataset.h !== String(hv)) { h.dataset.h = hv; h.hidden = hv < 0; h.innerHTML = hv < 0 ? '' : Array.from({ length: S.cfg.hartjes }, (_, k) => k < hv ? HART : HART.replace('"hart"', '"hart op"')).join(''); }
     const pg = S.pog?.i === i && !S.klaar ? S.pog : null, em = e.querySelector('.pog'); em.hidden = !pg; if (pg) em.textContent = pg.tekst;
     const t = !p ? 'Vrije plek' : p.dicht ? 'Even verborgen' : p.weg ? 'Even weg…' : p.camUit ? 'Camera of microfoon uit' : ''; if (e.dataset.t !== t) { e.dataset.t = t; $('p' + i).textContent = t; $('p' + i).hidden = !t; }
@@ -101,7 +103,7 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 // Geluid: losse geluidjes en muziek per ronde, uit de map geluid/
 let ac; const volume = (() => { try { return { ...DRERRIE.volume, ...JSON.parse(localStorage.getItem('drerrie.vol')) }; } catch { return { ...DRERRIE.volume }; } })();
 const bufs = {}; let muz = null, muzWil = null, muzStil = 0;
-const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=23').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=24').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const wakeAudio = () => { try { const nieuw = !ac; ac ||= new AudioContext(); ac.resume(); if (nieuw) { DRERRIE.geluid.forEach(laadGeluid); Object.values(DRERRIE.muziek).forEach(m => laadGeluid(m[0])); } } catch { } };
 function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('drerrie.vol', JSON.stringify(volume)); } catch { } muzSterkte(); }
 const muzSterkte = () => muz?.g.gain.setTargetAtTime(volume.m / 100 * (S?.klaar || S?.pauze ? .45 : 1), ac.currentTime, .15);
@@ -133,7 +135,8 @@ function regen() {
 // Camera en microfoon: allebei verplicht
 async function openCam(cam, mic) {
   const s = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30, max: 30 }, ...(cam ? { deviceId: { exact: cam } } : { facingMode: 'user' }) },
+    // telefoons geven 4:3, dan staat er meer van je gezicht in beeld
+    video: { width: { ideal: 960 }, height: { ideal: matchMedia('(pointer:coarse)').matches ? 720 : 540 }, frameRate: { ideal: 30, max: 30 }, ...(cam ? { deviceId: { exact: cam } } : { facingMode: 'user' }) },
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(mic ? { deviceId: { exact: mic } } : {}) }
   });
   if (!s.getVideoTracks().length || !s.getAudioTracks().length) { s.getTracks().forEach(t => t.stop()); throw new DOMException('', 'NotFoundError'); }
@@ -151,7 +154,7 @@ function begrens(pc, lijst) {
   for (const t of pc.getTransceivers()) {
     const s = t.sender, video = t.receiver.track.kind === 'video', [kbps, h] = video ? lijst[v++] || lijst.at(-1) : [28, 0]; if (!s.track) continue;
     const p = s.getParameters(); if (!p.encodings?.length) continue; const e = p.encodings[0]; e.maxBitrate = kbps * 1000;
-    if (video) { e.maxFramerate = 24; const y = s.track.getSettings().height; if (y > h) e.scaleResolutionDownBy = y / h; else delete e.scaleResolutionDownBy; }
+    if (video) { e.maxFramerate = 24; const m = s.track.getSettings(), y = Math.min(m.width || m.height, m.height); if (y > h) e.scaleResolutionDownBy = y / h; else delete e.scaleResolutionDownBy; }
     s.setParameters(p).catch(e => console.warn('Begrens:', e));
   }
 }

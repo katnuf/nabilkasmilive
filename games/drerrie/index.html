@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Slimste Drerrie ter Wereld – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="drerrie.css?v=23">
+<link rel="stylesheet" href="drerrie.css?v=24">
 </head>
 <body>
 <main id="start" class="start">
@@ -53,6 +53,7 @@
       <path d="M0 860Q800 940 1600 860" fill="none" stroke="#ff7a00" stroke-width="7"/><path d="M0 815Q800 895 1600 815" fill="none" stroke="#2b43ff" stroke-width="5"/>
     </svg>
     <div class="balk" aria-hidden="true"></div>
+    <button type="button" class="mic" id="micAlle" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="streep" d="M3 3l18 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     <img id="logo" src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1200" height="537">
     <div id="wand"><div id="wandIn" aria-live="polite"></div></div>
     <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div></div>
@@ -85,7 +86,7 @@
       <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
     </div></details>
     <details id="vrInst"><summary>Vragen aanpassen</summary><div><p class="tip">Doe dit niet terwijl je streamt, want hier staan de antwoorden.</p><button type="button" class="knop s licht" id="vrOpen">Open de vragenlijst</button></div></details>
-    <p class="tip">Spatie = oranje knop. P = pauze. G = reken goed. 1, 2 en 3 = speler verbergen.</p>
+    <p class="tip">Spatie = oranje knop. P = pauze. G = reken goed. M = iedereen dempen. 1, 2 en 3 = speler verbergen.</p>
     <div class="sts"><span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span><span class="st" id="stChat">Chat verbinden…</span><span class="tip" id="stVr"></span></div>
   </aside>
 </div>
@@ -98,14 +99,14 @@
   <div class="rij"><button type="button" class="knop" id="vrOk">Opslaan</button><button class="knop licht">Sluiten</button></div>
 </form></dialog>
 
-<script src="config.js?v=23"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=23"></script>
+<script src="config.js?v=24"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=24"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=23')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=24')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=23');
+    const { openSpel } = await import('../../js/kasmi.js?v=24');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=23' : './speler.js?v=23');
+    const { default: begin } = await import(spel.host ? './host.js?v=24' : './speler.js?v=24');
     await begin(spel);
   }
 } catch (e) {

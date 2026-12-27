@@ -75,10 +75,14 @@ export default function (spel) {
     const mijn = S.beurt === ik && !S.klaar, r2 = S.fase === 'r2', p = S.sp[ik], k = [S.nr, mijn, S.fase].join(), ronde = ['r1', 'r2', 'r3'].includes(S.fase);
     $('ctrl').classList.toggle('mijn', mijn); $('inp').hidden = $('stuur').hidden = !mijn || r2; $('pas').hidden = !mijn; $('pas').textContent = S.fase === 'r3' ? 'Stop' : 'Pas';
     $('pas').disabled = $('stuur').disabled = S.pauze;
-    $('ctrlT').hidden = mijn && !r2;
-    $('ctrlT').textContent = ['zoek', 'uit'].includes(S.fase) ? 'Spannend…' : S.fase === 'dag' || S.fase === 'weg' ? S.eruit === ik ? 'Neem afscheid van Nabil' : 'Jij zit in de finale!' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4). Nog ${S.hart} ${S.hart === 1 ? 'hartje' : 'hartjes'}` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : ronde ? 'Zo komt de volgende' : 'Luister naar Nabil';
+    $('ctrlT').textContent = ['zoek', 'uit'].includes(S.fase) ? 'Spannend…' : S.fase === 'dag' || S.fase === 'weg' ? S.eruit === ik ? 'Neem afscheid van Nabil' : 'Jij zit in de finale!' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4). Nog ${S.hart} ${S.hart === 1 ? 'hartje' : 'hartjes'}` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : S.volgt === ik ? `De volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'} is voor jou!` : S.volgt >= 0 ? `Volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'}: ` + S.sp[S.volgt].naam : 'Luister naar Nabil';
+    if (mijn && !r2 && !S.pauze) $('ctrlT').textContent = 'Jij bent aan de beurt!'; if (p?.stil) $('ctrlT').textContent += ' (Nabil heeft je even gedempt)';
     if (k !== kern) { kern = k; $('inp').value = ''; if (mijn && !r2) $('inp').focus({ preventScroll: true }); else $('inp').blur(); }
   }
+  // Toetsenbord open op een telefoon: alleen de vraag en je antwoord tonen, zodat alles erboven past
+  let hoogst = 0, br = 0; const vv = window.visualViewport;
+  const toets = () => { if (innerWidth !== br) { br = innerWidth; hoogst = 0; } const h = vv.height; hoogst = Math.max(hoogst, h); const aan = document.body.classList.contains('staand') && document.activeElement === $('inp') && h < hoogst * .78; document.body.classList.toggle('toets', aan); $('stage').style.setProperty('--zicht', h + 'px'); if (aan) scrollTo(0, 0); };
+  if (vv) { vv.addEventListener('resize', toets); $('inp').addEventListener('focus', toets); $('inp').addEventListener('blur', toets); toets(); }
   $('ctrl').onsubmit = e => { e.preventDefault(); const v = $('inp').value.trim(); if (!v || S.beurt !== ik || S.klaar) return; send({ t: 'antw', v, q: S.nr }); $('inp').value = ''; $('inp').focus({ preventScroll: true }); };
   $('pas').onclick = () => { if (S.beurt === ik && !S.klaar) send({ t: 'pas', q: S.nr }); };
   $('wand').addEventListener('click', e => {
