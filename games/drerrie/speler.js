@@ -25,8 +25,8 @@ export default function (spel) {
   });
   // Je eigen beeld: op je eigen stoel, of in de wachtkamer op de middelste
   function mijzelf() { const i = ik >= 0 ? ik : 1; [0, 1, 2].forEach(j => { const v = $('v' + j); v.classList.toggle('spiegel', j === i); if (j === i) { v.muted = true; film(v, stream); } else { v.muted = false; if (ik < 0) film(v, null); } }); }
-  function wacht(t) {
-    muziek(null); introUit();
+  function wacht(t, stil) {
+    muziek(stil ? null : 'intro'); introUit();
     ik = -1; sel = []; call?.close(); call = null; film($('vNabil'), null); nabil('Nabil is zo bij je'); vertel(true);
     zetS({ fase: 'wacht', tekst: t, cfg: {}, beurt: -1, klaar: true, klok: {}, sp: [null, { naam, t: DRERRIE.start }, null] }); fxN = null; mijzelf(); drawStudio(); $('ctrl').hidden = true;
   }
@@ -62,8 +62,8 @@ export default function (spel) {
 
   function ontvang(m) {
     laatst = Date.now();
-    if (m.t === 'weg') { mag = false; stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!'); film($('v1'), null); conn.close(); return; }
-    if (m.t === 'queue') return wacht(m.dag ? 'Bedankt voor het spelen! Kijk de finale op Twitch.' : m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er mee mag doen!');
+    if (m.t === 'weg') { mag = false; stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel. Kijk mee op Twitch!', true); film($('v1'), null); conn.close(); return; }
+    if (m.t === 'queue') return wacht(m.dag ? 'Bedankt voor het spelen! Kijk de finale op Twitch.' : m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er mee mag doen!', m.bezig);
     if (m.t === 'klaar') { if (m.prijs) { vertel(true); vergroot(false); try { parent.naarLobby(); } catch { } } return; }
     if (m.t !== 'S') return;
     const oud = S, nieuw = ik < 0; ik = m.S.ik; zetS(m.S); if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); if (nieuw) { vertel(false); nabil('Nabil komt in beeld…'); $('ctrl').hidden = false; }

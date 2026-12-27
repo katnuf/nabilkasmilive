@@ -14,7 +14,9 @@ window.DRERRIE = {
   wissel: 1,                   // zoveel seconden na een pas voordat de klok van de volgende speler loopt
   volume: { m: 22, e: 45 },    // beginvolume (0-100) van muziek en geluidjes. Nabil past het aan met de schuiven in de regie.
   // Muziek per ronde: [bestand in geluid/, lengte van de lus in seconden]. Losse geluidjes staan daar ook in, met dezelfde naam als hieronder.
-  muziek: { r1: ['ronde1', 17.142857], r2: ['ronde2', 20.869565], r3: ['finale', 15.238095] },
-  geluid: ['intro', 'tik', 'tiksnel', 'vraag', 'goed', 'verband', 'raak', 'fout', 'pas', 'hart', 'spanning', 'eruit', 'zwaai', 'win'],
+  // intro = wachtmuziek voor het spel begint. Een deel van de instrumenten komt uit Fluid Soundfont (CC BY 3.0).
+  muziek: { intro: ['wacht', 21.818182], r1: ['ronde1', 35.555556], r2: ['ronde2', 20.869565], r3: ['finale', 14.545455] },
+  geluid: ['intro', 'introfinale', 'tik', 'tiksnel', 'vraag', 'goed', 'verband', 'raak', 'fout', 'pas', 'hart', 'afvallen', 'zwaai', 'win'],
+  onthulling: 3.4,             // in afvallen.mp3 valt de klap na zoveel seconden: precies dan zie je wie eruit ligt
   broker: {}                   // leeg = gratis PeerJS-server (alleen om elkaar te vinden)
 };

@@ -54,7 +54,7 @@ let introF = null, introT;
 function introUit() { introF = null; clearTimeout(introT); $('intro').hidden = true; $('intro').innerHTML = ''; }
 function introAan(r) {
   const [a, b] = { r1i: ['Ronde 1', 'De vragen'], r2i: ['Ronde 2', 'De puzzel'], r3i: ['De finale', 'Wat weet jij van…?'] }[r] || []; if (!a) return;
-  introUit(); introF = r; $('intro').innerHTML = `<div class="stralen"></div><div class="io"><img src="logo.webp" alt=""><strong>${a}</strong><span>${b}</span></div>`; $('intro').hidden = false; introT = setTimeout(introUit, 4900);
+  introUit(); introF = r; $('intro').className = r === 'r3i' ? '' : 'kort'; $('intro').innerHTML = `<div class="stralen"></div><div class="io"><img src="logo.webp" alt=""><strong>${a}</strong><span>${b}</span></div>`; $('intro').hidden = false; introT = setTimeout(introUit, r === 'r3i' ? 4900 : 3400);
 }
 function drawStudio(ik = -1) {
   const h = wandHtml(ik); if (h !== wK) { wK = h; $('wandIn').innerHTML = h; }
@@ -101,12 +101,12 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 // Geluid: losse geluidjes en muziek per ronde, uit de map geluid/
 let ac; const volume = (() => { try { return { ...DRERRIE.volume, ...JSON.parse(localStorage.getItem('drerrie.vol')) }; } catch { return { ...DRERRIE.volume }; } })();
 const bufs = {}; let muz = null, muzWil = null, muzStil = 0;
-const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=21').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=22').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const wakeAudio = () => { try { const nieuw = !ac; ac ||= new AudioContext(); ac.resume(); if (nieuw) { DRERRIE.geluid.forEach(laadGeluid); Object.values(DRERRIE.muziek).forEach(m => laadGeluid(m[0])); } } catch { } };
 function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('drerrie.vol', JSON.stringify(volume)); } catch { } muzSterkte(); }
 const muzSterkte = () => muz?.g.gain.setTargetAtTime(volume.m / 100 * (S?.klaar || S?.pauze ? .45 : 1), ac.currentTime, .15);
 async function snd(k) {
-  if (!ac || !volume.e) return; const b = await laadGeluid(k); if (!b) return;
+  if (!ac || !volume.e || !DRERRIE.geluid.includes(k)) return; const b = await laadGeluid(k); if (!b) return;
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = volume.e / 100 * (k === 'tik' ? .55 : 1); s.connect(g).connect(ac.destination); s.start();
 }
 async function muziek(k) {
@@ -118,8 +118,8 @@ async function muziek(k) {
 // Elke gebeurtenis (fx) heeft een eigen nummer, zodat geluid en beeld precies één keer komen
 let fxN = null;
 function effecten() {
-  muziek(['r1', 'r2', 'r3'].includes(S.fase) ? S.fase : null);
-  const f = S.fx; if (!f) { fxN ??= 0; return; } if (fxN === null) { fxN = f.n; return; } if (f.n === fxN) return; fxN = f.n; if (f.k) snd(f.k); if (f.k === 'intro') introAan(S.fase);
+  muziek(DRERRIE.muziek[S.fase] ? S.fase : null);
+  const f = S.fx; if (!f) { fxN ??= 0; return; } if (fxN === null) { fxN = f.n; return; } if (f.n === fxN) return; fxN = f.n; snd(f.k === 'intro' && S.fase === 'r3i' ? 'introfinale' : f.k); if (f.k === 'intro') introAan(S.fase);
   if (f.i >= 0 && (f.t || f.k === 'hart')) { const e = document.createElement('div'); e.className = 'fx fx-' + f.k; e.textContent = f.t; if (f.k === 'hart') e.innerHTML = HART; $('s' + f.i).querySelector('.cam').append(e); setTimeout(() => e.remove(), 1600); }
   if (f.k === 'win') regen();
 }
