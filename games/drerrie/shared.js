@@ -39,7 +39,7 @@ function wandHtml(ik) {
       const mij = S.beurt === ik && !S.klaar;
       return kop(`Puzzel ${S.qi + 1} van ${S.qn}`, wie) + `<div class="gr">${v.woorden.map((w, i) => { const g = v.groep[i]; return `<button type="button" data-w="${i}" class="${g >= 0 ? 'g' + g : S.sel?.includes(i) ? 'sel' : ''}" ${mij && g < 0 ? '' : 'disabled'}><span style="--n:${Math.max(7, w.length)}">${esc(w)}</span></button>`; }).join('')}</div><div class="vb">${v.namen.map((n, i) => `<b class="${n ? 'g' + i : ''}">${n ? esc(n) : '?'}</b>`).join('')}</div>`;
     }
-    case 'r3': return kop('Wat weet jij van…', wie) + `<div class="mid"><h2 class="ond">${esc(v.tekst)}?</h2></div><div class="fin">${v.slots.map((s, i) => `<b class="${v.wie[i] != null ? 'ok' : s ? 'mis' : ''}">${s ? esc(s) : ''}</b>`).join('')}</div>`;
+    case 'r3': return kop('Wat weet jij van…', wie) + `<div class="mid"><h2 class="ond" style="--l:${v.tekst.length + 1}">${esc(v.tekst)}?</h2></div><div class="fin">${v.slots.map((s, i) => `<b class="${v.wie[i] != null ? 'ok' : s ? 'mis' : ''}" style="--l:${Math.max(1, ...(s || '').split(/[ -]/).map(w => w.length))}">${s ? esc(s) : ''}</b>`).join('')}</div>`;
   }
   return '';
 }
@@ -103,7 +103,7 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 // Geluid: losse geluidjes en muziek per ronde, uit de map geluid/
 let ac; const volume = (() => { try { return { ...DRERRIE.volume, ...JSON.parse(localStorage.getItem('drerrie.vol')) }; } catch { return { ...DRERRIE.volume }; } })();
 const bufs = {}; let muz = null, muzWil = null, muzStil = 0;
-const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=35').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=36').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const wakeAudio = () => { try { const nieuw = !ac; ac ||= new AudioContext(); ac.resume(); if (nieuw) { DRERRIE.geluid.forEach(laadGeluid); Object.values(DRERRIE.muziek).forEach(m => laadGeluid(m[0])); } } catch { } };
 function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('drerrie.vol', JSON.stringify(volume)); } catch { } muzSterkte(); }
 const muzSterkte = () => muz?.g.gain.setTargetAtTime(volume.m / 100 * (S?.klaar || S?.pauze ? .45 : 1), ac.currentTime, .15);

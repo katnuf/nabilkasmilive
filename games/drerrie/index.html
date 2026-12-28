@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Slimste Drerrie ter Wereld – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="drerrie.css?v=35">
+<link rel="stylesheet" href="drerrie.css?v=36">
 </head>
 <body>
 <main id="start" class="start">
@@ -56,7 +56,7 @@
     <button type="button" class="mic" id="micAlle" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="streep" d="M3 3l18 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     <img id="logo" src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1200" height="537">
     <div id="wand"><div id="wandIn" aria-live="polite"></div></div>
-    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div></div>
+    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p></div><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
     <form id="ctrl" hidden autocomplete="off">
       <b id="mijnT" role="timer" aria-label="Jouw seconden"></b>
       <p id="ctrlT"></p>
@@ -99,14 +99,14 @@
   <div class="rij"><button type="button" class="knop" id="vrOk">Opslaan</button><button class="knop licht">Sluiten</button></div>
 </form></dialog>
 
-<script src="config.js?v=35"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=35"></script>
+<script src="config.js?v=36"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=36"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=35')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=36')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=35');
+    const { openSpel } = await import('../../js/kasmi.js?v=36');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=35' : './speler.js?v=35');
+    const { default: begin } = await import(spel.host ? './host.js?v=36' : './speler.js?v=36');
     await begin(spel);
   }
 } catch (e) {
