@@ -102,8 +102,11 @@ function spiegel(v){const g=v.game,k=(t,c='k')=>`<div class="${c}">${t}</div>`;
  /* de onthulling: eerst de vraag, dan wordt het hele scherm de camera van de snor */
  case'finale':if(!v.onthuld)return{a:'<div class="afdr"></div>',b:`<div class="uits"><span class="k">Nog twee over</span><h2 class="op" style="font-size:150px">Wie is de snor?</h2><h3>${v.over.map(i=>wie(v,i)).join(' of ')}?</h3></div>`};
   {const s=v.spelers.find(p=>p.id===v.snor);return{a:`<div class="snorcam" style="--k:${s.kleur}">${mens(s.kleur,s.id-1).replace('</svg>',snor(100,124,64)+'</svg>').replaceAll(`l${s.id-1}`,'fin')}${speler?`<canvas data-mz="${s.id}"></canvas>`:'<video id="vSnor" autoplay playsinline muted hidden></video>'}</div>`,
-   b:`<div class="snorwie op"><h2>${esc(s.naam)} is de snor!</h2><p>${v.winnaars.map(i=>wie(v,i)).join(' en ')||'Niemand'} wint ${eur(v.pot)}. ${s.weg?'De snor was al weggelopen.':`De snor gaat ervandoor met ${eur(v.mis)}.`}</p></div>`}}
+   b:`<div class="snorwie op"><h2>${esc(s.naam)} is de snor!</h2><p>${v.winnaars.map(i=>wie(v,i)).join(' en ')||'Niemand'} wint ${eur(v.pot)}. ${s.weg?'De snor was al weggelopen.':`De snor gaat ervandoor met ${eur(v.mis)}.`}</p></div>${samen_(v)}`}}
  case'spel':return SPIEGEL[g.id](v,g)}}
+/* klein overzicht na de onthulling: hoe vaak stond de snor op 1 bij de stemmingen, en hoe ging elke ronde */
+const samen_=v=>{const s=v.sam;if(!s?.van)return'';const max=s.top[0]?.n||1,k=i=>v.spelers.find(p=>p.id===i)?.kleur;
+ return`<div class="sam ${s.rondes.length>5?'veel':''}"><b class="samK">${s.snor?`${s.snor} van de ${s.van} keer`:'Geen enkele keer'}</b><span>stond ${wie(v,v.snor)} op 1 als meest verdachte</span><div class="samT">${s.top.slice(0,4).map(t=>`<div class="${t.p===v.snor?'dit':''}"><i style="width:${Math.max(8,t.n/max*100)}%;background:${k(t.p)}"></i><em>${wie(v,t.p)}</em><b>${t.n}x</b></div>`).join('')}</div><ol>${s.rondes.map(r=>`<li><b>${SPELLEN[r.id]}</b><u>${eur(r.geld)}</u><small>${r.weg.map(i=>wie(v,i)).join(', ')} eruit</small></li>`).join('')}</ol></div>`};
 const vakken=g=>`<div class="vak ${g.inv.length>6?'v':''}">${g.inv.map((c,i)=>{const w=g.code&&g.code[i]!==c;return`<div class="${w?'f':''}">${letter(i)}<span>${Array.from({length:g.d},(_,j)=>`<i>${(g.code?g.code[i]:c)[j]??''}</i>`).join('')}</span>${g.code?`<small>${w?'getikt: '+(c||'niks'):'goed'}</small>`:''}</div>`}).join('')}</div>`;
 const SPIEGEL={
 kluis:(v,g)=>({a:`<h3>${wie(v,g.kraker)} is de kraker</h3><p>Stukjes bekeken: ${g.gezien} van de ${g.inv.length}</p>`,b:vakken(g)}),
@@ -141,6 +144,7 @@ const sleutel=v=>[v.seq,v.game?.sub==='toon'?'t':'',v.game?.b,v.game?.q,v.game?.
 const man=(root,g)=>{const e=root.querySelector('.man');if(e)e.setAttribute('style',`transition:transform .52s linear;transform:translate(${g.pos%g.W*100+50}px,${(g.pos/g.W|0)*100+50}px)`)};
 
 let V=null,off=0;const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="streep" d="M3 3l18 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';const nu=()=>Date.now()+off;
+$('#micIk').innerHTML=MIC;
 /* ---------- studio tekenen ---------- */
 /* zo groot dat de hele naam onder de camera past */
 const naamMaat=(t,n)=>Math.max(15,Math.min(32,(opTel?n<7?325:n<8?240:190:Math.min(352,(1820-12*(n-1))/n))/(Math.max(4,t.length)*.64)));
@@ -152,9 +156,9 @@ function studio(){if(V.riep&&V.riep.n!==roep.n){roep={...V.riep,t:Date.now()};se
  const g=v.game,beurt=v.fase!=='spel'?null:g.id==='toren'?g.cur?.p:g.id==='tekenen'&&g.sub==='teken'?g.tek:g.id==='lijn'?g.sub==='teken'?g.beurt:g.sub==='raad'?g.rader:null:g.id==='getuige'?g.rech:g.id==='kluis'?g.kraker:g.id==='volgorde'?g.baas:null,opNu=un0=>un0&&!un0.klaar?un0.p[0]:null,aan=beurt??opNu(v.uitslag?.nu);
  v.spelers.forEach(p=>{const e=$('#sp'+p.id);if(!e)return;const u=v.uitslag?.rij.find(r=>r.p===p.id);e.className='sp'+(p.uit||u?.af?' uit':'')+(aan===p.id?' beurt':'')+(v.winnaars?.includes(p.id)?' wint':'')+(roep.p===p.id&&Date.now()-roep.t<450?' roept':'')+(KIJK?.v.ik.id===p.id?' volg':'')+(['rol','test'].includes(v.fase)&&v.klaar.includes(p.id)||u?.af===false?' klaar':'')+(praat.has(p.id)?' praat':'')+(e._l||'');e.querySelector('em').textContent=p.weg?'WEG':'GESCHOREN';e.classList.toggle('stil',!!p.stil);const t=p.dicht?'Even verborgen':p.los?'Even weg…':p.camUit?'Camera uit':'',m=e.querySelector('.cam p');if(m.textContent!==t)m.textContent=t;m.hidden=!t;const k=e.querySelector('.mic');k.hidden=!!p.test||(opTel||speler)&&!p.stil;k.ariaLabel=p.stil?p.naam+' weer laten praten':p.naam+' dempen'});
  const ph=`<b>${eur(v.pot)}</b><i class="klokje"></i><span>in de pot</span><span>${v.mis?`${eur(v.mis)} weg`:''}</span>`,pe=$('#pot');if(pe._h!==ph){pe._h=ph;pe.innerHTML=ph}
- const s=sleutel(v),d=spiegel(v),un=v.uitslag?.nu;
- vul($('#sch'),d,s);
- if(v.fase==='spel'){if(g.id==='doolhof')man($('#sch'),g);if(g.id==='tekenen'||g.id==='lijn')$('#stdoek').innerHTML=lijnen(g,v);if(g.id==='toren')tekenToren($('#sch .st-t'),v,g,84,30)}
+ const un=v.uitslag?.nu,zonder=speler&&opTel&&!(P?.ik?.uit&&!['lobby','overleg','finale'].includes(v.fase));   // op een staande telefoon is er geen spiegel
+ if(zonder){if($('#sch').firstChild)$('#sch').replaceChildren(),$('#sch')._s=null}else vul($('#sch'),spiegel(v),sleutel(v));
+ if(v.fase==='spel'&&!zonder){if(g.id==='doolhof')man($('#sch'),g);if(g.id==='tekenen'||g.id==='lijn')$('#stdoek').innerHTML=lijnen(g,v);if(g.id==='toren')tekenToren($('#sch .st-t'),v,g,84,30)}
  afdruk($('#sch .afdr'),v.fase==='finale'?{af:null}:un);
  /* animatie, geluid en muziek (anim.js en klank.js) */
  const was=oudFase;if(was&&v.fase!==was){if(v.fase==='intro'){stil('span');speelFilm('ronde')}if(v.fase==='test')speelFilm('stem');
@@ -180,24 +184,26 @@ function tekenToren(el,v,g,h,bij){if(!el)return;const k=g.i+'|'+g.blok.length;if
 let P=null,KIJK=null,speler=false,doe=()=>{},telId=1,U={},telSl='',wachtTekst='';
 const gezicht=id=>speler?`<span class="gz"><canvas data-mz="${id}"></canvas></span>`:'';
 const RANG=()=>P.spelers.filter(p=>!p.uit&&p.id!==P.ik.id);
-function telefoon(){const v=P,root=$('#scherm');if(!v?.ik||v.fase==='lobby'){telSl='';vul(root,{a:`<img src="${LOGO}" alt="De Snor" style="width:210px;align-self:center"><h2 style="text-align:center">${esc(wachtTekst)}</h2><p style="text-align:center">Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p>`,_a:'m wachtm'},'wacht');root.classList.remove('spel');return}
+function telefoon(){const v=P,root=$('#scherm');if(!v?.ik||v.fase==='lobby'&&!v.pauze){telSl='';vul(root,{a:`<img src="${LOGO}" alt="De Snor" style="width:210px;align-self:center"><h2 style="text-align:center">${esc(wachtTekst)}</h2><p style="text-align:center">Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p>`,_a:'m wachtm'},'wacht');root.classList.remove('spel');return}
  const ik=v.ik,ikp=v.spelers.find(p=>p.id===ik.id),g=v.game,G=ik.g,sl=telId+'/'+sleutel(v);if(sl!==telSl){telSl=sl;U={l:[],k:0,vak:0,v:null}}
  const top=`<b>${esc(ikp.naam)}</b><span>${eur(v.pot)} <span class="klokje"></span></span><button class="oor" data-oor aria-label="${oorAan?'Geluidjes uitzetten':'Geluidjes aanzetten'}">${OORP[+oorAan]}</button>`,d={t:top,_t:'top'};root.style.setProperty('--k',ikp.kleur);root.classList.add('spel');
  const m=(h,c='m')=>{d.a=h;d._a=c};
  const geheim=()=>{d.g=`<button class="gh" data-hou><i>Houd vast voor je geheime info</i><span>${esc(G?.tip||'Jij bent de snor niet. Haal zoveel mogelijk geld binnen en let op wie er vreemd doet.')}</span></button>`;d._g=''};
- if(ik.uit&&v.fase!=='finale')m(`<h2>${ikp.weg?'Je bent uit het spel':'Je bent geschoren'}</h2><p>Blijf erbij! Je ziet en hoort hier alles tot en met de onthulling.</p>`);
+ if(v.pauze)m(`<h2>Even kletsen</h2><p>Het spel staat stil. Zo gaan we verder waar we waren.${speler?' Tik op iemand om hem groot te zien.':''}</p>`);
+ else if(ik.uit&&v.fase!=='finale')m(`<h2>${ikp.weg?'Je bent uit het spel':'Je bent geschoren'}</h2><p>Blijf erbij! Je ziet en hoort hier alles tot en met de onthulling.</p>`);
  else if(v.uitslag?.klaar)m(`<h2>${v.uitslag.nu.p.includes(ik.id)?'Jij bent geschoren':`${v.uitslag.nu.p.map(i=>wie(v,i)).join(' en ')} is geschoren`}</h2><p>${v.uitslag.nu.p.includes(ik.id)?'Jij zat er het verst naast. Zwaai maar even!':'Jij gaat door naar de volgende ronde.'}</p>`);
  else switch(v.fase){
  case'rol':m(`<h2>Wie ben jij?</h2><button class="gh" data-hou style="min-height:300px;margin:0"><i>Houd ingedrukt om te kijken<br><br><small>Zorg dat niemand meekijkt</small></i><span style="text-align:center">${ik.snor?`<svg viewBox="0 0 100 34" width="190">${snor(50,17,96)}</svg><br><b style="font:900 30px/1.1 Montserrat">Jij bent de snor</b><br><br>Zorg dat er zo min mogelijk geld in de pot komt, en dat niemand het merkt.`:`<b style="font:900 30px/1.1 Montserrat">Jij bent de snor niet</b><br><br>Verdien zoveel mogelijk geld en zoek uit wie hem wel heeft.`}</span></button>`);d.b=`<button class="kn p" data-a='{"t":"gezien"}' ${v.klaar.includes(ik.id)?'disabled':''}>${v.klaar.includes(ik.id)?'Wachten op de rest':'Ik weet het'}</button>`;break;
  case'intro':m(`${plaat(g.id,170)}<h2>${SPELLEN[g.id]}</h2><p>${REGELS[g.id]}</p>`);if(['doolhof','inbraak','koor'].includes(g.id))d.b=`<div class="roep" id="roep"><div><small>Test je microfoon</small><b>Zeg iets</b><span>Dit vak moet oranje worden</span></div></div>${METER}`;break;
  case'resultaat':if(g.id==='kluis'){m(`<div class="cijfer" style="text-align:left;font-size:58px">${eur(g.geld)}</div><p>${esc(g.uitleg)}</p>${codelijst(g)}`,'');break}m(`<p>${SPELLEN[g.id]}</p><div class="cijfer" style="text-align:left">${eur(g.geld)}</div><p>${esc(g.uitleg)}</p>`);break;
  case'overleg':m(`<h2>Wie vertrouw je niet?</h2><p>Praat met elkaar. Zo meteen zet je iedereen op volgorde.${speler?' Tik op iemand om hem groot te zien.':''}</p>`);break;
- case'test':if(ik.test)m(`<h2>Je test is binnen</h2><p>Klaar: ${v.klaar.length} van de ${v.spelers.filter(p=>!p.uit).length}. Daarna komt de uitslag.</p>`);else{m(`<h2>Tik van meest naar minst verdacht</h2><div class="${RANG().length>6?'twee':'een'}">${RANG().map(p=>{const i=U.l.indexOf(p.id);return`<button class="rang ${i>=0?'aan':''}" style="--k:${p.kleur}" data-r="${p.id}"><i>${i>=0?i+1:''}</i>${esc(p.naam)}${gezicht(p.id)}</button>`}).join('')}</div>`,'');d.b=`<button class="kn p" data-test ${U.l.length<RANG().length?'disabled':''}>Inleveren</button>`}break;
+ case'test':if(ik.test)m(`<h2>Je test is binnen</h2><p>Klaar: ${v.klaar.length} van de ${v.spelers.filter(p=>!p.uit).length}. Daarna komt de uitslag.</p>`);else{m(`<h2>Tik van meest naar minst verdacht</h2><div class="${RANG().length>6?'twee':'een'}">${RANG().map(p=>{const i=U.l.indexOf(p.id);return`<button class="rang ${i>=0?'aan':''}" style="--k:${p.kleur}" data-r="${p.id}"><i>${i>=0?i+1:''}</i><span class="nm">${esc(p.naam)}</span>${gezicht(p.id)}</button>`}).join('')}</div>`,'');d.b=`<button class="kn p" data-test ${U.l.length<RANG().length?'disabled':''}>Inleveren</button>`}break;
  case'uitslag':{const x=v.uitslag.nu,r=v.uitslag.rij.find(x=>x.p===ik.id),jij=x?.p.includes(ik.id);m(!x?`<h2>${v.uitslag.aantal>1?'Twee spelers worden':'Eén speler wordt'} geschoren</h2>`:`<div class="uits" data-p="${x.p}"><div class="afdr ${x.af===null?'span':x.af?'weg':'blijf'}"></div><h2>${intik(v,x)}</h2><strong class="${x.af===null?'':'op'}">${x.af===null?'':x.af?'GESCHOREN':'BLIJFT'}</strong><p>${r.af===null?jij?'Spannend…':'Jouw uitslag komt nog.':r.af?'Jij zat er het verst naast.':'Jij bent door.'}</p></div>`)}break;
- case'finale':m(v.onthuld?`${v.winnaars.includes(ik.id)?KROON:''}<h2>${v.snor===ik.id?'Jij was de snor!':`${wie(v,v.snor)} is de snor!`}</h2><p>${v.snor===ik.id?`Jij gaat ervandoor met ${eur(v.mis)}.`:v.winnaars.includes(ik.id)?`Jij wint ${eur(v.pot)}!`:'Had jij het goed?'}</p>`:`<div class="uits"><div class="afdr span"></div><h2>Wie is de snor?</h2><p>${v.over.map(i=>wie(v,i)).join(' of ')}?</p></div>`);break;
+ case'finale':m(v.onthuld?`${v.winnaars.includes(ik.id)?KROON:''}<h2>${v.snor===ik.id?'Jij was de snor!':`${wie(v,v.snor)} is de snor!`}</h2><p>${v.snor===ik.id?`Jij gaat ervandoor met ${eur(v.mis)}.`:v.winnaars.includes(ik.id)?`Jij wint ${eur(v.pot)}!`:'Had jij het goed?'}</p>${samen_(v)}`:`<div class="uits"><div class="afdr span"></div><h2>Wie is de snor?</h2><p>${v.over.map(i=>wie(v,i)).join(' of ')}?</p></div>`);break;
  case'spel':if(!G){m('<h2>Klaar</h2>');break}geheim();TEL[g.id](v,g,G,ik,m,d);break}
- vul(root,{t:d.t,_t:d._t,...(d.a!==undefined&&{a:d.a,_a:d._a}),...(d.b!==undefined&&{b:d.b,_b:''}),...(d.g&&{g:d.g,_g:'onder'})},sl);
- if(v.fase==='spel'&&G){if(g.id==='doolhof')man(root,g);if(g.id==='tekenen'||g.id==='lijn'){const e=root.querySelector('.doek');if(e)e.innerHTML=lijnen(g,v)}if(g.id==='toren')tekenToren(root.querySelector('.tt'),v,g,104,8)}
+ if(v.pauze){delete d.b;delete d.g}
+ vul(root,{t:d.t,_t:d._t,...(d.a!==undefined&&{a:d.a,_a:d._a}),...(d.b!==undefined&&{b:d.b,_b:''}),...(d.g&&{g:d.g,_g:'onder'})},v.pauze?sl+'/pauze':sl);
+ if(v.fase==='spel'&&G&&!v.pauze){if(g.id==='doolhof')man(root,g);if(g.id==='tekenen'||g.id==='lijn'){const e=root.querySelector('.doek');if(e)e.innerHTML=lijnen(g,v)}if(g.id==='toren')tekenToren(root.querySelector('.tt'),v,g,104,8)}
  if(speler)tekenMoz()}
 const codelijst=g=>`<div class="drie krap">${g.inv.map((c,i)=>{const w=g.code&&g.code[i]!==c;return`<div class="cv ${w?'f':''}">${letter(i)}: <b>${g.code?g.code[i]:(c+'···').slice(0,g.d)}</b>${w?`<small>getikt: ${c||'niks'}</small>`:''}</div>`}).join('')}</div>`;
 const TEL={
@@ -251,8 +257,8 @@ function duimen(t){const p=$('#scherm .pad');if(!p)return void(duim.aan=false);c
 function duimLos(){if(!duim.aan)return;duim.aan=false;duim.mis=0;doe({t:'los'})}
 
 /* ---------- elke beeldverversing: klokken en het schuivende blik ---------- */
-function loop(){requestAnimationFrame(loop);const v=V||P;if(!v)return;tikNaam(nu());if(V)filmTik();if(!speler)kijkTik(nu());const t=nu(),g=v.game;
- const rest=v.fase==='finale'&&!v.onthuld?v.toonOp-t:v.tot?v.tot-t:null,sec=rest===null?'':Math.max(0,Math.ceil(rest/1000));
+function loop(){requestAnimationFrame(loop);const v=V||P;if(!v)return;if(!v.pauze)tikNaam(nu());if(V&&!v.pauze)filmTik();if(!speler)kijkTik(nu());const t=nu(),g=v.game;
+ const rest=v.pauze?null:v.fase==='finale'&&!v.onthuld?v.toonOp-t:v.tot?v.tot-t:null,sec=rest===null?'':Math.max(0,Math.ceil(rest/1000));
  document.querySelectorAll('.klokje').forEach(e=>{const pot=e.closest('#pot'),h=sec===''||pot&&['overleg','finale'].includes(v.fase)?'':e.closest('.top')?`· ${sec}s`:pot?`${sec/60|0}:${String(sec%60).padStart(2,'0')}`:String(sec);if(e.textContent!==h){e.textContent=h;e.classList.toggle('bijna',sec!==''&&sec<=10)}});
  if(v.fase==='spel'&&rest!==null&&sec<=5&&sec>0&&sec!==tikS&&!['toren'].includes(g.id)&&g.sub!=='toon')snd('tik');tikS=sec;
  if(v.fase==='spel'&&g.id==='toren')document.querySelectorAll('.los').forEach(e=>{if(!g.cur){return}const x=torenX(g.cur,Math.max(t,g.cur.van));e.setAttribute('transform',`translate(${x} ${e.dataset.y})`);e.style.opacity=t<g.cur.van?.35:1});
@@ -296,7 +302,9 @@ T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disab
 requestAnimationFrame(loop);
 
 /* ---------- gedeeld door host, speler en telefoonversie ---------- */
-const schaal=()=>{const b=$('#box'),k=b.clientWidth/$('#st').offsetWidth;if(!k)return;MZ.schaal=k*Math.min(2,devicePixelRatio||1);$('#st').style.transform=`scale(${k})${speler&&!opTel?' translateY(-122px)':''}`;if(speler)$('#st').style.height=opTel?Math.ceil(b.clientHeight/k)+'px':'';if(V)schik()},ro=new ResizeObserver(schaal);ro.observe($('#box'));
+const schaal=()=>{const b=$('#box'),k=b.clientWidth/(opTel?1080:1920);if(!k)return;MZ.schaal=k*Math.min(2,devicePixelRatio||1);const s=$('#st').style;
+ // bij een speler zoom in plaats van transform: elke laag is dan zo groot als op het scherm. Met transform bewaart Safari alles op volle grootte, en dan loopt een iPhone vast.
+ if(speler){s.zoom=k;s.transform='none';s.marginTop=opTel?'0':'-122px';s.height=opTel?Math.ceil(b.clientHeight/k)+'px':''}else s.transform=`scale(${k})`;if(V)schik()},ro=new ResizeObserver(schaal);ro.observe($('#box'));
 $('#hostcam').insertAdjacentHTML('afterbegin',mens('#ff6a00',1).replaceAll('l1"','lh"').replaceAll('#l1)','#lh)'));
 /* camera van de snor zo groot mogelijk, maar nooit zo ver ingezoomd dat het hoofd eraf valt */
 function filmSnor(s){const e=$('#vSnor');if(!e)return;film(e,s);const p=()=>{if(e.videoWidth)e.style.width=Math.min(100,e.videoWidth/e.videoHeight*1.38*702/$('#sch').offsetWidth*100)+'%'};e.onresize=e.onloadedmetadata=p;p()}
@@ -308,6 +316,7 @@ async function openCam(cam,mic){
   audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(mic?{deviceId:{exact:mic}}:{})}});
  if(!s.getVideoTracks().length||!s.getAudioTracks().length){s.getTracks().forEach(t=>t.stop());throw new DOMException('','NotFoundError')}return s}
 const camFout=e=>({NotAllowedError:'Je browser blokkeert je camera of microfoon. Klik op het slotje of camera-icoon naast de link, zet camera én microfoon op toestaan en probeer het opnieuw.',NotFoundError:'Ik vind geen camera of microfoon. Sluit ze aan en probeer het opnieuw.',NotReadableError:'Je camera is al in gebruik door een ander programma. Sluit dat programma en probeer het opnieuw.',OverconstrainedError:'Deze camera of microfoon is er niet meer. Kies een andere.'}[e?.name]||'Je camera en microfoon konden niet worden gestart. Open de link in Chrome, Safari of Edge en probeer het opnieuw.');
-/* beeld klein houden, zodat ook tien camera's soepel lopen. [kbps, hoogte] */
-function begrens(pc,[kbps,h]){for(const t of pc.getTransceivers()){const s=t.sender,video=t.receiver.track.kind==='video';if(!s.track)continue;const p=s.getParameters();if(!p.encodings?.length)continue;const e=p.encodings[0];e.maxBitrate=(video?kbps:32)*1000;
- if(video){e.maxFramerate=24;const m=s.track.getSettings(),y=Math.min(m.width||m.height,m.height);if(y>h)e.scaleResolutionDownBy=y/h;else delete e.scaleResolutionDownBy}s.setParameters(p).catch(x=>console.warn('Begrens:',x))}}
+/* beeld klein houden, zodat ook tien camera's soepel lopen. [kbps, hoogte, beelden per seconde]. Geluid krijgt voorrang: liever een wazig beeld dan een haperende stem. */
+function begrens(pc,[kbps,h,fps=20]){for(const t of pc.getTransceivers()){const s=t.sender,video=t.receiver.track.kind==='video';if(!s.track)continue;const p=s.getParameters();if(!p.encodings?.length)continue;const e=p.encodings[0];e.maxBitrate=(video?kbps:32)*1000;
+ if(video){e.maxFramerate=fps;const m=s.track.getSettings(),y=Math.min(m.width||m.height,m.height);if(y>h)e.scaleResolutionDownBy=y/h;else delete e.scaleResolutionDownBy;p.degradationPreference='balanced'}
+ s.setParameters(p).then(()=>{if(video||s._v)return;s._v=1;const q=s.getParameters();if(q.encodings?.[0]){q.encodings[0].priority=q.encodings[0].networkPriority='high';return s.setParameters(q)}}).catch(x=>console.warn('Begrens:',x))}}

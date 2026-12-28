@@ -42,3 +42,19 @@ if (spel.host) {
 - De uitslag: de host kiest wie aan de beurt is (`bekijk()` in `regels.js`).
 - `klank.js` en map `geluid`: alle geluiden, eigen werk. Welke versie (A, B of C) staat in `geluid` in `config.js`.
 - `bots.js`: testspelers, om het spel alleen te proberen of aan te vullen tot 5.
+
+### Telefoons van spelers: houd het licht
+Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich herhaaldelijk een probleem voorgedaan"). In de intro kwam de oude versie op ruim 3 GB uit, nu blijft een heel potje rond of onder 1,2 GB (gemeten in WebKit, lege pagina is 270 MB). Daarom geldt voor spelers (`.spl`, `speler`):
+- Het beeld wordt geschaald met `zoom`, niet met `transform: scale`. Zo krijgt elke laag de echte grootte in plaats van 1920 breed.
+- De intro is een kant-en-klaar filmpje: `film/intro-staand.mp4` en `film/intro-liggend.mp4`. Alleen de camera's van de spelers liggen er los overheen. Verandert de intro in `anim.js`, neem dan ook deze twee opnieuw op.
+- `LICHT` in `anim.js` heeft lichte versies van de films. Geen `filter`, geen `blur`, zo min mogelijk grote lagen. `stopFilm` laat video's, doeken en foto's meteen los.
+- Geen weer, nevel of andere lussen op de achtergrond.
+
+### Verbinding
+- `host.js` meet elke 3 seconden per speler het verlies (`meetNet`) en kiest een trap (`r.niv`, 0 is goed, 3 is heel slecht). Beeld gaat omlaag, geluid heeft altijd voorrang.
+- Valt beeld of data weg, dan belt de host vanzelf opnieuw. Een speler die ververst, komt vanzelf terug op zijn eigen plek (`sessionStorage snor.mee`).
+- Camera > "Verbindingsrapport kopieren" geeft een logboek om problemen op te zoeken.
+
+### Pauze en samenvatting
+- "Camera's" (toets C) zet het spel stil: `pauze()` in `regels.js` schuift alle tijden op. "Demp mij" is toets J.
+- `samenvatting()` telt per test wie op 1 stond. Hij gaat pas naar spelers na de onthulling, want er staat in wie de snor is.

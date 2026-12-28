@@ -19,7 +19,7 @@ export default async function (spel) {
   const maakBank = t => { const b = { r1: LEES.r1(t.r1 || ''), r2: LEES.r2(t.r2 || ''), r3: LEES.r3(t.r3 || '') }; return b.r1.length && b.r2.length && b.r3.length ? b : null; };
   // vragen.js is versleuteld. Openen kan met de regiecode, of vanzelf met de lijst die al in de database staat.
   async function open(sleutels) {
-    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=33'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=34'; s.onload = ok; s.onerror = nee; document.head.append(s); });
     const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let K = null;
     for (const [soort, w] of sleutels) { const D = B.k[soort]; try {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']);
@@ -257,7 +257,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=33', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=34', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.'); return !!tel;
   }
   $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };

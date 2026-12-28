@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Wie is de Snor? – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="snor.css?v=33">
+<link rel="stylesheet" href="snor.css?v=34">
 </head>
 <body>
 <main id="start" class="start">
@@ -47,7 +47,7 @@
 <div id="decor" aria-hidden="true"><img id="d-uit" alt=""><img id="d-aan" alt=""><canvas id="weer" width="712" height="305"></canvas><i class="nevel"></i><i class="nevel twee_"></i></div>
 <div id="balk" aria-hidden="true"></div>
 <img id="logo" alt="Wie is de Snor?" src="logo.webp">
-<div id="hostcam" class="cam"><video id="vNabil" autoplay playsinline muted hidden></video><p id="pNabil" hidden></p><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></div>
+<div id="hostcam" class="cam"><video id="vNabil" autoplay playsinline muted hidden></video><p id="pNabil" hidden></p><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"><button type="button" class="mic" id="micIk" aria-label="Mijzelf dempen"></button></div>
 <div id="pot"></div>
 <div id="spiegel"><div id="sch" aria-live="polite"></div></div><div id="rij"></div>
 <div id="kijk" hidden><div class="cam"><div id="kMens"></div><video id="kVid" autoplay playsinline muted hidden></video><p id="kP" hidden></p></div><div id="kTel"></div></div><div id="kNaam" hidden></div>
@@ -63,7 +63,9 @@
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
   </div></details>
   <label id="volBalk" for="vol"><span>Geluidjes</span><input type="range" id="vol" min="0" max="100"></label>
+  <button type="button" class="knop s licht" id="ikStil"></button>
   <button type="button" class="knop s licht" id="dempAlle"></button>
+  <button type="button" class="knop s licht" id="alleCam"></button>
   <details class="la" id="dDes"><summary>Design</summary><div><label class="schuif" for="mvol"><span>Muziek</span><input type="range" id="mvol" min="0" max="100"></label><label class="check" for="wissel"><input type="checkbox" id="wissel"><span>Elke ronde een andere plek</span></label><label class="check" for="anim"><input type="checkbox" id="anim"><span>Animaties</span></label><label class="check" for="hapert"><input type="checkbox" id="hapert"><span>Het licht hapert soms</span></label><div id="designs"></div></div></details>
   <details class="la" id="dInst"><summary>Spellen</summary><div id="inst"></div></details>
   <details class="la" id="camInst"><summary>Camera</summary><div>
@@ -71,25 +73,26 @@
     <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
     <label class="check" for="samen"><input type="checkbox" id="samen"><span>Spelers zien elkaar. Hapert je computer? Zet dit dan uit.</span></label>
     <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
+    <button type="button" class="knop s licht" id="rapport">Verbindingsrapport kopiëren</button>
     <span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span>
   </div></details>
   <button type="button" class="knop s licht" id="telKnop"><span>TikTok-versie openen</span><span>TikTok</span></button>
-  <p class="tip" id="toetsen">Spatie = oranje knop. M = iedereen dempen.</p>
+  <p class="tip" id="toetsen">Spatie = oranje knop. J = jezelf dempen. M = iedereen dempen. C = alle camera's.</p>
 </aside>
 </div>
 
 <!-- Beeld van een speler -->
 <div id="speel" hidden><div id="scherm" class="tel"></div><div id="ikcam"><video id="vIk" class="spiegel" autoplay playsinline muted></video></div><video id="moz" autoplay playsinline muted></video><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden style="margin:0">Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=33"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=33"></script><script src="regels.js?v=33"></script><script src="klank.js?v=33"></script><script src="mozaiek.js?v=33"></script><script src="beeld.js?v=33"></script><script src="schik.js?v=33"></script><script src="decor.js?v=33"></script><script src="anim.js?v=33"></script><script src="kijk.js?v=33"></script><script src="bots.js?v=33"></script>
+<script src="config.js?v=34"></script><script src="../milli/peerjs.min.js"></script><script src="inhoud.js?v=34"></script><script src="regels.js?v=34"></script><script src="klank.js?v=34"></script><script src="mozaiek.js?v=34"></script><script src="beeld.js?v=34"></script><script src="schik.js?v=34"></script><script src="decor.js?v=34"></script><script src="anim.js?v=34"></script><script src="kijk.js?v=34"></script><script src="bots.js?v=34"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=33')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=34')).default(); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=33');
+    const { openSpel } = await import('../../js/kasmi.js?v=34');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=33' : './speler.js?v=33');
+    const { default: begin } = await import(spel.host ? './host.js?v=34' : './speler.js?v=34');
     await begin(spel);
   }
 } catch (e) {

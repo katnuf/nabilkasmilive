@@ -234,7 +234,12 @@ function intro(){S.game={id:S.volg[S.ronde]};fase('intro')}
 function speel(){const g=S.game;fase('spel');G[g.id].start(g,actief());wijzig()}
 function test(){S.test={van:nu(),in:{}};fase('test',S.inst.test)}
 function uitslag(){const a=actief(),r=a.filter(p=>p!==S.snor).map(p=>{const i=S.test.in[p];return{p,plek:i?i.l.indexOf(S.snor):99,ms:i?i.ms:1e9}}).sort((x,y)=>y.plek-x.plek||y.ms-x.ms);
- const k=Math.min(S.plan[S.ronde]||1,a.length-2);S.uitslag={weg:r.slice(0,k).map(x=>x.p),van:a,rij:[]};S.tel=S.naam=0;fase('uitslag')}
+ const k=Math.min(S.plan[S.ronde]||1,a.length-2);S.uitslag={weg:r.slice(0,k).map(x=>x.p),van:a,rij:[]};
+ /* voor de samenvatting: wie zette wie op 1. Blijft geheim tot na de onthulling, want de lijst van de snor zelf verraadt hem. */
+ (S.stem||=[]).push({id:S.game.id,geld:S.game.geld||0,weg:S.uitslag.weg,een:Object.entries(S.test.in).map(([p,x])=>[+p,x.l[0]])});S.tel=S.naam=0;fase('uitslag')}
+/* hoe vaak stond de snor op 1, wie werd het vaakst verdacht en hoe liep het per ronde. De snor telt niet mee als stemmer: die weet het al. */
+function samenvatting(){const R=(S.stem||[]).map(r=>{const l=r.een.filter(([p])=>p!==S.snor);return{id:r.id,geld:r.geld,weg:r.weg,van:l.length,snor:l.filter(x=>x[1]===S.snor).length,l}}),tel={};R.forEach(r=>r.l.forEach(([,x])=>{tel[x]=(tel[x]||0)+1}));
+ return{van:R.reduce((a,r)=>a+r.van,0),snor:tel[S.snor]||0,top:Object.entries(tel).map(([p,n])=>({p:+p,n})).sort((a,b)=>b.n-a.n),rondes:R.map(({l,...r})=>r)}}
 /* Nabil kiest wiens uitslag in beeld komt. De naam wordt ingetikt (tot n+ty), de vingerafdruk bouwt op, en op tijd op komt de uitslag. */
 const uitKlaar=()=>S.uitslag.weg.every(p=>S.uitslag.rij.some((r,i)=>r.p===p&&i<S.tel));
 function bekijk(id){const U=S.uitslag;if(S.fase!=='uitslag'||S.tel<U.rij.length||uitKlaar())return;const open=U.van.filter(p=>!U.rij.some(r=>r.p===p));if(id===undefined)id=kies(open);if(!open.includes(id))return;
@@ -254,29 +259,31 @@ function weghalen(id){const p=S.spelers.find(x=>x.id===id);if(!p||p.uit||['lobby
  const r=a.length-2;S.plan=[...S.plan.slice(0,S.ronde),...Array(r).fill(1)];
  if(['resultaat','overleg','test'].includes(was))S.volg.splice(S.ronde,1);vulVolg(S.ronde+r+1);
  S.opnieuw=true;fase('rol')}
-function tik(){const t=nu();
+/* Pauze: het spel staat stil terwijl alle camera's in beeld zijn. Daarna schuiven alle tijden op, dus niemand verliest bedenktijd. */
+function pauze(aan){if(!!S.pauze===!!aan)return;if(aan){S.pauze=nu();return wijzig()}const d=nu()-S.pauze,schuif=o=>{for(const k in o){const v=o[k];if(typeof v==='number'){if(v>1e12&&v<1e13)o[k]=v+d}else if(v&&typeof v==='object')schuif(v)}};S.pauze=0;schuif(S);wijzig()}
+function tik(){const t=nu();if(S.pauze)return;
  if(S.fase==='uitslag'){const n=S.uitslag.rij.filter(r=>t>=r.op).length;if(n!==S.tel){S.tel=n;wijzig()}return}
  if(S.fase==='finale'){if(!S.onthuld&&t>=S.toonOp){S.onthuld=true;wijzig()}return}
  if(S.fase==='spel'){const g=S.game,h=G[g.id];h.tik?.(g);if(S.fase==='spel'&&S.tot&&t>=S.tot){if(h.einde)h.einde(g);else h.tijd(g)}return}
  if(S.tot&&t>=S.tot){if(S.fase==='overleg')test();else if(S.fase==='test')uitslag()}}
-function doe(id,a){if(!actief().includes(id)||!a)return;
+function doe(id,a){if(S.pauze||!actief().includes(id)||!a)return;
  if(S.fase==='rol'&&a.t==='gezien'&&!S.klaar.includes(id)){S.klaar.push(id);return wijzig()}
  if(S.fase==='test'&&a.t==='test'&&!S.test.in[id]&&Array.isArray(a.l)){const r=actief().filter(p=>p!==id),l=a.l.filter(p=>r.includes(p));if(new Set(l).size!==r.length||l.length!==r.length)return;S.test.in[id]={l,ms:nu()-S.test.van};S.klaar.push(id);if(S.klaar.length===actief().length)return uitslag();return wijzig()}
  if(S.fase==='spel'&&!S.game.af&&G[S.game.id].doe(S.game,id,a))wijzig()}
-function host(a){switch(a.t){case'nieuw':return begin(a.namen);case'verder':return verder();case'weg':return weghalen(a.id);case'wie':return bekijk(a.id);
+function host(a){if(S.pauze&&['nieuw','verder','lobby','ander','weg'].includes(a.t))pauze(false);switch(a.t){case'pauze':return pauze(a.aan);case'nieuw':return begin(a.namen);case'verder':return verder();case'weg':return weghalen(a.id);case'wie':return bekijk(a.id);
  case'lobby':{const o=S;S=api.S={...leeg(),inst:o.inst,gebruikt:o.gebruikt,vorige:o.volg.slice(0,o.ronde),seq:o.seq};return fase('lobby')}
  case'ander':if(S.fase!=='intro')return;{const r=S.volg.splice(S.ronde,1)[0];S.volg.push(r);return intro()}
  case'tijd':if(S.tot&&!['toren','klok'].includes(S.fase==='spel'&&S.game.id)){S.tot+=30000;wijzig()}return;
  case'inst':Object.assign(S.inst,a.inst);return wijzig()}}
 function beeld(){const g=S.game,open=S.fase==='finale'&&S.onthuld;
- const b={fase:S.fase,seq:S.seq,nu:nu(),tot:S.tot,pot:S.pot,mis:S.mis,ronde:S.ronde,rondes:S.plan.length,opnieuw:!!S.opnieuw,klaar:S.klaar,inst:S.inst,hist:S.hist,
+ const b={fase:S.fase,seq:S.seq,nu:nu(),tot:S.tot,pot:S.pot,mis:S.mis,ronde:S.ronde,rondes:S.plan.length,opnieuw:!!S.opnieuw,pauze:!!S.pauze,klaar:S.klaar,inst:S.inst,hist:S.hist,
   spelers:S.spelers.map(({id,naam,kleur,uit,weg})=>({id,naam,kleur,uit:!!uit,weg:!!weg})),game:g?{id:g.id,geld:g.af?g.geld:null,uitleg:g.uitleg||null}:null};
  if(g&&['spel','resultaat'].includes(S.fase))Object.assign(b.game,G[g.id].beeld(g));
  if(S.fase==='uitslag'){const U=S.uitslag,klaar=uitKlaar(),l=U.rij[U.rij.length-1];
   b.uitslag={aantal:U.weg.length,klaar,rij:U.van.map(p=>{const i=U.rij.findIndex(r=>r.p===p);return{p,af:i>=0&&i<S.tel?U.weg.includes(p):klaar?false:null}}),
    /* wie nu in beeld staat; af is null zolang het nog spannend is */
    nu:klaar?{p:U.weg,af:true,klaar}:!l?null:{p:[l.p],nr:U.rij.length,n:l.n,ty:l.ty,op:l.op,af:S.tel>=U.rij.length?U.weg.includes(l.p):null}}}
- if(S.fase==='finale'){b.toonOp=S.toonOp;b.onthuld=S.onthuld;b.over=actief();if(open){b.snor=S.snor;b.winnaars=S.winnaars}}
+ if(S.fase==='finale'){b.toonOp=S.toonOp;b.onthuld=S.onthuld;b.over=actief();if(open){b.snor=S.snor;b.winnaars=S.winnaars;b.sam=samenvatting()}}
  return b}
 function voor(id){const b=beeld(),p=S.spelers.find(x=>x.id===id);if(!p)return{...b,ik:null};
  const ik={id,uit:p.uit,snor:id===S.snor};if(S.fase==='spel'&&!p.uit&&!S.game.af)ik.g=G[S.game.id].geheim(S.game,id);

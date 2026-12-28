@@ -5,7 +5,7 @@ const RUSTIG = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let design = '', donker = false, knipN = 0;
 
 // op het staande scherm van een speler staat niet de studiomuur, maar de ruimte zelf achter de camera's
-const decorPad = (id, l) => speler && opTel ? foto(id, l) : `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=33`;
+const decorPad = (id, l) => speler && opTel ? foto(id, l) : `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=34`;
 function zetDesign(id) {
   if (!DESIGNS[id]) id = 'klassiek'; if (id === design) return; design = id;
   const st = $('#st'); st.dataset.design = id;
@@ -32,6 +32,7 @@ function knip() {
 const weer = [], SOORT = { steeg: 'regen', kapsalon: 'stof', verhoor: 'stof', theater: 'stof', landhuis: 'vonk' };
 let weerT = 0;
 function tekenWeer(t) {
+  if (speler) return void setTimeout(tekenWeer, 5000);   // niet op de telefoon van een speler, dat scheelt batterij
   requestAnimationFrame(tekenWeer); if (t - weerT < 32) return; const dt = Math.min(.1, (t - weerT) / 1000); weerT = t;
   const c = $('#weer'), s = SOORT[design]; if (!s || RUSTIG || document.hidden || !c.offsetParent) { if (c._vol) { c._vol = 0; c.getContext('2d').clearRect(0, 0, c.width, c.height); } return; }
   const x = c.getContext('2d'), W = c.width, H = c.height, r = Math.random; x.clearRect(0, 0, W, H); c._vol = 1;

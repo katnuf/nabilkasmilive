@@ -7,7 +7,7 @@ export default function () {
   function kijk() {
     if (!window.opener || opener.closed) { if (wel) close(); return; }
     let b; try { b = opener.snorBeeld?.(); } catch (e) { console.warn(e); } if (!b?.V) return; wel = true;
-    zetDesign(b.design); if (knipT !== b.knipN) { if (knipT >= 0) knip(); knipT = b.knipN; } streams = b.sp; film(el('vNabil'), b.nabil); el('pNabil').textContent = b.pN; el('pNabil').hidden = !b.pN;
+    zetDesign(b.design); if (knipT !== b.knipN) { if (knipT >= 0) knip(); knipT = b.knipN; } streams = b.sp; film(el('vNabil'), b.nabil); el('pNabil').textContent = b.pN; el('pNabil').hidden = !b.pN; el('hostcam').classList.toggle('stil', !!b.ikStil);
     if (animAan !== b.animAan) animAan = b.animAan; const wasI = introW; introW = b.introT;
     if (V !== b.V) { V = b.V; off = 0; studio(); } cams(); if (V.onthuld) filmSnor(V.spelers.find(p => p.id === V.snor)?.dicht ? null : streams[V.snor]);
     toonKijk(b.kijk); if (b.kijk) { film(el('kVid'), b.kS); el('kP').textContent = b.kP; el('kP').hidden = !b.kP; }
