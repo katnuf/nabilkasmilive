@@ -8,7 +8,7 @@ const HART = '<svg class="hart" viewBox="0 0 24 22" aria-hidden="true"><path d="
 
 // Drie spelers naast elkaar: camera met daaronder de seconden en de naam.
 $('stoelen').innerHTML = [0, 1, 2].map(i => `<div class="stoel" id="s${i}"><div class="si"><div class="cam"><video id="v${i}" autoplay playsinline></video><div class="gezicht" hidden>${SNORIMG}</div><p id="p${i}">Vrije plek</p><em class="pog" hidden></em><strong class="pasT">Pas</strong><span class="harten" hidden></span><i class="glans"></i><button type="button" class="mic" data-i="${i}" hidden>${MIC}</button></div>
-  <div class="plint"><span class="nm"></span><b class="tijd"></b></div></div></div>`).join('');
+  <div class="plint"><b class="tijd"></b></div><div class="naam"><span class="nm"></span></div></div></div>`).join('');
 
 // S komt altijd van de host. Hier wordt alleen getekend.
 let S = null, sT = 0;   // sT = moment waarop S binnenkwam
@@ -103,7 +103,7 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 // Geluid: losse geluidjes en muziek per ronde, uit de map geluid/
 let ac; const volume = (() => { try { return { ...DRERRIE.volume, ...JSON.parse(localStorage.getItem('drerrie.vol')) }; } catch { return { ...DRERRIE.volume }; } })();
 const bufs = {}; let muz = null, muzWil = null, muzStil = 0;
-const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=34').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=35').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const wakeAudio = () => { try { const nieuw = !ac; ac ||= new AudioContext(); ac.resume(); if (nieuw) { DRERRIE.geluid.forEach(laadGeluid); Object.values(DRERRIE.muziek).forEach(m => laadGeluid(m[0])); } } catch { } };
 function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('drerrie.vol', JSON.stringify(volume)); } catch { } muzSterkte(); }
 const muzSterkte = () => muz?.g.gain.setTargetAtTime(volume.m / 100 * (S?.klaar || S?.pauze ? .45 : 1), ac.currentTime, .15);

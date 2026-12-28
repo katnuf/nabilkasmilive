@@ -8,7 +8,7 @@ const buf = {}, loopt = {}, LUS = { wacht: 19.2, spel: 19.2, overleg: 19.2, fina
 const wakeAudio = () => { try { if (!ac) { ac = new AudioContext(); uitG = ac.createGain(); uitG.gain.value = vol / 50; uitG.connect(ac.destination); muzG = ac.createGain(); muzG.gain.value = mvol / 50; muzG.connect(ac.destination); if (!stom) laadGeluid(); } ac.resume(); } catch { } };
 function zetVolume(v) { vol = v; try { localStorage.setItem('snor.vol', v); } catch { } if (uitG) uitG.gain.value = v / 50; }
 function zetMuziek(v) { mvol = v; try { localStorage.setItem('snor.mvol', v); } catch { } if (muzG) muzG.gain.value = v / 50; }
-const pakGeluid = (n, stijl = SNOR.geluid[n]) => fetch(`geluid/${n}${stijl}.mp3?v=34`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[n] = b; }).catch(e => console.warn('Geluid:', e));
+const pakGeluid = (n, stijl = SNOR.geluid[n]) => fetch(`geluid/${n}${stijl}.mp3?v=35`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { buf[n] = b; }).catch(e => console.warn('Geluid:', e));
 let geladen; const laadGeluid = () => geladen ||= Promise.all(Object.keys(SNOR.geluid).filter(n => !speler || OOR.includes(n)).map(n => pakGeluid(n)));
 
 /* één geluid spelen; van = aantal seconden dat het al bezig had moeten zijn */
