@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mixer – Verhalen van kijkers</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css?v=2">
+</head>
+<body class="regiev">
+<p id="wachtT" role="status">Wachten op het beeldvenster…</p>
+<script>
+/* Dit venster is leeg van zichzelf. Het beeldvenster (studio.html) zet zijn mixer en knoppen hierin en houdt ze bij. */
+{
+  let studio = null, vorig = null, t0 = Date.now(); const T = document.getElementById('wachtT');
+  const zoek = () => { for (const f of [() => studio, () => opener, () => opener?.verhalenStudio]) try { const w = f(); if (w && !w.closed && w.verhalenRegie) return w; } catch { } return null; };
+  const kijk = () => {
+    const w = zoek(), f = w?.verhalenRegie || null;
+    if (!f) { if (vorig) { vorig = null; t0 = Date.now(); document.body.replaceChildren(T); T.textContent = 'Wachten op het beeldvenster…'; } else if (Date.now() - t0 > 8000) T.textContent = 'Het beeldvenster is dicht. Klik op je accountpagina bij Verhalen van kijkers op Launch.'; return; }
+    if (f !== vorig) { studio = w; vorig = f; document.body.replaceChildren(); f(window); }
+  };
+  setInterval(kijk, 300); kijk();
+  /* onthoudt waar je het venster neerzet, zodat het de volgende keer daar weer opengaat */
+  addEventListener('pagehide', () => { try { localStorage.setItem('verhalen.venster', JSON.stringify({ x: screenX, y: screenY, w: innerWidth, h: innerHeight })); } catch { } });
+}
+</script>
+</body>
+</html>

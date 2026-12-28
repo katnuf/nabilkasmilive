@@ -5,7 +5,7 @@ import {
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  doc, collection, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp, query, where, orderBy, limit
+  doc, collection, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp, query, where, orderBy, limit, getCountFromServer
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const MIN_LEEFTIJD = 13;
@@ -133,6 +133,7 @@ formulier('f-weg', async (f, form) => {
   try {
     stopAlles();
     if (mijn && live?.sid && mijn.status !== 'rejected') await deleteDoc(doc(db, 'sessions', live.sid, 'players', u.uid));
+    await deleteDoc(doc(db, 'verhaalLimiet', u.uid)).catch(e => console.warn(e));
     const b = writeBatch(db);
     cadeaus.forEach(c => b.delete(doc(db, 'prizes', c.id))); b.delete(doc(db, 'addresses', u.uid));
     b.delete(doc(db, 'usernames', profiel.usernameLower)); b.delete(doc(db, 'profiles', u.uid)); b.delete(doc(db, 'users', u.uid));
@@ -183,6 +184,8 @@ async function route() {
     return;
   }
   if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true);
+  /* Kwam je hier om een verhaal in te sturen, dan ga je na het inloggen meteen terug. */
+  if (new URLSearchParams(location.search).get('terug') === 'verhalen') return location.replace('verhalen/?verder');
   admin = await isAdmin();
   toon(admin && !alsKijker ? 'admin' : 'kijker');
   stopAlles();
@@ -255,6 +258,23 @@ function vakken(v) {
 
 const logo = g => /^games\/[a-z0-9-]+\/[a-z0-9-]+\.(webp|png|svg)$/.test(g?.logo || '') ? el('img', { class: 'logo', src: g.logo, alt: g.title }) : null;
 
+/* ---------- verhalen van kijkers: loopt altijd, los van de spellen ---------- */
+const verhalenLogo = () => el('img', { class: 'logo', src: 'verhalen/logo-oranje.webp', alt: 'Verhalen van kijkers' });
+/* Twee vensters: het beeld voor de stream, en de mixer met muziek, geluid en alle knoppen voor je andere scherm. */
+function openVerhalen() {
+  let p = {}; try { p = JSON.parse(localStorage.getItem('verhalen.venster')) || {}; } catch (e) {}
+  const open = (url, naam, b, h, x, y) => { const w = window.open('', naam, 'popup,width=' + b + ',height=' + h + ',left=' + x + ',top=' + y); if (!w) return null; let daar = false; try { daar = w.location.pathname.endsWith(url); } catch (e) {} if (!daar) w.location.href = new URL(url, location.href).href; w.focus(); return w; };
+  const x = screen.availLeft || 0, y = screen.availTop || 0, B = screen.availWidth, H = screen.availHeight - 60;
+  window.verhalenStudio = open('verhalen/studio.html', 'kasmi-verhalen', Math.min(1600, B), Math.min(900, H), x, y);
+  return !!open('verhalen/regie.html', 'kasmi-mixer', p.w > 300 ? p.w : Math.min(1160, B), p.h > 300 ? p.h : Math.min(900, H), p.x ?? x + 20, p.y ?? y + 20) && !!window.verhalenStudio;
+}
+function verhalenKaart(host) {
+  if (!host) return el('a', { class: 'vhk', href: 'verhalen/' }, verhalenLogo(), el('span', {}, el('b', { class: 'open' }, 'Altijd open'), el('b', {}, 'Stuur je verhaal in'), el('span', {}, 'Een geheim, ruzie of storytime. Het mag anoniem.')));
+  const tel = el('p', {}, 'Kijkers kunnen altijd insturen.');
+  getCountFromServer(query(collection(db, 'verhalen'), where('status', 'in', ['nieuw', 'klaar', 'check']))).then(s => { const n = s.data().count; tel.textContent = n === 1 ? 'Er staat 1 verhaal voor je klaar.' : n ? 'Er staan ' + n + ' verhalen voor je klaar.' : 'Er zijn nog geen nieuwe verhalen.'; }).catch(e => console.warn('Verhalen:', e));
+  return el('div', { class: 'g' }, el('div', { class: 'gl' }, verhalenLogo()), el('h2', {}, 'Verhalen van kijkers'), el('b', { class: 'open' }, 'Altijd open'), tel, knop('Launch', '', () => { if (!openVerhalen()) throw nl('Je browser hield een venster tegen. Sta pop-ups toe voor deze site en klik nog eens op Launch.'); }));
+}
+
 /* ---------- kijker ---------- */
 function tekenKijker() {
   const [info, spel] = vakken($('v-kijker')), uid = auth.currentUser?.uid; if (!uid) return;
@@ -271,6 +291,7 @@ function tekenKijker() {
     else if (mijn.status === 'accepted') uit.push(el('p', { class: 'msg', style: 'background:var(--ok)' }, live.status === 'playing' ? 'Je doet mee. Veel succes!' : 'Je bent geaccepteerd! Het spel begint zo.'), live.status !== 'playing' && el('div', { class: 'row' }, weg()));
     else uit.push(el('p', { class: 'msg' }, 'Je zit deze ronde niet in het spel. Kijk mee op Twitch!'));
   }
+  if (mijn?.status !== 'accepted') uit.push(verhalenKaart(false));
   if (admin) uit.push(el('div', { class: 'row' }, knop('Terug naar admin', 'alt s', () => { alsKijker = false; return route(); })));
   info.replaceChildren(...uit.filter(Boolean));
   if (mijn?.status === 'accepted') plaatsFrame(spel); else { spel.replaceChildren(); heel(false); }
@@ -297,7 +318,7 @@ function tekenAdmin() {
     v.dataset.mode = 'kies';
     const naam = el('input', { id: 'eigen', maxLength: 60, placeholder: 'Bijvoorbeeld: Fortnite met kijkers' });
     v.replaceChildren(el('div', { class: 'box kies' }, el('h1', {}, 'Kies een spel'), el('p', {}, 'Launch een spel en je kijkers zien meteen de knop Join game.'),
-      el('div', { class: 'games' },
+      el('div', { class: 'games' }, verhalenKaart(true),
         ...GAMES.map(g => { const k = knop(g.binnenkort ? 'Komt eraan' : 'Launch', '', () => launch(g)); k.disabled = !!g.binnenkort; return el('div', { class: 'g' }, el('div', { class: 'gl' }, logo(g)), el('h2', {}, g.title), el('p', {}, g.kort || g.desc), k); })),
         el('div', { class: 'eigen' }, el('label', {}, el('span', {}, 'Eigen spel'), naam), knop('Launch', 'org', () => { if (!naam.value.trim()) throw nl('Vul eerst een naam in voor je spel.'); return launch({ id: 'eigen', title: naam.value.trim() }); })),
       el('div', { class: 'row' }, knop('Bekijk als kijker', 'alt s', () => { alsKijker = true; return route(); }))));

@@ -58,3 +58,42 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 ### Pauze en samenvatting
 - "Camera's" (toets C) zet het spel stil: `pauze()` in `regels.js` schuift alle tijden op. "Demp mij" is toets J.
 - `samenvatting()` telt per test wie op 1 stond. Hij gaat pas naar spelers na de onthulling, want er staat in wie de snor is.
+
+## Verhalen van kijkers (`verhalen/`)
+
+Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:
+
+- `studio.html` is het beeldvenster voor de stream. Daar draait alles: camera's, licht, tekst, muziek en geluid.
+- `regie.html` is het losse mixervenster voor een ander scherm: muziek, volumes, spel, plek, gast en verhalen. Het is zelf leeg. Het beeldvenster zet het blok `#regie` erin en haalt het terug als het venster dichtgaat.
+
+Bekijken zonder inloggen: `verhalen/studio.html?demo`, en dan Open de mixer.
+
+- Het logo (`logo-oranje.webp`, `logo-blauw.webp`) staat alleen op de knop: op de voorpagina en in `account.html`. Niet in het spel zelf.
+- `scenes.js` en `plek.js`: de 18 plekken (r = rechtbank, d = detective, v = verteller). Achtervoegsel z = vrolijk, g = met gast. `plek.js` zegt waar camera en tekst zitten in 1920x1080.
+- `toneel.js`: licht, tekst op het papier, beweging en geluidseffecten. Een verhaal wordt per plek over bladzijden verdeeld.
+- `muziek.js`: de liedjes en de mixer. De mp3's zijn zelf gemaakt met vrije opnames (VSCO 2 CE en VCSL, CC0). Elk bestand heeft vooraan en achteraan 0,25 seconde extra, zodat de lus naadloos is.
+- `config.js`: teksten, maximale lengte en AI-modellen.
+- `studio.js` laat de AI elk nieuw verhaal netjes maken zolang het beeldvenster open staat. De sleutel staat in `sessions/instellingen/secret/verhalen`, nooit in de code.
+- Een verhaal is `nieuw`, `klaar` (mag op stream), `check` (eerst zelf lezen) of `gehad`.
+
+Dit staat in de Firestore-regels (sinds 28 december 2026). `admin()` is de bestaande functie die kijkt of iemand admin is.
+
+```
+match /verhalen/{id} {
+  allow read, update, delete: if admin();
+  allow create: if request.auth != null && request.auth.token.email_verified == true
+    && request.resource.data.keys().hasOnly(['cat', 'tekst', 'naam', 'status', 'at'])
+    && request.resource.data.cat in ['geheim', 'ruzie', 'storytime']
+    && request.resource.data.tekst is string && request.resource.data.tekst.size() >= 1 && request.resource.data.tekst.size() <= 3000
+    && request.resource.data.naam is string && request.resource.data.naam.size() <= 30
+    && request.resource.data.status == 'nieuw' && request.resource.data.at == request.time
+    && getAfter(/databases/$(db)/documents/verhaalLimiet/$(request.auth.uid)).data.id == id
+    && getAfter(/databases/$(db)/documents/verhaalLimiet/$(request.auth.uid)).data.at == request.time;
+}
+match /verhaalLimiet/{uid} {
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['at', 'id']) && request.resource.data.at == request.time
+    && (resource == null || request.time > resource.data.at + duration.value(60, 's'));
+  allow delete: if request.auth != null && request.auth.uid == uid && request.time > resource.data.at + duration.value(60, 's');
+}
+```

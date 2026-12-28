@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Beeld – Verhalen van kijkers</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css?v=2">
+</head>
+<body class="beeldv">
+<div id="laden"><p id="ladenT" role="status">De studio gaat open…</p><p><a class="knop" id="naarLogin" href="../account.html" hidden>Naar mijn account</a></p></div>
+<div id="box" hidden><div id="st">
+  <div id="buiten" hidden><canvas id="land" width="430" height="520"></canvas></div>
+  <div id="camA" class="camera"><img id="persA" alt=""><video id="vN" class="spiegel" autoplay playsinline muted hidden></video><b id="nN" hidden></b></div>
+  <div id="camB" class="camera" hidden><img id="persB" alt=""><video id="vG" autoplay playsinline hidden></video><b id="nG" hidden></b></div>
+  <img id="uit" alt=""><img id="aan" alt=""><canvas id="fx" width="960" height="540"></canvas>
+  <div id="merk">Verhalen<span>van kijkers</span></div>
+  <div id="donker"><b id="dNr"></b><span id="dKlein"></span></div>
+  <div id="tekst"></div>
+</div></div>
+<div id="hoek" hidden><button type="button" class="knop s" id="openMixer">Open de mixer</button><button type="button" class="knop s licht" id="vol">Volledig scherm</button></div>
+<div id="zolang" hidden>
+<!-- Dit blok verhuist naar het losse mixervenster (regie.html) zodra dat open is. -->
+<div id="regie">
+  <section class="balk" aria-label="Muziek en geluid">
+    <div class="mTop"><button type="button" class="knop" id="mSpeel"></button><p id="mNu" role="status"></p></div>
+    <div id="mLijst"></div>
+    <div id="mix"></div>
+    <p class="let" id="stil" role="alert" hidden>Klik één keer op het beeldvenster. Daarna doet het geluid het.</p>
+  </section>
+  <p class="let" id="melding" role="alert" hidden></p>
+  <div class="tweeen">
+    <section class="vakje">
+      <div class="seg drie" id="spellen"></div>
+      <p id="uitleg"></p>
+      <div id="knoppen"></div>
+      <p class="tip">Spatie = verder. Pijltje naar links = bladzijde terug.</p>
+    </section>
+    <section class="vakje">
+      <div class="zes" id="zes"></div>
+      <div class="segs"><div class="seg" id="kGast"><button type="button" data-v="">Alleen Nabil</button><button type="button" data-v="1">Met een gast</button></div><div class="seg" id="kVr"><button type="button" data-v="">Donker</button><button type="button" data-v="1">Vrolijk</button></div></div>
+    </section>
+  </div>
+  <div class="rest">
+    <details id="dC"><summary id="cT">Eerst zelf lezen</summary><div><p class="tip">Doe dit niet live. Jij beslist of deze verhalen op stream mogen.</p><div id="checks" class="stapel"></div></div></details>
+    <details id="dG" hidden><summary id="gT">Gast</summary><div><label>Camera van je gast<select id="gCam"><option value="">Via een link</option></select></label><button type="button" class="knop s" id="gLink">Kopieer de link voor je gast</button><div id="gWacht" class="stapel"></div><span class="st" id="gSt"></span></div></details>
+    <details id="dK"><summary>Camera en microfoon van Nabil</summary><div><label>Camera<select id="cam"><option value="">Standaard camera</option></select></label><label>Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label><button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button><span class="st" id="cSt"></span></div></details>
+    <details id="dL"><summary id="lT">Verhalen</summary><div><ul class="vl" id="lijst"></ul></div></details>
+    <details id="dH"><summary>Al gehad</summary><div><ul class="vl" id="gehad"></ul><button type="button" class="knop s licht" id="wisG" hidden></button></div></details>
+    <details id="dA"><summary id="aT">AI</summary><div><span class="st" id="aSt"></span><p class="tip">De AI maakt van elk verhaal een leesbaar verhaal. Maak een gratis sleutel op <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a> en plak hem hier. Doe dit niet op stream.</p><form id="aF" class="stapel"><label>AI-sleutel<input type="password" id="aS" autocomplete="off" required></label><button class="knop s">Bewaar</button></form></div></details>
+  </div>
+</div>
+</div>
+<script src="../games/milli/peerjs.min.js"></script>
+<script type="module" src="studio.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Te gast bij Nabil – Verhalen van kijkers</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="verhalen.css?v=2">
+</head>
+<body class="in">
+<main style="padding-top:28px">
+  <div class="kop" id="gKop"><div data-logo></div></div>
+  <form class="gform" id="gF"><h1>Je bent te gast bij Nabil</h1><p>Je komt met beeld en geluid live op Twitch zodra Nabil je binnenlaat. Gebruik oortjes, dan hoor je geen echo.</p>
+    <label>Naam in beeld<input id="gN" maxlength="30" required autocomplete="off"></label><p class="fout" id="gFout" role="alert" hidden></p><button class="zegel" id="gGa">Camera en microfoon aan</button></form>
+  <div class="gastv" id="gV" hidden><p id="gS" role="status"></p><div class="gcams"><div class="cam"><video id="gvN" autoplay playsinline hidden></video><strong>Nabil</strong></div><div class="cam"><video id="gvI" class="spiegel" autoplay playsinline muted hidden></video><strong id="gnI"></strong></div></div><div id="gTekst" hidden></div></div>
+</main>
+<script src="../games/milli/peerjs.min.js"></script>
+<script type="module" src="gast.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Stuur je geheim, ruzie of storytime in. Nabil leest de verhalen voor op stream.">
+<title>Verhalen van kijkers – NabilKasmiLive</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="verhalen.css?v=2">
+</head>
+<body class="in">
+<main>
+  <section id="kies">
+    <nav><a href="../">NabilKasmiLive</a><a href="../account.html">Mijn account</a></nav>
+    <div class="kop"><h1 class="vh">Verhalen van kijkers</h1><div data-logo></div><p>Schrijf je verhaal op. Nabil maakt het live open op stream. Het mag anoniem.</p></div>
+    <div class="deuren" id="deuren"></div>
+  </section>
+
+  <section id="schrijf" hidden>
+    <div class="dicht" id="fBeeld"><button type="button" class="terug" id="terug">Andere keuze</button><h1 id="fVraag"></h1></div>
+    <form class="blad-in" id="form">
+      <div class="titel"><b id="fBlad"></b></div>
+      <div id="login" hidden><p>Log eerst in, dan kun je insturen. Zo houden we spam tegen. Kies je anoniem, dan ziet Nabil niet van wie het is.</p><p style="margin-top:16px"><a class="zegel" style="color:#fff" href="../account.html?terug=verhalen">Inloggen of account maken</a></p></div>
+      <div id="invul" style="display:grid;gap:18px">
+        <div><label for="tekst" id="fTip"></label><textarea id="tekst" rows="9" placeholder="Schrijf hier. Spelfouten maken niet uit, die halen wij eruit."></textarea><div class="telt"><span id="telMin"></span><span id="tel"></span></div></div>
+        <fieldset><legend>Wie heeft dit geschreven?</legend><div class="wie">
+          <label><input class="vh" type="radio" name="wie" value="" checked>Anoniem</label><label><input class="vh" type="radio" name="wie" value="naam">Met mijn naam</label></div></fieldset>
+        <label id="dNaam" hidden>Naam op stream<input class="veld" id="naam" maxlength="30" autocomplete="off"></label>
+        <p class="tip">Nabil kan dit live voorlezen. Noem geen achternamen, adressen, nummers of scholen. AI van Groq maakt je tekst netjes. <a href="../privacy.html" target="_blank">Privacy</a></p>
+        <p class="fout" id="fout" role="alert" hidden></p>
+        <button class="zegel" id="stuur"></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="klaarv" id="klaar" hidden>
+    <div class="brief" id="brief" aria-hidden="true"></div>
+    <h1 tabindex="-1" id="kKop"></h1><p>Niemand weet wat erin staat, tot Nabil hem openmaakt. Kijk mee op Twitch, misschien leest hij jouw verhaal voor.</p>
+    <div class="rijk"><button type="button" class="zegel" id="nog">Nog iets insturen</button><a class="zegel licht" href="https://www.twitch.tv/nabilkasmilive">Naar Twitch</a></div>
+  </section>
+  <p class="hulp">Zit je ergens echt mee? Praat erover. Bel gratis de Kindertelefoon (0800-0432) of 113 (0800-0113). Bij direct gevaar bel je 112.</p>
+</main>
+<script type="module" src="kijker.js?v=2"></script>
+</body>
+</html>
