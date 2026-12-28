@@ -19,7 +19,7 @@ export default async function (spel) {
   const maakBank = t => { const b = { r1: LEES.r1(t.r1 || ''), r2: LEES.r2(t.r2 || ''), r3: LEES.r3(t.r3 || '') }; return b.r1.length && b.r2.length && b.r3.length ? b : null; };
   // vragen.js is versleuteld. Openen kan met de regiecode, of vanzelf met de lijst die al in de database staat.
   async function open(sleutels) {
-    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=36'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=37'; s.onload = ok; s.onerror = nee; document.head.append(s); });
     const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let K = null;
     for (const [soort, w] of sleutels) { const D = B.k[soort]; try {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']);
@@ -29,8 +29,14 @@ export default async function (spel) {
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(B.iv) }, await crypto.subtle.importKey('raw', K, 'AES-GCM', false, ['decrypt']), b(B.d))));
   }
   const metCode = pw => open([['code', pw.toUpperCase().replace(/[^A-Z0-9]/g, '')]]);
-  // Nieuwe puzzels: de oude startpuzzels gaan eruit, wat Nabil zelf heeft toegevoegd blijft staan
-  const samen = (oud, n) => { const weg = new Set(n.oud.split('\n').map(l => l.trim())), eigen = oud.r2.split('\n').map(l => l.trim()).filter(l => l && !weg.has(l) && !n.r2.includes(l)); return { r1: oud.r1, r2: [n.r2, ...eigen].join('\n'), r3: oud.r3, versie: n.versie }; };
+  // Nieuwe startlijst: vragen die Nabil zelf heeft toegevoegd blijven staan, en vragen die hij had weggehaald komen niet terug
+  const regels = t => (t || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const samen = (oud, n) => { const t = { versie: n.versie };
+    for (const r of ['r1', 'r2', 'r3']) { const start = new Set(regels(n.oud[r])), had = new Set(regels(oud[r])), nieuw = regels(n[r]), set = new Set(nieuw), weg = l => start.has(l) && !had.has(l) && (r !== 'r2' || (oud.versie || 1) === n.versie - 1);
+      t[r] = [...nieuw.filter(l => !weg(l)), ...regels(oud[r]).filter(l => !start.has(l) && !set.has(l))].join('\n'); }
+    return t; };
+  // De oude vragen tellen als geweest, zodat eerst alle nieuwe aan de beurt komen
+  function nieuweLijst(oud, n) { const t = samen(oud, n); for (const r of ['r1', 'r2', 'r3']) LEES[r](n.oud[r] || '').forEach(x => used.add(code(x.q))); ls.set('drerrie.geweest', [...used]); spel.zetInstelling('drerrieGebruikt', { h: [...used].join(' ') }).catch(console.error); return t; }
   // Welke vragen al zijn geweest, als korte codes, ook in de cloud zodat het op elke computer klopt
   const code = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
   const used = new Set(ls.get('drerrie.geweest') || []); let gebT;
@@ -257,7 +263,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=36', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=37', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.'); return !!tel;
   }
   $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };
@@ -355,13 +361,16 @@ export default async function (spel) {
   const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK', 'formH']) $(x).hidden = x !== id; };
   const [vr, geb, inst] = await Promise.all([spel.leesInstelling('drerrie'), spel.leesInstelling('drerrieGebruikt').catch(() => null), spel.leesInstelling('turn').catch(() => null)]);
   tekst = vr; bank = vr && maakBank(vr); (geb?.h || '').split(' ').filter(Boolean).forEach(c => used.add(c));
-  const VERSIE = 2;
-  if (bank && (vr.versie || 1) < VERSIE) try { const t = samen(vr, await open(['r1', 'r2', 'r3'].map(r => [r, vr[r].replace(/\r/g, '').trim()]))); await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); } catch (e) { console.warn('Nieuwe puzzels vragen om de regiecode', e); }
+  const VERSIE = 3;
+  if (bank && (vr.versie || 1) < VERSIE) try {
+    const t = nieuweLijst(vr, await open(['r1', 'r2', 'r3'].map(r => [r, vr[r].replace(/\r/g, '').trim()]))); tekst = t; bank = maakBank(t);
+    await spel.zetInstelling('drerrie', t).catch(e => console.error('De nieuwe vragen zijn nog niet opgeslagen', e));
+  } catch (e) { console.warn('Nieuwe vragen vragen om de regiecode', e); }
   if (!bank || (tekst.versie || 1) < VERSIE) {
-    toon('formH'); if (bank) $('formHt').textContent = 'Er zijn nieuwe puzzels';
+    toon('formH'); if (bank) $('formHt').textContent = 'Er zijn nieuwe vragen';
     await new Promise(ok => { $('formH').onsubmit = async e => {
       e.preventDefault(); $('foutH').hidden = true; $('meeH').disabled = true; let t;
-      try { const n = await metCode($('pw').value); t = bank ? samen(tekst, n) : { r1: n.r1, r2: n.r2, r3: n.r3, versie: n.versie }; await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); ok(); }
+      try { const n = await metCode($('pw').value); t = bank ? nieuweLijst(tekst, n) : { r1: n.r1, r2: n.r2, r3: n.r3, versie: n.versie }; await spel.zetInstelling('drerrie', t); tekst = t; bank = maakBank(t); ok(); }
       catch (err) { console.error(err); $('foutH').textContent = t ? 'Opslaan lukte niet. Probeer het opnieuw.' : 'Deze regiecode klopt niet.'; $('foutH').hidden = false; }
       $('meeH').disabled = false;
     }; });
