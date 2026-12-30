@@ -54,7 +54,8 @@ export default async function (spel) {
     const s = stand(), v = volgende(), n = G.stoel.filter(Boolean).length, l = Object.values(G.uit).at(-1), [klein, groot, sub] = id('nu').children;
     [0, 1].forEach(t => { const e = $('#bord .noten.t' + t), b = $('b', e); if (b.textContent !== String(s[t])) { b.textContent = s[t]; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } });
     $$('#route li').forEach((e, i) => { const u = G.uit[i + 1]; e.className = u ? (u.winnaar === null ? 'gelijk' : 't' + u.winnaar) : v?.nr === i + 1 ? 'nu' : ''; });
-    if (G.win !== null) { zegOp(klein, 'Einde van de ruzie'); zegOp(groot, `${TEAM[G.win]} winnen!`); zegOp(sub, `${naam(G.win * 2)} en ${naam(G.win * 2 + 1)}`); }
+    if (bezig && laadt) { zegOp(klein, 'De boten varen uit…'); zegOp(groot, bezig.naam); zegOp(sub, bezig.wat); }
+    else if (G.win !== null) { zegOp(klein, 'Einde van de ruzie'); zegOp(groot, `${TEAM[G.win]} winnen!`); zegOp(sub, `${naam(G.win * 2)} en ${naam(G.win * 2 + 1)}`); }
     else if (!Object.keys(G.uit).length) { zegOp(klein, n < 4 ? 'We zoeken piraten' : 'De bemanning is compleet'); zegOp(groot, n < 4 ? `Nog ${4 - n} ${n === 3 ? 'plek' : 'plekken'} vrij` : 'Alle hens aan dek!'); zegOp(sub, 'Twee teams, vijf rondes en een zeeslag met kokosnoten'); }
     else { zegOp(klein, v?.nr === 6 ? 'Tijd voor de finale' : `Hierna: ronde ${v?.nr}`); zegOp(groot, v?.naam || ''); zegOp(sub, v?.wat || ''); }
     id('nu').className = G.win !== null ? 't' + G.win : ''; document.body.classList.toggle('gewonnen', G.win !== null);
@@ -68,7 +69,7 @@ export default async function (spel) {
     const r = RONDES[nr - 1]; if (!r) return; bezig = r; klaar = false; G.ronde = nr; gegeven = {}; micAan = [true, true, true, true]; werkPot(); POT.ronde = nr; if (nr === 6) G.win = null; bewaar();
     const f = maak('iframe'); f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.src = `${r.map}/index.html?v=39`; id('ronde').replaceChildren(f); id('ronde').className = 'laadt'; laadt = Date.now(); document.body.classList.remove('start'); wek();
     f.addEventListener('load', () => { const w = f.contentWindow; w.addEventListener('piratenruzie:einde', e => einde(e.detail)); w.addEventListener('piratenruzie:mic', e => { micAan = [0, 1, 2, 3].map(i => e.detail.aan[i] !== false); mengen(); }); });
-    const wachtOp = () => { if (!f.isConnected) return; const w = f.contentWindow; if (!w?.RONDE || !w.document.body || w.document.body.classList.contains('laadt')) return setTimeout(wachtOp, 120); laadt = 0; id('ronde').className = 'aan'; f.focus(); cams(); teken(); }; wachtOp(); teken();
+    const wachtOp = () => { if (!f.isConnected) return; const w = f.contentWindow; if (!w?.RONDE || !w.document.body || w.document.body.classList.contains('laadt')) { if (Date.now() - laadt > 25000 && !f._traag) { f._traag = 1; zeg('Deze ronde laadt niet. Klik op Terug naar de tussenstand en probeer het nog eens. Helpt dat niet: ververs het spelscherm, en gebruik Chrome op een computer met hardwareversnelling aan.', 60000); } return setTimeout(wachtOp, 120); } laadt = 0; id('ronde').className = 'aan'; f.focus(); cams(); teken(); }; wachtOp(); teken();
   }
   function einde(u) { // de ronde is klaar. Speelt Nabil hem nog een keer, dan telt de laatste uitslag
     if (!bezig || u.ronde !== bezig.nr) return; klaar = true; if (u.ronde === 6) G.win = u.winnaar; G.uit = { ...G.uit, [u.ronde]: { winnaar: u.winnaar, punten: [...u.punten], score: [...u.score] } }; bewaar(); teken();
