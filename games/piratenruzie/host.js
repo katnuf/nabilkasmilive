@@ -1,10 +1,10 @@
 // De kant van Nabil: wie zit waar, welke ronde speelt er, de kokosnoten, en alle camera's en microfoons.
 // Het spel loopt vanzelf door: intro, ronde 1 t/m 5 en de finale. De volgende ronde staat steeds al onzichtbaar klaar (klaarzetten), en gaat na de uitslag open met een korte golf (naar).
+// De telefoons krijgen géén video van het spel: ze spelen zelf staande filmpjes af en tekenen zelf (scherm.js). Van hier krijgen ze alleen de stand, en alle camera's in één beeld.
 // Elke ronde draait in een iframe (map intro en r1 t/m r5). Dit bestand geeft namen, stand, camera's en telefoons door (window.PIRATENRUZIE),
 // en haalt per speler op wat hij op zijn telefoon mag zien (RONDE.scherm in die ronde). Alles loopt via Nabil: spelers krijgen nooit elkaars IP-adres.
-import { hostvenster } from './basis/hostvenster.js?v=43';
-import { maakBeeld } from './beeld.js?v=43';
-import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=43';
+import { hostvenster } from './basis/hostvenster.js?v=44';
+import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=44';
 
 const C = PIRAAT, HOST = 'nabilkasmilive', TESTNAAM = ['Kapitein Krul', 'Rooie Rik', 'Gele Gijs', 'Bolle Bram'];
 export default async function (spel) {
@@ -68,13 +68,22 @@ export default async function (spel) {
   const INTRO = { nr: 0, naam: 'De intro', map: 'intro', wat: 'Alle hens aan dek!' }, soort = nr => nr ? RONDES[nr - 1] : INTRO, rust = ms => new Promise(ok => setTimeout(ok, ms));
   let nu = null, wisselNr = 0, uitslagT = 0, wachtEven = false, doorRest = null; const wachtend = {}, potten = {};      // nu = de ronde in beeld, wachtend = de rondes die al geladen zijn
   window.PIRATENPOT = q => potten[new URLSearchParams(q).get('ronde')] || null;      // elke ronde krijgt zijn eigen nummer, maar altijd de namen, stand en telefoons van nu
+  /* Ligt er een ander venster over het spelscherm heen, dan zet de browser het tekenen stil en zou het spel voor iedereen bevriezen. Een klokje buiten beeld neemt het dan over. */
+  const lussen = new Set(), stootAan = () => { for (const l of lussen) l(); };
+  try { const k = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); k.onmessage = stootAan; } catch { setInterval(stootAan, 50); }
   const venster = () => { try { return nu?.f.contentWindow || null; } catch { return null; } };
   hostvenster.metKind(() => venster()?.PIRATENKIND || null);
   function maakRonde(nr) {
     const r = soort(nr), f = maak('iframe'), fr = { nr, f, ok: false, rij: [], houd: true, t: Date.now() }; potten[nr] = Object.assign(Object.create(POT), { ronde: nr }); werkPot();
-    f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.className = 'straks'; f.src = `${r.map}/index.html?ronde=${nr}&v=43`;
+    f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.className = 'straks'; f.src = `${r.map}/index.html?ronde=${nr}&v=44`;
     f.addEventListener('load', () => {
-      const w = f.contentWindow, raf = fr.raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = g => fr.ok && fr.houd ? (fr.rij.push(g), 0) : raf(g);      // staat hij nog klaar, dan tekent hij niet en kost hij niks
+      const w = f.contentWindow, echt = w.requestAnimationFrame.bind(w), rij = new Map(); let nr = 0, wacht = false, laatst = 0, hulp = false;
+      const leeg = t => { laatst = performance.now(); const l = [...rij.values()]; rij.clear(); for (const g of l) try { g(t); } catch (e) { console.error(e); } }, doe = t => { wacht = hulp = false; leeg(t); };
+      const raf = fr.raf = g => { rij.set(++nr, g); if (!wacht) { wacht = true; echt(doe); } return nr; }; w.cancelAnimationFrame = n => rij.delete(n);
+      fr.stoot = () => { if (rij.size && !(fr.ok && fr.houd) && performance.now() - laatst > (hulp ? 45 : 200)) { hulp = true; try { leeg(w.performance.now()); } catch { } }
+        if (nu !== fr || laadt || !fr.ok || fr.houd) return; if (!rij.size && performance.now() - laatst > 4000) zeg('Deze ronde staat stil. Kies hem opnieuw bij Naar een andere ronde.', 2500);
+        if (filmT && Date.now() - filmT.e > 20000) { filmT.e = Date.now(); try { w.document.getElementById('sla').click(); } catch { } } }; lussen.add(fr.stoot);      // een filmpje dat blijft hangen slaan we over
+      w.requestAnimationFrame = g => fr.ok && fr.houd ? (fr.rij.push(g), 0) : raf(g);      // staat hij nog klaar, dan tekent hij niet en kost hij niks
       w.addEventListener('piratenruzie:einde', e => { if (nu === fr) einde(e.detail); }); w.addEventListener('piratenruzie:introklaar', () => { if (nu === fr) naar(1); });
       w.addEventListener('piratenruzie:mic', e => { if (nu !== fr) return; micAan = [0, 1, 2, 3].map(i => e.detail.aan[i] !== false); mengen(); });
       new w.MutationObserver(l => { if (nu === fr) for (const m of l) for (const e of m.addedNodes) if (e.classList?.contains('strip')) roep(e); }).observe(w.document.body, { subtree: true, childList: true });
@@ -82,7 +91,7 @@ export default async function (spel) {
     fr.klaar = new Promise(ok => { const kijk = () => { if (!f.isConnected && Date.now() - fr.t > 1000) return; const w = f.contentWindow; if (!fr.raf || !w?.RONDE || !w.document.body || w.document.body.classList.contains('laadt')) return setTimeout(kijk, 80); setTimeout(() => { fr.ok = true; ok(fr); }, 200); }; kijk(); });
     id('ronde').append(f); return fr;
   }
-  function weg(fr) { if (!fr) return; try { const d = fr.f.contentWindow.RONDE?.doek; (d?.getContext('webgl2') || d?.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { } fr.f.src = 'about:blank'; fr.f.remove(); }
+  function weg(fr) { if (!fr) return; lussen.delete(fr.stoot); try { const d = fr.f.contentWindow.RONDE?.doek; (d?.getContext('webgl2') || d?.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { } fr.f.src = 'about:blank'; fr.f.remove(); }
   const klaarzetten = (...nrs) => { for (const k in wachtend) if (!nrs.includes(+k)) { weg(wachtend[k]); delete wachtend[k]; } for (const nr of nrs) wachtend[nr] ||= maakRonde(nr); };
   const hierna = () => RONDES.find(r => r.nr > (bezig?.nr || 0) && !G.uit[r.nr]) || volgende();
   const vast = async () => { const mijn = wisselNr; if (Object.keys(G.uit).length) return klaarzetten(...(volgende() ? [volgende().nr] : [])); klaarzetten(0); await wachtend[0].klaar; if (mijn === wisselNr && !bezig) klaarzetten(0, 1); };      // in de wachtkamer: de intro en ronde 1 alvast laden
@@ -97,8 +106,8 @@ export default async function (spel) {
     const traag = setTimeout(() => { if (mijn !== wisselNr) return; if (!nr) return naar(1); zeg('Deze ronde laadt niet. Klik op Ronde overslaan, of op Terug naar de wachtkamer en probeer het nog eens. Helpt dat niet: ververs het spelscherm, en gebruik Chrome op een computer met hardwareversnelling aan.', 60000); }, nr ? 25000 : 12000);
     await Promise.all([rust(nr > 1 ? 1250 : 500), fr.klaar]); clearTimeout(traag); if (mijn !== wisselNr) return;
     delete wachtend[nr]; nu = fr; weg(eerst); fr.f.className = ''; id('ronde').className = 'aan'; document.body.classList.remove('start'); gegeven = {}; micAan = [true, true, true, true]; werkPot(); POT.ronde = nr; fr.houd = false; fr.rij.splice(0).forEach(g => fr.raf(g));
-    const w = venster(); try { w.PIRATENKIND?.open(hostvenster.open); } catch { } laadt = 0; mengen(); try { w.RONDE.begin(true); } catch (e) { console.error(e); zeg('Deze ronde start niet vanzelf. Klik op Spelen.', 20000); } cams();
-    const lus = () => { if (nu !== fr) return; if (!golfOp) tekenBeeld(); fr.raf(lus); }; fr.raf(lus); golfOpen(); try { fr.f.focus(); } catch { } teken(); if (!nr) klaarzetten(1);
+    const w = venster(); try { w.PIRATENKIND?.open(hostvenster.open); } catch { } laadt = 0; filmT = null; mengen(); try { w.RONDE.begin(true); } catch (e) { console.error(e); zeg('Deze ronde start niet vanzelf. Klik op Spelen.', 20000); } cams();
+    golfOpen(); try { fr.f.focus(); } catch { } teken(); if (!nr) klaarzetten(1);
   }
   function einde(u) { // de ronde is klaar. Speelt Nabil hem nog een keer, dan telt de laatste uitslag
     if (!bezig || u.ronde !== bezig.nr) return; klaar = true; if (u.ronde === 6) G.win = u.winnaar; G.uit = { ...G.uit, [u.ronde]: { winnaar: u.winnaar, punten: [...u.punten], score: [...u.score] } }; bewaar(); teken();
@@ -112,12 +121,8 @@ export default async function (spel) {
   }, 200);
   function naarBord() { wisselNr++; stopDoor(); const oud = nu; nu = null; bezig = null; klaar = false; laadt = 0; micAan = [true, true, true, true]; weg(oud); id('ronde').className = ''; if (golfE.className === 'dicht') golfOpen(); document.body.classList.add('start'); POT.ronde = 0; werkPot(); mengen(); teken(); vast(); }
 
-  /* het beeld voor de telefoons: precies wat de stream ziet (beeld.js) */
-  const beeld = maakBeeld(); let beeldT = 0, kijkt = false;
-  function tekenBeeld() { const t = performance.now(); if (!kijkt || t - beeldT < 30) return; beeldT = t; if (golfOp) return beeld.teken(golfE, [golfE], true); const R = venster()?.RONDE; if (!R?.doek) return; try { beeld.teken(R.doek, [...R.doek.ownerDocument.querySelectorAll(R.lagen)], R.heel); } catch (e) { console.warn('Beeld:', e); } }
-  { const lus = () => { if (golfOp) tekenBeeld(); requestAnimationFrame(lus); }; requestAnimationFrame(lus); }
   /* een kreet over de camera's heen (Goed!, Betrapt!): ook op de telefoons van wie nu de camera's ziet */
-  function roep(e) { const x = e.firstChild?.textContent || e.textContent; if (x) G.stoel.forEach(p => { if (p && schermen[p.uid] && !schermen[p.uid].beeld) zend(lijn(p), { t: 'roep', x, mis: e.classList.contains('mis') ? 1 : 0 }); }); }
+  function roep(e) { const x = e.firstChild?.textContent || e.textContent; if (x) G.stoel.forEach(p => { if (p && schermen[p.uid] && !schermen[p.uid].vol) zend(lijn(p), { t: 'roep', x, mis: e.classList.contains('mis') ? 1 : 0 }); }); }
 
   /* ---------- het hostvenster ---------- */
   let zegT; const zeg = (t, duur = 9000) => { zegOp(id('rZeg'), t); zie(id('rZeg'), !!t); clearTimeout(zegT); if (t) zegT = setTimeout(() => zeg(''), duur); };
@@ -155,24 +160,26 @@ export default async function (spel) {
   id('rHussel').onclick = () => { const a = G.stoel; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } na_(); };
   const testers = () => { G.stoel.forEach((p, i) => { if (!p) { const vrij = TESTNAAM.filter(n => !G.stoel.some(q => q?.naam === n)); G.stoel[i] = { uid: 'test' + Math.random().toString(36).slice(2, 8), naam: vrij.includes(TESTNAAM[i]) ? TESTNAAM[i] : vrij[0], test: true }; } }); na_(); }; id('rTest').onclick = testers;
   /* een testspeler kun je zelf spelen in een los venster (test.js), zonder camera. Zo test je alle telefoonschermen in je eentje. */
-  const test = {}; try { const k = new BroadcastChannel('piratenruzie-test'); k.onmessage = ({ data: m }) => { if (!m || m.naar !== 'host') return; const p = G.stoel[m.plek]; if (!p?.test) return m.t === 'hoi' && k.postMessage({ naar: m.plek, t: 'weg' }); const c = test[p.uid] ||= { open: false, send: b => k.postMessage({ ...b, naar: stoelVan(p.uid) }) }; if (m.t === 'dag') { c.open = false; delete schermen[p.uid]; return teken(); } c.seen = Date.now(); if (!c.open) { c.open = true; delete schermen[p.uid]; teken(); } if (m.t !== 'hoi') bericht(c, m, m.plek); }; setInterval(() => { for (const u in test) if (test[u].open && Date.now() - test[u].seen > 6000) { test[u].open = false; delete schermen[u]; teken(); } }, 2000); } catch { }
+  const test = {}; try { const k = new BroadcastChannel('piratenruzie-test'); k.onmessage = ({ data: m }) => { if (!m || m.naar !== 'host') return; const p = G.stoel[m.plek]; if (!p?.test) return m.t === 'hoi' && k.postMessage({ naar: m.plek, t: 'weg' }); const c = test[p.uid] ||= { open: false, send: b => k.postMessage({ ...b, naar: stoelVan(p.uid) }) }; if (m.t === 'dag') { c.open = false; delete schermen[p.uid]; return teken(); } c.seen = Date.now(); if (!c.open) { c.open = true; c.baan = null; delete schermen[p.uid]; teken(); } if (m.t !== 'hoi') bericht(c, m, m.plek); }; setInterval(() => { for (const u in test) if (test[u].open && Date.now() - test[u].seen > 6000) { test[u].open = false; delete schermen[u]; teken(); } }, 2000); } catch { }
 
   /* ---------- wat elke speler op zijn telefoon ziet ---------- */
-  const schermen = {}; let mozSpoor = null;
+  const schermen = {}; let mozSpoor = null, filmT = null;      // filmT = welk filmpje er nu loopt en wanneer het begon
+  const filmVan = n => { if (filmT?.n !== n) filmT = { n, e: Date.now() }; return { ...filmT }; };
   function schermVan(i) {
-    const t = i >> 1, maatje = naam(i ^ 1); let s = null; if (bezig && laadt) return { beeld: true, film: 1, kop: bezig.naam, sub: '' }; if (bezig) { try { s = venster()?.RONDE?.scherm(i) || null; } catch (e) { console.warn('Scherm:', e); } }
-    if (s) return s; if (bezig?.nr && klaar && G.uit[bezig.nr]) { const u = G.uit[bezig.nr], n = u.punten[t]; if (bezig.nr < 6) return { beeld: true, feest: +(u.winnaar === t), kop: u.winnaar === null ? 'Gelijkspel!' : u.winnaar === t ? 'Jullie winnen deze ronde!' : `${TEAM[u.winnaar]} winnen deze ronde`, sub: `${n} ${n === 1 ? 'kokosnoot' : 'kokosnoten'} erbij. Hierna: ${hierna()?.naam || ''}.` }; } if (G.win !== null) return { kop: G.win === t ? 'Jullie winnen!' : `${TEAM[G.win]} winnen`, sub: G.win === t ? 'De zee is van jullie.' : 'Volgende keer beter.', feest: +(G.win === t) };
-    if (bezig) return { kop: klaar ? 'Klaar!' : bezig.naam, sub: klaar ? 'Nabil gaat zo verder.' : bezig.wat }; const v = volgende(); return { kop: `Je zit bij ${TEAM[t]}`, sub: `Je maatje is ${maatje}. ${Object.keys(G.uit).length ? `Hierna: ${v?.naam || ''}.` : 'Nabil begint zo.'}` };
+    const t = i >> 1, maatje = naam(i ^ 1); let s = null; if (bezig && laadt) return { golf: { nr: bezig.nr, naam: bezig.naam } }; if (bezig) { try { s = venster()?.RONDE?.scherm(i) || null; } catch (e) { console.warn('Scherm:', e); } }
+    if (s?.film) return { film: filmVan(s.film === 1 ? 'intro' : s.film) }; if (s) return s; if (bezig?.nr && klaar && G.uit[bezig.nr]) { const u = G.uit[bezig.nr]; if (bezig.nr < 6) return { uit: { win: u.winnaar, noten: u.punten, na: hierna()?.naam || '', nr: hierna()?.nr || 0 } }; } if (G.win !== null) return { uit: { win: G.win, eind: 1 } };
+    if (bezig) return { kop: klaar ? 'Klaar!' : bezig.naam, sub: klaar ? 'Nabil gaat zo verder.' : bezig.wat }; const v = volgende(); return { lobby: 1, kop: `Je zit bij ${TEAM[t]}`, sub: G.stoel[i ^ 1] ? `Samen met ${maatje}. ${Object.keys(G.uit).length ? `Hierna: ${v?.naam || ''}.` : 'Nabil begint zo!'}` : 'We zoeken nog een maatje voor je.' };
   }
   const groot = () => { const w = venster()?.PIRATENWAND; return (w?.groot || []).filter(q => typeof q === 'number').slice(0, 2); };
   function stuur() { // hooguit tien keer per seconde, en alleen als er iets anders is
-    const g = groot(), algemeen = { namen: POT.namen, stand: POT.stand, ronde: bezig?.naam || '', groot: g, uit: [0, 1, 2, 3].filter(i => !levend(i)), nabilStil: ikStil }; { const R = bezig && !laadt ? venster()?.RONDE : null; if (R?.klap != null) algemeen.klap = R.klap; if (R?.aura) algemeen.aura = R.aura; } const S_ = G.stoel.map((p, i) => p && lijn(p)?.open ? schermVan(i) : null); kijkt = S_.some(s => s?.beeld);
+    const g = groot(), algemeen = { namen: POT.namen, stand: POT.stand, ronde: bezig?.naam || '', groot: g, uit: [0, 1, 2, 3].filter(i => !levend(i)), nabilStil: ikStil }; { const R = bezig && !laadt ? venster()?.RONDE : null; if (R?.klap != null) algemeen.klap = R.klap; if (R?.aura) algemeen.aura = R.aura; } const S_ = G.stoel.map((p, i) => p && lijn(p)?.open ? schermVan(i) : null); if (!S_.some(s => s?.film)) filmT = null; const baan = (() => { try { return bezig && !laadt && venster()?.RONDE?.vast || null; } catch { return null; } })();
     G.stoel.forEach((p, i) => {
-      const c = p && lijn(p), s = S_[i]; if (!c?.open || !s) return; const k = s.klok; let kl = null; if (k) { const e = Date.now() + k.r * 1000, o = schermen[p.uid]?.kl; kl = { e: o && !k.stil && !o.stil && o.van === k.van && Math.abs(o.e - e) < 350 ? o.e : e, van: k.van, stil: k.stil ? k.r : 0 }; }
-      const m = { t: 'S', ik: i, s: { ...s, klok: kl }, v: { ...algemeen, mic: hoorbaar(i) } }, js = JSON.stringify(m); if (schermen[p.uid]?.js === js) return; schermen[p.uid] = { js, kl, beeld: !!s.beeld }; c.send(JSON.parse(js)); /* een lijst uit het iframe kent PeerJS niet, een verse kopie wel */ const r = R[p.uid]; if (r) spoorVoor(r, !s.beeld && kijkt);
+      const c = p && lijn(p), s = S_[i]; if (!c?.open || !s) return; if (s.vaart && baan && s.vaart.id === baan.id && c.baan !== baan.id) { c.baan = baan.id; c.send(JSON.parse(JSON.stringify({ t: 'vast', d: baan }))); } const k = s.klok; let kl = null; if (k) { const e = Date.now() + k.r * 1000, o = schermen[p.uid]?.kl; kl = { e: o && !k.stil && !o.stil && o.van === k.van && Math.abs(o.e - e) < 350 ? o.e : e, van: k.van, stil: k.stil ? k.r : 0 }; }
+      const m = { t: 'S', ik: i, s: { ...s, klok: kl }, v: { ...algemeen, mic: hoorbaar(i) } }, js = JSON.stringify(m); if (schermen[p.uid]?.js === js) return; schermen[p.uid] = { js, kl, vol: !!(s.film || s.uit || s.golf || s.zee || s.pap || s.lobby) }; c.send(JSON.parse(js)); /* een lijst uit het iframe kent PeerJS niet, een verse kopie wel */
     });
   }
   setInterval(() => { stuur(); if (mozSpoor) beeldMaat(); }, 100);
+  let hulpNr = 0, dicht = 0; lussen.add(() => { if (!document.hidden) { dicht = 0; return; } dicht ||= Date.now(); if (++hulpNr % 2) return; stuur(); if (mozSpoor) moz.teken(); if (bezig && Date.now() - dicht > 1500) zeg('Je spelscherm is bedekt of geminimaliseerd. Zet het vrij, anders staat het beeld op je stream stil.', 2500); });
   function bericht(c, m, i) {
     if (m.t === 'klok') return zend(c, { t: 'klok', a: m.a, b: Date.now() });
     if (m.t === 'doe' && typeof m.w === 'string' && bezig && !laadt) { const later = Number.isFinite(m.op) ? klem((Date.now() - m.op) / 1000, 0, .4) : 0; try { venster()?.RONDE?.doe(i, m.w.slice(0, 12), typeof m.x === 'string' ? m.x.slice(0, 60) : m.x, later); } catch (e) { console.warn('Zet:', e); } stuur(); }
@@ -210,18 +217,15 @@ export default async function (spel) {
   }
   setInterval(() => { const nu = Date.now(); for (const x of wacht) { zend(x.conn, { t: 'hi' }); if (nu - (x.conn.seen || nu) > 75000) x.conn.close(); } for (const p of G.stoel) { const c = p && !p.test && R[p.uid]?.conn; if (c) { zend(c, { t: 'hi' }); if (nu - (c.seen || nu) > 20000) c.close(); } } }, 4000);
 
-  /* ---------- beeld naar de telefoons: alle camera's in één beeld (mozaiek.js), en het spel zelf als dat mag ---------- */
-  const zwart = (() => { const d = maak('canvas'); d.width = 64; d.height = 36; const x = d.getContext('2d'); setInterval(() => { x.fillStyle = x.fillStyle === '#000000' ? '#000001' : '#000000'; x.fillRect(0, 0, 64, 36); }, 1000); x.fillRect(0, 0, 64, 36); return d.captureStream(1).getVideoTracks()[0]; })();
+  /* ---------- beeld naar de telefoons: alle camera's in één beeld (mozaiek.js) ---------- */
   const moz = maakMozaiek(() => ({ ids: [...(stream?.getVideoTracks().length ? [0] : []), ...[1, 2, 3, 4].filter(n => levend(n - 1))], groot: groot().map(i => i + 1).filter(n => levend(n - 1)), rustig: false, video: n => vakken[n ? n - 1 : 'host'].v }), () => G.stoel.forEach(p => p && zend(R[p.uid]?.conn, moz.stand())));
-  /* wie het spel niet mag zien terwijl anderen wel kijken (de blinde stuurman) krijgt het ook niet toegestuurd */
-  function spoorVoor(r, geheim) { const pc = r.call?.peerConnection; if (!pc) return; const s = pc.getTransceivers().filter(t => t.receiver.track.kind === 'video')[1]?.sender; if (!s) return; const w = geheim ? zwart : beeld.spoor(); if (s.track === w || r.ruilt) return; r.ruilt = true; s.replaceTrack(w).then(() => { r.uk = ''; maten(); }).catch(e => console.warn('Beeld:', e)).finally(() => { r.ruilt = false; }); }
   const TRAP = [[1, 1], [.6, .75], [.35, .5], [.18, .34]], schaal = ([k, h], n) => [Math.round(k * TRAP[n || 0][0]), Math.round(h * TRAP[n || 0][1])];
-  function maten() { for (const p of G.stoel) { const r = p && R[p.uid], pc = r?.call?.peerConnection; if (pc?.connectionState !== 'connected') continue; const m = [schaal(C.terug, r.niv), schaal(C.spel, r.niv)], k = m.join(); if (r.uk !== k) { r.uk = k; begrens(pc, m); } } }
+  function maten() { for (const p of G.stoel) { const r = p && R[p.uid], pc = r?.call?.peerConnection; if (pc?.connectionState !== 'connected') continue; const m = [schaal(C.terug, r.niv)], k = m.join(); if (r.uk !== k) { r.uk = k; begrens(pc, m); } } }
   const maat = (r, i) => schaal(groot().includes(i) ? C.groot : C.beeld, r?.niv);
   function beeldMaat() { G.stoel.forEach((p, i) => { const r = p && R[p.uid]; if (!r?.conn?.open) return; const m = maat(r, i), k = m.join(); if (r.mk !== k) { r.mk = k; zend(r.conn, { t: 'maat', m }); } }); }
   function bel(uid) {
     const r = R[uid]; if (!r?.conn || !peer || !ac) return; r.call?.close(); r.uitg ||= ac.createMediaStreamDestination(); mozSpoor = moz.spoor();
-    const c = r.call = peer.call(r.conn.peer, new MediaStream([r.uitg.stream.getAudioTracks()[0], mozSpoor, zwart]), { metadata: { maat: maat(r, stoelVan(uid)) } }); r.mk = null; r.uk = ''; r.net = null; r.belT = Date.now(); if (!c) return;
+    const c = r.call = peer.call(r.conn.peer, new MediaStream([r.uitg.stream.getAudioTracks()[0], mozSpoor]), { metadata: { maat: maat(r, stoelVan(uid)) } }); r.mk = null; r.uk = ''; r.net = null; r.belT = Date.now(); if (!c) return;
     const pc = c.peerConnection; pc.addEventListener('connectionstatechange', () => { if (r.call !== c) return; const t = pc.connectionState; if (t === 'connected') { r.uk = ''; maten(); delete schermen[uid]; } if (t === 'failed' || t === 'disconnected') { log(uid, 'beeld ' + t); setTimeout(() => { if (r.call === c && r.conn && pc.connectionState !== 'connected') bel(uid); }, t === 'failed' ? 800 : 6000); } });
     c.on('stream', s => { if (r.call !== c || r.stream === s) return; r.stream = s; mengen(); teken(); }); mengen();
   }
@@ -251,7 +255,7 @@ export default async function (spel) {
   /* ---------- openen ---------- */
   const toon = w => { for (const x of ['laden', 'ipKeus', 'klaarK']) id(x).hidden = x !== w; };
   addEventListener('pointerdown', wek); const open_ = () => { document.body.classList.add('start'); id('open').hidden = true; id('schip').hidden = id('regie').hidden = false; teken(); vast(); };
-  window.PIRAAT_HOST = { G, POT, naar, naarBord, beeld, get nu() { return nu; }, get laadt() { return laadt; }, get wachtend() { return wachtend; }, venster, testers, teken, R, get wacht() { return wacht; }, zitten, get ac() { return ac; }, moz, hoorbaar };
+  window.PIRAAT_HOST = { G, POT, naar, naarBord, get nu() { return nu; }, get laadt() { return laadt; }, get wachtend() { return wachtend; }, venster, testers, teken, R, get wacht() { return wacht; }, zitten, get ac() { return ac; }, moz, hoorbaar };
   await new Promise(ok => { toon('klaarK'); id('kOpen').focus(); id('klaarK').onsubmit = e => { e.preventDefault(); wek(); if (!hostvenster.toon()) zeg('Je browser hield het hostvenster tegen. Sta pop-ups toe voor deze site, of klik op Hostvenster.', 20000); ok(); }; });
   if (DEMO) { st('stNet', 'Proefversie, zonder spelers van buiten'); open_(); if (!G.stoel.some(Boolean)) testers(); return; }
   toon('laden'); const inst = await spel.leesInstelling('turn').catch(() => null), turns = inst?.lijst || (inst?.tn && inst.tu ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu }] : []);

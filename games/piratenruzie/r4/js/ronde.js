@@ -3,7 +3,7 @@
 //
 // Fases:  klaar (wissel van speler) -> tel (3-2-1) -> speel <-> reactie (afgedrukt: welk woord?) -> op (beurt voorbij) -> klaar ... -> uit
 // Een woord is open, goed of fout.
-import { kaarten } from './kaarten.js?v=43';
+import { kaarten } from './kaarten.js?v=44';
 
 export const maatjeVan = p => p ^ 1, teamVan = p => p >> 1;
 const TEL = 2700, REACTIE = 1300;

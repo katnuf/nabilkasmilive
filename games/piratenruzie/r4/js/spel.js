@@ -1,14 +1,14 @@
 // Ronde 4, Het verboden woord: scherm, geluid en het verloop. Spelregels staan in ronde.js, de kaarten in kaarten.js.
-import { Toneel } from './toneel.js?v=43';
-import { film } from './film.js?v=43';
-import { Ronde } from './ronde.js?v=43';
-import { maakHost, UITSLAG } from './host.js?v=43';
-import { WOORDEN } from './kaarten.js?v=43';
-import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=43';
-import { cameras } from '../../basis/camera.js?v=43';
-import { Spelers } from '../../basis/spelers.js?v=43';
-import * as geluid from '../../basis/geluid.js?v=43';
-import { V3 } from '../../basis/wereld.js?v=43';
+import { Toneel } from './toneel.js?v=44';
+import { film } from './film.js?v=44';
+import { Ronde } from './ronde.js?v=44';
+import { maakHost, UITSLAG } from './host.js?v=44';
+import { WOORDEN } from './kaarten.js?v=44';
+import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=44';
+import { cameras } from '../../basis/camera.js?v=44';
+import { Spelers } from '../../basis/spelers.js?v=44';
+import * as geluid from '../../basis/geluid.js?v=44';
+import { V3 } from '../../basis/wereld.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body, speel = geluid.speel;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
@@ -154,14 +154,15 @@ globalThis.RONDE = {
   doek: $('#doek'), begin(film) { STANDAARD.namen = begin().namen; inst.namen = [...STANDAARD.namen]; toonInst(); ga(film); }, get klap() { return ronde && ronde.s.fase === 'reactie' && fase !== 'film' ? ronde.speler : null; },
   get klaar() { return fase === 'uit'; }, get heel() { return fase === 'film' || fase === 'uit'; }, get lagen() { return fase === 'uit' ? '#einde' : '#scherm>.ballon,#scherm>.strip,#rondetitel'; },
   scherm(n) {
-    if (fase === 'film') return { beeld: true, film: 1, kop: 'Het verboden woord', sub: '' }; if (!ronde || ['menu', 'uit'].includes(fase)) return null; const r = ronde, s = r.s, p = r.speler, m = r.maatje, wij = n >> 1 === r.team;
+    if (fase === 'film') return { beeld: true, film: 'r4', kop: '' }; if (!ronde || ['menu', 'uit'].includes(fase)) return null; const r = ronde, s = r.s, p = r.speler, m = r.maatje, wij = n >> 1 === r.team;
     if (s.pauze) return { kop: 'Pauze', sub: 'De klok staat stil.' }; const klok = s.fase === 'speel' ? { r: s.over / 1000, van: inst.tijd } : undefined, lijst = r.kaart.map((w, k) => ({ x: w.woord, st: w.st, k }));
-    if (s.fase === 'klaar') return { kop: n === p ? 'Jij legt uit' : n === m ? 'Jij gaat raden' : 'Let goed op', sub: n === p ? `${naam(m)} raadt. Zeg nooit het woord zelf!` : n === m ? `${naam(p)} legt 5 woorden uit` : inst.afdrukken ? `Zegt ${naam(p)} het woord zelf? Druk dan af!` : '' };
-    if (s.fase === 'tel') return { kop: 'Klaar?', sub: n === m ? 'Luister en roep maar raak' : 'De woorden komen eraan' };
-    if (s.fase === 'op') return { kop: `${r.kaart.filter(w => w.st === 'goed').length} van de 5`, lijst: lijst.map(({ x, st }) => ({ x, st })), sub: `${naam(p)} en ${naam(m)}` };
-    if (n === m) return s.fase === 'reactie' ? { kop: 'Afgedrukt!', sub: 'Dat woord telt niet meer.' } : { kop: 'Roep maar raak!', sub: `${naam(p)} legt uit`, klok };
-    if (n === p) return { kop: s.fase === 'reactie' ? 'Afgedrukt! Mond dicht!' : 'Leg uit', lijst: lijst.map(l => ({ ...l, k: s.fase === 'speel' ? 'woord' : undefined, v: l.k })), sub: s.fase === 'speel' ? `Tik op een woord als ${naam(m)} het raadt` : '', klok };
-    return { kop: s.fase === 'reactie' ? 'Afgedrukt!' : `Zegt ${naam(p)} het woord zelf?`, lijst: lijst.map(({ x, st }) => ({ x, st })), knop: inst.afdrukken ? [{ k: 'afdruk', x: 'Afdrukken!', kl: 'alarm', uit: s.fase !== 'speel' }] : undefined, klok };
+    const rol = n === p ? 'Jij legt uit' : n === m ? 'Jij raadt' : 'Let goed op', aan = 1;
+    if (s.fase === 'klaar') return { rol, aan, kop: n === p ? 'Zeg nooit het woord zelf!' : n === m ? `${naam(p)} legt 5 woorden uit` : `Zegt ${naam(p)} het woord zelf?`, sub: n === p ? `${naam(m)} raadt.` : n === m ? 'Roep maar raak.' : inst.afdrukken ? 'Druk dan meteen af!' : '' };
+    if (s.fase === 'tel') return { rol, aan, kop: 'Klaar?', sub: n === m ? 'Luister en roep maar raak' : 'De woorden komen eraan' };
+    if (s.fase === 'op') return { rol: 'Tijd!', kop: `${r.kaart.filter(w => w.st === 'goed').length} van de 5`, lijst: lijst.map(({ x, st }) => ({ x, st })), sub: `${naam(p)} en ${naam(m)}` };
+    if (n === m) return s.fase === 'reactie' ? { rol, aan, kop: 'Afgedrukt!', sub: 'Dat woord telt niet meer.' } : { rol, aan, kop: 'Roep maar raak!', sub: '', klok };
+    if (n === p) return { rol, aan, kop: s.fase === 'reactie' ? 'Afgedrukt! Mond dicht!' : '', lijst: lijst.map(l => ({ ...l, k: s.fase === 'speel' ? 'woord' : undefined, v: l.k })), sub: s.fase === 'speel' ? `Tik op een woord als ${naam(m)} het raadt` : '', klok };
+    return { rol, aan, kop: s.fase === 'reactie' ? 'Afgedrukt!' : `Zegt ${naam(p)} het woord zelf?`, lijst: lijst.map(({ x, st }) => ({ x, st })), knop: inst.afdrukken ? [{ k: 'afdruk', x: 'Afdrukken!', kl: 'alarm', uit: s.fase !== 'speel' }] : undefined, klok };
   },
   doe(n, wat, x) { if (!ronde) return; if (wat === 'woord' && n === ronde.speler && ronde.s.fase === 'speel') stuur('woord', x | 0); if (wat === 'afdruk' && n >> 1 !== ronde.team) stuur('afdruk'); },
 };

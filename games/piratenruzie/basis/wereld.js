@@ -1,6 +1,6 @@
 // De wereld: beeld, lucht, zee, licht, spetters en rook.
-import * as T from './three.js?v=43';
-import { lijst, data } from './modellen.js?v=43';
+import * as T from './three.js?v=44';
+import { lijst, data } from './modellen.js?v=44';
 
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
@@ -199,7 +199,7 @@ export class Wereld {
     const wu = tijd.nu - this.wuif; this.palm.rotation.set(.015 * Math.sin(tijd.nu * 1.1), 0, .02 * Math.sin(tijd.nu * .9) + (wu < 3 ? .2 * Math.sin(wu * 11) * Math.exp(-wu * 1.9) : 0));
     this.spetters(dt); const vc = (this.split && this.split[0]) || this.cam; this.vul.intensity = lerp(this.vul.intensity, this.gezichtslicht * 1.9, .25); this.vul.position.copy(vc.position).add(this._v || V3()); if (this.split) this.vul.position.set(0, 4, 40); this.vul.target.position.copy(this.vul.position).add(this.split ? V3(0, 0, -10) : this.cam.getWorldDirection(V3()));
     const s = this.schok; this.schok = Math.max(0, s - dt * 1.6); let ox = 0, oy = 0; if (s > 0) { const q = s * s * .55; ox = Math.sin(tijd.nu * 71) * q; oy = Math.sin(tijd.nu * 93) * q; this.cam.position.x += ox; this.cam.position.y += oy; this.cam.updateMatrixWorld(); }
-    if (this.split) { const h = Math.floor(this.w / 2); this.r.setScissorTest(true); this.split.forEach((c, i) => { this.lucht.position.copy(c.position); this.r.setViewport(i * h, 0, i ? this.w - h : h, this.h); this.r.setScissor(i * h, 0, i ? this.w - h : h, this.h); this.r.render(this.scene, c); }); this.r.setScissorTest(false); this.r.setViewport(0, 0, this.w, this.h); }
+    if (this.split) { const h = Math.floor(this.w / 2), hh = Math.floor(this.h / 2); this.r.setScissorTest(true); if (this.w < this.h * .75) { this.split.forEach((c, i) => { const y = i ? 0 : this.h - hh, z = i ? this.h - hh : hh; this.lucht.position.copy(c.position); this.r.setViewport(0, y, this.w, z); this.r.setScissor(0, y, this.w, z); this.r.render(this.scene, c); }); } else this.split.forEach((c, i) => { this.lucht.position.copy(c.position); this.r.setViewport(i * h, 0, i ? this.w - h : h, this.h); this.r.setScissor(i * h, 0, i ? this.w - h : h, this.h); this.r.render(this.scene, c); }); this.r.setScissorTest(false); this.r.setViewport(0, 0, this.w, this.h); }
     else this.r.render(this.scene, this.cam);
     if (s > 0) { this.cam.position.x -= ox; this.cam.position.y -= oy; }
   }

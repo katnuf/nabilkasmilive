@@ -1,8 +1,8 @@
 // De korte animatie: een piraat krijgt twee ooglapjes en mag meteen aan het stuur.
-import { V3, tijd, lerp, zacht, uitrol, veer, klem, rnd } from '../../basis/wereld.js?v=43';
-import { KLEUR } from '../../basis/boot.js?v=43';
-import { speel } from '../../basis/geluid.js?v=43';
-import { lapje, lapjesAf, zetNeer, houVast } from './dingen.js?v=43';
+import { V3, tijd, lerp, zacht, uitrol, veer, klem, rnd } from '../../basis/wereld.js?v=44';
+import { KLEUR } from '../../basis/boot.js?v=44';
+import { speel } from '../../basis/geluid.js?v=44';
+import { lapje, lapjesAf, zetNeer, houVast } from './dingen.js?v=44';
 
 const VAART = 1.9, KLAP = 2.4;        // vanaf hier vaart de boot, en dan ligt hij tegen de rots
 export class Film {
@@ -28,8 +28,8 @@ export class Film {
     b.update(dt); if (T > VAART) houVast(p, b.wiel.wiel.rotation.x); b.g.updateMatrixWorld(true); this.spoor?.update(dt, b.x - 3.9 * Math.cos(b.draai), b.z + 3.9 * Math.sin(b.draai), b.draai, v);
     if (v > 5 && Math.random() < dt * 40) w.deeltje('nat', { x: b.x + 4 * Math.cos(b.draai), y: .4, z: b.z - 4 * Math.sin(b.draai) + rnd(-.8, .8), vx: rnd(1, 4), vy: rnd(2, 4.5), vz: rnd(-3, 3), r: rnd(.06, .16), l: .8, water: 1 });
     /* camera */
-    let van, naar; const fov = 32; const L = (x, y, z) => V3(b.x + x, b.i.dek + y, b.z + z); if (T < VAART) { const u = zacht(T / VAART); van = L(2.6 - u * .9, 2.2, sm ? 9 : 6.4 - u * 1.1); naar = L(sm ? .5 : .75 - u * .5, 1.55, 0); }
-    else { const u = zacht((T - KLAP - .15) / .7); van = V3(lerp(-3, -4.6, u), lerp(4.6, 4, u), lerp(sm ? 30 : 18, sm ? 15 : 9.5, u)); naar = V3(lerp(-3.4, -4.8, u), lerp(2.8, 3, u), 0); }
+    let van, naar; const fov = c.aspect < .75 ? 2 * Math.atan(Math.tan(16 * Math.PI / 180) * .5625 / c.aspect) * 180 / Math.PI : 32; const L = (x, y, z) => V3(b.x + x, b.i.dek + y, b.z + z); if (T < VAART) { const u = zacht(T / VAART); van = L(2.6 - u * .9, 2.2, sm ? 9 : 6.4 - u * 1.1); naar = L(sm ? .5 : .75 - u * .5, 1.55, 0); if (c.aspect < .75) { van = L(1.5 - u * .7, 2.15, 7.6 - u * .9); naar = L(.12 - u * .3, 1.45, 0); } }
+    else { const u = zacht((T - KLAP - .15) / .7); van = V3(lerp(-3, -4.6, u), lerp(4.6, 4, u), lerp(sm ? 30 : 18, sm ? 15 : 9.5, u)); naar = V3(lerp(-3.4, -4.8, u), lerp(2.8, 3, u), 0); if (c.aspect < .75) { van = V3(lerp(-1.5, -5.2, u), lerp(6.5, 4.6, u), lerp(25, 13.4, u)); naar = V3(lerp(-4.6, -5.6, u), lerp(2.6, 2.1, u), 0); } }
     if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); } c.position.copy(van); c.lookAt(naar);
   }
   stop() { this.uit = true; this.p.forEach(m => m.kijkY = 0); this.titel(false); const b = this.boot; b.rolx = b.rolz = b.til = 0; }

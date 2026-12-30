@@ -1,5 +1,5 @@
 // Telepathie: de vijf camera's groot op een rij (speler 1, 2, host, 3, 4). Het beeld komt uit de gedeelde camera.js.
-import { cameras } from '../../basis/camera.js?v=43';
+import { cameras } from '../../basis/camera.js?v=44';
 const MIC = '<span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="streep" d="M4 3 20 21"/></svg><span></span></span>', knop = w => document.querySelector(`#camerabalk [data-wie="${w}"]`) || document.querySelector(`.kamera[data-wie="${w}"]`);
 export class Vijf {
   constructor(plek, P) {

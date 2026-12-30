@@ -1,6 +1,6 @@
 // De camera: je zegt wat erop moet (punt, breedte, hoogte) en in welk stuk van het scherm, de rest rekent hij uit.
 // Zo klopt hetzelfde shot op pc en telefoon, en blijft er plek vrij voor de borden en knoppen.
-import { V3, lerp } from '../../basis/wereld.js?v=43';
+import { V3, lerp } from '../../basis/wereld.js?v=44';
 const TAN = Math.tan(16 * Math.PI / 180);
 
 export class Camera {

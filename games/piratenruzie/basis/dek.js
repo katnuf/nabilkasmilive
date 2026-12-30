@@ -2,9 +2,9 @@
 //   Dek      met katapult: de finale (en Telepathie)
 //   VrijDek  zonder katapult: alle andere rondes. new VrijDek(w, 'k', 1, 0, { voor: [1.85, .12], mid: [-.52, .2] }) met [x, z] op het dek
 // Bij Dek: één piraat staat voorop op een kistje en wijst, de ander staat midscheeps achter de katapult.
-import * as T from './three.js?v=43';
-import { Boot, SLOOP } from './boot.js?v=43';
-import { V3, deel, tijd, klem, lerp, zacht } from './wereld.js?v=43';
+import * as T from './three.js?v=44';
+import { Boot, SLOOP } from './boot.js?v=44';
+import { V3, deel, tijd, klem, lerp, zacht } from './wereld.js?v=44';
 
 const MAAT = .84, KAT = -.16, MAST = -.35, HOP = .55, REK = 1.12, STAP = .56;
 /* haalt het touw van de mast naar de boeg weg: dat liep dwars door de piraat die voorop staat */

@@ -1,13 +1,13 @@
 // Ronde 2, Tong Verloren: beurten, klok, punten, schermen en de hostbediening.
-import { Wereld, V3, tijd } from '../../basis/wereld.js?v=43';
-import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=43';
-import { plaatjes } from '../../basis/plaatjes.js?v=43';
-import * as G from '../../basis/geluid.js?v=43';
-import { cameras } from '../../basis/camera.js?v=43';
-import { Spelers } from '../../basis/spelers.js?v=43';
-import { Toneel } from './film.js?v=43';
-import { WOORDEN } from './woorden.js?v=43';
-import { wek, extra, extraPauze } from './extra.js?v=43';
+import { Wereld, V3, tijd } from '../../basis/wereld.js?v=44';
+import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=44';
+import { plaatjes } from '../../basis/plaatjes.js?v=44';
+import * as G from '../../basis/geluid.js?v=44';
+import { cameras } from '../../basis/camera.js?v=44';
+import { Spelers } from '../../basis/spelers.js?v=44';
+import { Toneel } from './film.js?v=44';
+import { WOORDEN } from './woorden.js?v=44';
+import { wek, extra, extraPauze } from './extra.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, k = '', x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const body = document.body, lagen = $('#lagen'), schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -69,7 +69,7 @@ function pauze(aan) { if (aan && S.fase === 'speel') { zet('pauze'); T.speelt(sp
 function tijdOm() { G.pauze(false); extraPauze(false); if (S.woord) S.beurten[S.nr].push({ w: S.woord, goed: false, laatste: true }); S.woord = null; S.rest = Math.max(0, S.rest); T.speelt(speler(), false); T.a[speler()].doe('juich', 1.6); T.a[maat()].doe('juich', 1.6); G.speel('tijd'); ui.strip('Tijd!'); zet('uit'); }
 function verder() { if (S.nr < 3) klaarVoor(S.nr + 1); else afsluiten(); }
 function afsluiten() {
-  const sc = [telTeam(0), telTeam(1)], win = sc[0] === sc[1] ? null : sc[0] > sc[1] ? 0 : 1; S.uitslag = einde(2, win, sc); zet('slot'); G.muziek('feest'); T.slot(win, () => { zet('einde'); T.noten(S.uitslag.stand); });
+  const sc = [telTeam(0), telTeam(1)], win = sc[0] === sc[1] ? null : sc[0] > sc[1] ? 0 : 1; S.uitslag = einde(2, win, sc); S.win = win; zet('slot'); G.muziek('feest'); T.slot(win, () => { zet('einde'); T.noten(S.uitslag.stand); });
 }
 function naarMenu() { T.bezig = null; T.speler = null; T.rustig(); T.opkomst(0, true); T.a[0].doe('rust'); ui.titel(false); $('.beurt').classList.remove('aan'); G.pauze(false); extraPauze(false); G.muziek(null); zet('menu'); }
 
@@ -129,16 +129,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 /* ---------- wat elke speler op zijn telefoon ziet ---------- */
 globalThis.RONDE = {
+  proef: T,
   doek: $('#doek'), begin: nieuw,
   get klaar() { return S.fase === 'einde'; }, get heel() { return ['film', 'slot', 'einde'].includes(S.fase); }, get lagen() { return S.fase === 'einde' ? '#einde section' : '#lagen .ballon,#lagen .strip,#rondetitel'; },
   scherm(n) {
-    const f = S.fase; if (!['klaar', 'tel', 'speel', 'pauze', 'uit'].includes(f)) return f === 'slot' || f === 'film' ? { beeld: true, film: 1, kop: 'Tong Verloren', sub: '' } : null;
+    const f = S.fase; if (!['klaar', 'tel', 'speel', 'pauze', 'uit'].includes(f)) return f === 'film' ? { beeld: true, film: 'r2', kop: '' } : f === 'slot' ? { beeld: true, film: 'tong-' + (S.win === null ? 'g' : S.win ? 'b' : 'k'), kop: '' } : null;
     const u = speler(), m = maat(), klok = f === 'speel' ? { r: S.rest, van: inst.tijd } : undefined, team_ = n >> 1 === team();
     if (f === 'pauze') return { kop: 'Pauze', sub: 'De klok staat stil.' };
-    if (f === 'uit') return { kop: `${S.beurten[S.nr].filter(x => x.goed).length} geraden`, lijst: S.beurten[S.nr].map(x => ({ x: x.w, st: x.goed ? 'goed' : 'fout' })), sub: `${naam(u)} en ${naam(m)}` };
-    if (n === u) return f === 'speel' ? { kop: 'Beeld dit uit', groot: S.woord || '', sub: `Je mic staat uit. ${naam(m)} raadt.`, klok, zelf: 1 } : { kop: 'Jij gaat uitbeelden', sub: 'Zet je telefoon rechtop neer, zodat we je goed zien. Je mic gaat vanzelf uit.', zelf: 1 };
-    if (n === m) return f === 'speel' ? { kop: 'Roep wat je ziet!', sub: `${naam(u)} beeldt uit`, klok } : { kop: 'Jij gaat raden', sub: `Let goed op ${naam(u)}` };
-    return { kop: `${naam(u)} beeldt uit`, sub: team_ ? '' : 'Niet voorzeggen!', klok };
+    if (f === 'uit') return { rol: 'Tijd!', kop: `${S.beurten[S.nr].filter(x => x.goed).length} geraden`, lijst: S.beurten[S.nr].map(x => ({ x: x.w, st: x.goed ? 'goed' : 'fout' })), sub: `${naam(u)} en ${naam(m)}` };
+    if (n === u) return f === 'speel' ? { rol: 'Jij beeldt uit', aan: 1, kop: '', groot: S.woord || '', sub: `Zonder praten! ${naam(m)} raadt.`, klok, zelf: 1 } : { rol: 'Jij beeldt uit', aan: 1, kop: 'Zet je telefoon rechtop neer', sub: 'Zorg dat we je goed zien. Je microfoon gaat vanzelf uit.', zelf: 1 };
+    if (n === m) return f === 'speel' ? { rol: 'Jij raadt', aan: 1, kop: 'Roep wat je ziet!', sub: '', klok } : { rol: 'Jij raadt', aan: 1, kop: `Let goed op ${naam(u)}`, sub: 'Roep zo veel mogelijk antwoorden.' };
+    return { rol: 'Kijk mee', kop: `${naam(u)} beeldt uit`, sub: team_ ? '' : 'Niet voorzeggen!', klok };
   },
   doe() {},
 };

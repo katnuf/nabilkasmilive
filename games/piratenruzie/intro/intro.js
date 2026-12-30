@@ -1,10 +1,10 @@
 // De intro van het hele spel, ruim 6 tellen: de boten stormen binnen, elk team stelt zich voor met zijn eigen camera's, en dan de titel.
-import { Wereld, V3, tijd, klem, lerp, zacht, uitrol, rnd } from '../basis/wereld.js?v=43';
-import { Dek } from '../basis/dek.js?v=43';
-import { begin } from '../basis/ploeg.js?v=43';
-import { plaatjes } from '../basis/plaatjes.js?v=43';
-import * as G from '../basis/geluid.js?v=43';
-import { cameras } from '../basis/camera.js?v=43';
+import { Wereld, V3, tijd, klem, lerp, zacht, uitrol, rnd } from '../basis/wereld.js?v=44';
+import { Dek } from '../basis/dek.js?v=44';
+import { begin } from '../basis/ploeg.js?v=44';
+import { plaatjes } from '../basis/plaatjes.js?v=44';
+import * as G from '../basis/geluid.js?v=44';
+import { cameras } from '../basis/camera.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body, EIND = 6.3;
 const w = new Wereld($('#doek')), boten = [new Dek(w, 'k', 1, 0), new Dek(w, 'b', -1, 1)]; w.omgeving(); const P = plaatjes(w); cameras.plaatjes(P);
@@ -18,7 +18,8 @@ function start() {
 function cam(p, k, br = 1.72, fov = 32) { const c = w.cam, a = c.aspect; c.fov = a >= br ? fov : 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(br / a, 2.4)) * 180 / Math.PI; c.position.copy(p); c.lookAt(k); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 function stap(dt) {
   tijd.nu += dt; const [A, C] = boten; if (t >= 0) t += dt; const T = t < 0 ? (t < -1 ? EIND : 0) : t, [k0, k1] = $$('.ploeg');
-  const e = uitrol(T / 1.5), g = uitrol((T - .25) / 1.5); A.x = lerp(A.x0 - 22, A.x0, e); C.x = lerp(C.x0 + 22, C.x0, g); A.rolz = .16 * (1 - e); C.rolz = .16 * (1 - g); w.stemming(.8 * (1 - zacht(T / 2.4))); boten.forEach(b => b.update(dt));
+  const st = w.cam.aspect < .75; if (st) { w.eilS.visible = w.palm.visible = w.kist.visible = false; w.land[2].z = 0; A.x0 = -.6; C.x0 = .6; A.z = 7; C.z = -12; }      // rechtop (het filmpje voor de telefoon): de boten achter elkaar
+   const e = uitrol(T / 1.5), g = uitrol((T - .25) / 1.5); A.x = lerp(A.x0 - 22, A.x0, e); C.x = lerp(C.x0 + 22, C.x0, g); A.rolz = .16 * (1 - e); C.rolz = .16 * (1 - g); w.stemming(.8 * (1 - zacht(T / 2.4))); boten.forEach(b => b.update(dt));
   if (t > 0 && t < 1.7) for (const [b, q] of [[A, e], [C, g]]) if (Math.random() < .8) w.deeltje('nat', { x: b.x + b.kant * 3.8, y: .2, z: rnd(.6, 1.8), vx: b.kant * rnd(1, 4), vy: rnd(2, 6) * (1 - q), vz: rnd(1, 3), r: rnd(.06, .18), l: .7, c: '#eafcff', water: 1 });
   if (t >= 0) {
     bij(.02, () => { G.speel('golf'); boten.forEach(b => b.man.forEach(m => m.doe('juich'))); });
@@ -27,7 +28,7 @@ function stap(dt) {
     bij(4.35, () => { k0.classList.remove('aan'); k1.classList.remove('aan'); });
     bij(4.55, () => { $('#titel').classList.add('aan'); G.speel('dreun'); G.speel('toeter', .15); w.schok = .8; boten.forEach(b => b.man.forEach(m => m.doe('juich'))); for (const x of [-7, 0, 7]) w.feest(x, 5, 2, 60); });
   }
-  const q = zacht(T / 2), z = zacht((T - 4.2) / 1.2); cam(V3(lerp(-7, 0, q), lerp(2.2, 5.2, q), lerp(24, 30, q) - z * 2), V3(0, lerp(3.6, 3, q), 0)); if (t > EIND) klaar();
+  const q = zacht(T / 2), z = zacht((T - 4.2) / 1.2); if (w.cam.aspect < .75) cam(V3(lerp(-3, 0, q), lerp(7, 15, q), lerp(28, 34, q) - z * 2), V3(0, 2.4, -1), .5625, 32.5); else cam(V3(lerp(-7, 0, q), lerp(2.2, 5.2, q), lerp(24, 30, q) - z * 2), V3(0, lerp(3.6, 3, q), 0)); if (t > EIND) klaar();
 }
 $('#sla').onclick = klaar;
 globalThis.RONDE = { doek: $('#doek'), heel: true, lagen: '.ploeg,#titel', klaar: false, begin: start, scherm: () => ({ beeld: true, film: 1, kop: 'Piratenruzie', sub: '' }), doe() { } };

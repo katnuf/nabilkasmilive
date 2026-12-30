@@ -82,8 +82,13 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 **Vanaf 30 december 2026 is deze map de bron.** De losse pagina's van de rondes op claude.ai zijn alleen nog om te proberen.
 
 - **Het spel loopt vanzelf door**: intro (`intro/`), ronde 1 t/m 5, finale. Nabil klikt één keer op Start het spel. Na een uitslag wacht het `door` tellen (`config.js`) en gaat dan met een korte golf (`#golf`, met de tussenstand erop) naar het filmpje van de volgende ronde. Er komt nooit een hoofdpagina tussen. Het bord is alleen de wachtkamer vooraf. De volgende ronde staat al geladen klaar (`klaarzetten` en `naar` in `host.js`), dus lees namen en stand pas in `RONDE.begin`.
-- **Telefoons zien alle animaties**: `beeld.js` maakt één videobeeld van het 3D-doek plus de html die eroverheen ligt (titels, tekstballonnen, kreten, uitslag). Nieuwe html die spelers ook moeten zien, zet je in `RONDE.lagen`.
+- **De telefoon heeft een eigen ontwerp, voor een scherm dat rechtop staat** (`scherm.js` + `telefoon.css`). Er gaat géén video van het spel over de lijn: dat liep vast en was een klein breedbeeld-plaatje. In plaats daarvan:
+  - **Animaties** zijn staande filmpjes in `staand/` (720 bij 1480, H.264, samen 20 MB). De telefoon haalt ze meteen op en speelt ze zelf af (`film.js`), gelijk met de stream. Verander je een animatie, neem dan ook het staande filmpje opnieuw op: `python3 scripts/piratenruzie/film.py r3` (namen staan bovenin `film.js`). De camera's voor rechtop staan in de `film.js` van elke ronde, bij `aspect < .75`.
+  - **De finale** tekent de telefoon zelf van opzij (`zee.js`) en **Ooglapjes** als kaart van boven (`kaart.js`), met losse plaatjes uit de 3D in `staand/los/` (`scripts/piratenruzie/sprites.py`). Nabil stuurt alleen waar alles is.
+  - Uitslag, wachtkamer, golf en de papegaaien van Telepathie zijn gewone html in `scherm.js`.
+  - Alle schermen los bekijken kan zonder spel: geef `maakScherm(...).toon({ ik, s, v })` een beschrijving, zie bovenaan `scherm.js`.
 - `index.html` is het spel om de rondes heen. `host.js` is de kant van Nabil (plekken, stand, camera's, verbinding), `speler.js` die van een speler, `scherm.js` tekent het telefoonscherm.
+- Ligt er een ander venster over het spelscherm, dan zet de browser het tekenen stil. `host.js` laat het spel dan toch doorlopen met een klokje (`lussen`) en waarschuwt Nabil in het hostvenster.
 - Elke ronde is een eigen pagina die in een iframe draait: `r1` (Telepathie en de finale), `r2` (Tong Verloren), `r3` (Ooglapjes), `r4` (Het verboden woord), `r5` (Aura farm). De volgorde staat in `RONDES` in `gedeeld.js`.
 - `basis/` is van alle rondes samen: stijl, piraten, boten, zee, geluid, camera's, hostvenster. Een wijziging daar geldt meteen overal. `modellen.js` (6,5 MB), `muziek.js` en `klanken.js` nooit helemaal lezen.
 - Alle knoppen van Nabil staan in een eigen venster, zodat de stream er geen last van heeft. In de html zet je `data-host="Titel"` op wat van de host is, zie bovenaan `basis/hostvenster.js`. Het hostvenster laat de knoppen van de ronde en van het spel eromheen samen zien. Dit geldt voor elk nieuw spel.
@@ -91,9 +96,9 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 ### Een ronde en de rest van het spel
 - De ronde leest `window.PIRATENRUZIE`: `namen`, `stand`, `host`, `ronde` en `telefoon` (wie er op zijn eigen telefoon speelt). Zonder dat object werkt een ronde ook los, met zijn eigen testinstellingen.
 - Klaar? De ronde stuurt `piratenruzie:einde` (`einde()` in `basis/ploeg.js`). Winnaar 3 kokosnoten, verliezer 1, gelijkspel allebei 2.
-- `RONDE.begin(film)` start de ronde, `RONDE.klaar` is waar zodra de uitslag in beeld staat, `RONDE.lagen` is de css-keuze voor `beeld.js` en `RONDE.heel` zegt of het hele beeld mee moet (filmpje, uitslag) of alleen het midden.
+- `RONDE.begin(film)` start de ronde, `RONDE.klaar` is waar zodra de uitslag in beeld staat. `RONDE.vast` (alleen Ooglapjes) is iets groots dat één keer naar de telefoons gaat, zoals het parcours. `RONDE.lagen` en `RONDE.heel` gebruikt niemand meer.
 - `window.RONDE.scherm(plek)` zegt wat speler 0 t/m 3 op zijn telefoon ziet. Zet daar nooit in wat die speler niet mag weten. Wat er allemaal in kan staat bovenaan `scherm.js`. `RONDE.doe(plek, wat, waarde, geleden)` is wat hij terug doet; `geleden` is hoeveel tellen geleden, zodat tegelijk loslaten eerlijk is.
-- `beeld: true` in een scherm stuurt ook het beeld van het spel mee, en met `film: 1` erbij krijgt de animatie het hele telefoonscherm. De blinde stuurman krijgt dat dus nooit.
+- `film: 'r3'` in een scherm laat dat staande filmpje schermvullend zien, `uit: {...}` de uitslag, `rol` en `aan` maken het lintje op de kaart (Jij raadt, Kijk mee). De blinde stuurman krijgt nooit `vaart` of `zee`.
 - Microfoons: `cameras.mic([...])` in een ronde bepaalt wie er te horen is, op de stream en bij de andere spelers.
 
 ### Piraten gaan nergens doorheen

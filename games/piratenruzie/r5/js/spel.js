@@ -1,18 +1,18 @@
 // Ronde 5, Aura farm: opbieden, "Bewijs het!" en waarmaken.
-import { Wereld, V3, tijd, klem, rnd } from '../../basis/wereld.js?v=43';
-import { VrijDek } from '../../basis/dek.js?v=43';
-import { plaatjes } from '../../basis/plaatjes.js?v=43';
-import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=43';
-import { speel, muziek, start as startGeluid, zet as zetGeluid, pauze as pauzeGeluid, staat as geluid } from '../../basis/geluid.js?v=43';
-import { Gloed, Vluchter, niveau } from './aura.js?v=43';
-import { Reuzengolf } from './golfslag.js?v=43';
-import { Camera } from './camera.js?v=43';
-import { maakFilm } from './film.js?v=43';
-import { maakHost } from './host.js?v=43';
-import { cameras } from '../../basis/camera.js?v=43';
-import { Spelers } from '../../basis/spelers.js?v=43';
-import { startExtra, pauzeExtra, extra } from './geluid-extra.js?v=43';
-import { ONDERWERPEN } from './onderwerpen.js?v=43';
+import { Wereld, V3, tijd, klem, rnd } from '../../basis/wereld.js?v=44';
+import { VrijDek } from '../../basis/dek.js?v=44';
+import { plaatjes } from '../../basis/plaatjes.js?v=44';
+import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=44';
+import { speel, muziek, start as startGeluid, zet as zetGeluid, pauze as pauzeGeluid, staat as geluid } from '../../basis/geluid.js?v=44';
+import { Gloed, Vluchter, niveau } from './aura.js?v=44';
+import { Reuzengolf } from './golfslag.js?v=44';
+import { Camera } from './camera.js?v=44';
+import { maakFilm } from './film.js?v=44';
+import { maakHost } from './host.js?v=44';
+import { cameras } from '../../basis/camera.js?v=44';
+import { Spelers } from '../../basis/spelers.js?v=44';
+import { startExtra, pauzeExtra, extra } from './geluid-extra.js?v=44';
+import { ONDERWERPEN } from './onderwerpen.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], body = document.body.classList;
 const MAX = 50, NATIJD = 1.6;       // hoogste bod, en hoe lang de host na de klok nog "goed" kan geven (het laatste woord viel nog net op tijd)
@@ -225,13 +225,13 @@ globalThis.RONDE = {
   get aura() { const f = S.fase; if (['start', 'film', 'klaar'].includes(f)) return null; const w = f === 'resultaat' ? S.log.at(-1).win : null; return [0, 1, 2, 3].map(q => w !== null ? (q >> 1 === w ? 1 : -1) : S.bodTeam === q >> 1 ? Math.round(gloed[q >> 1].doel * 10) / 10 : 0); },
   get klaar() { return S.fase === 'klaar'; }, get heel() { return S.fase === 'film' || S.fase === 'klaar'; }, get lagen() { return S.fase === 'klaar' ? '#einde section' : '.ballon,.strip,#rondetitel'; },
   scherm(n) {
-    const f = S.fase, i = n >> 1; if (f === 'film') return { beeld: true, film: 1, kop: 'Aura farm', sub: '' }; if (['start', 'klaar'].includes(f)) return null; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
+    const f = S.fase, i = n >> 1; if (f === 'film') return { beeld: true, film: 'r5', kop: '' }; if (['start', 'klaar'].includes(f)) return null; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
     const o = S.onderwerp?.naam || '', ander = TEAMS[1 - i].naam;
-    if (f === 'onderwerp') return { kop: o, sub: 'Hoeveel kunnen jullie er samen noemen?' };
-    if (f === 'bieden') { if (S.beurt !== i || S.dicht) return { kop: o, groot: S.bod ? String(S.bod) : '', sub: S.dicht ? (S.bodTeam === i ? 'Jullie bod staat!' : `${TEAMS[S.bodTeam ?? S.beurt].naam} bieden`) : `${ander} mogen bieden` };
-      const vol = S.bod >= MAX; return { kop: o, sub: S.bod ? `${ander} noemen er ${S.bod}. Meer, of laat ze het bewijzen!` : 'Hoeveel kunnen jullie er noemen? Overleg maar!', bod: vol ? undefined : { w: S.keus, min: S.bod + 1, max: MAX }, knop: [...(vol ? [] : [{ k: 'bied', x: `Bied ${S.keus}` }]), ...(S.bod ? [{ k: 'bewijs', x: 'Bewijs het!', kl: 'alarm' }] : [])] }; }
-    if (['klaarstaan', 'aftellen', 'bewijzen', 'natijd'].includes(f)) { const wij = i === S.bodTeam, spreekt = TEAMS[S.bodTeam].spelers[S.spreker], klok = f === 'bewijzen' ? { r: S.klok, van: inst.tijd } : undefined; return { kop: wij ? (n === spreekt ? (f === 'bewijzen' ? 'Jij! Noem er één' : 'Jij begint') : `${naam(spreekt)} is aan de beurt`) : `${TEAMS[S.bodTeam].naam} bewijzen het`, groot: `${S.goed} van ${S.bod}`, sub: o, klok, fel: wij && n === spreekt && f === 'bewijzen' ? 1 : 0 }; }
-    const l = S.log?.at(-1); return { kop: l ? (l.win === i ? 'Jullie winnen dit onderwerp!' : `${ander} winnen dit onderwerp`) : o, sub: l ? `${l.goed} van de ${l.bod}` : '' };
+    if (f === 'onderwerp') return { rol: 'Nieuw onderwerp', kop: o, sub: 'Hoeveel kunnen jullie er samen noemen?' };
+    if (f === 'bieden') { if (S.beurt !== i || S.dicht) return { rol: S.dicht && S.bodTeam === i ? 'Jullie bod staat' : 'Kijk mee', kop: o, groot: S.bod ? String(S.bod) : '', sub: S.dicht ? (S.bodTeam === i ? 'Jullie bod staat!' : `${TEAMS[S.bodTeam ?? S.beurt].naam} bieden`) : `${ander} mogen bieden` };
+      const vol = S.bod >= MAX; return { rol: 'Jullie zijn aan de beurt', aan: 1, kop: o, sub: S.bod ? `${ander} noemen er ${S.bod}. Meer, of laat ze het bewijzen!` : 'Hoeveel kunnen jullie er noemen? Overleg maar!', bod: vol ? undefined : { w: S.keus, min: S.bod + 1, max: MAX }, knop: [...(vol ? [] : [{ k: 'bied', x: `Bied ${S.keus}` }]), ...(S.bod ? [{ k: 'bewijs', x: 'Bewijs het!', kl: 'alarm' }] : [])] }; }
+    if (['klaarstaan', 'aftellen', 'bewijzen', 'natijd'].includes(f)) { const wij = i === S.bodTeam, spreekt = TEAMS[S.bodTeam].spelers[S.spreker], klok = f === 'bewijzen' ? { r: S.klok, van: inst.tijd } : undefined; return { rol: wij && n === spreekt ? 'Jij bent aan de beurt' : 'Luister mee', aan: wij && n === spreekt ? 1 : 0, kop: wij ? (n === spreekt ? (f === 'bewijzen' ? 'Noem er één!' : 'Jij begint') : `${naam(spreekt)} is aan de beurt`) : `${TEAMS[S.bodTeam].naam} bewijzen het`, groot: `${S.goed} van ${S.bod}`, sub: o, klok, fel: wij && n === spreekt && f === 'bewijzen' ? 1 : 0 }; }
+    const l = S.log?.at(-1); return { rol: l ? (l.win === i ? 'Punt voor jullie' : 'Punt voor hen') : '', kop: l ? (l.win === i ? 'Jullie winnen dit onderwerp!' : `${ander} winnen dit onderwerp`) : o, sub: l ? `${l.goed} van de ${l.bod}` : '' };
   },
   doe(n, wat, x) { if (S.pauze || S.fase !== 'bieden' || S.dicht || n >> 1 !== S.beurt) return; if (wat === 'keus') { S.keus = klem(S.keus + Math.sign(Number(x) || 0) * Math.min(5, Math.abs(Number(x) || 0)), S.bod + 1, MAX); speel('tik'); toon(); } if (wat === 'bied') { speel('klik'); bied(); } if (wat === 'bewijs') { speel('klik'); bewijs(); } },
 };

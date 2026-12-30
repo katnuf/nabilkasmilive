@@ -32,7 +32,7 @@ function maakMozaiek(bron, bij) {
     for (const id in waar) { const v = b.video(+id), [X, Y, W, H] = S[waar[id]]; if (!v?.videoWidth) continue; const s = Math.max(W / v.videoWidth, H / v.videoHeight), w = W / s, h = H / s; x.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) * .35, w, h, X, Y, W, H); }
     const bits = [1, nr & 1, nr >> 1 & 1, nr >> 2 & 1, nr >> 3 & 1]; bits.push(bits.reduce((a, q) => a ^ q, 0)); bits.forEach((q, i) => { x.fillStyle = q ? '#fff' : '#000'; x.fillRect(i * 80, MOZ.H, 80, MOZ.S); }); x.fillStyle = '#000'; x.fillRect(480, MOZ.H, 480, MOZ.S);
   }
-  return { spoor: () => { if (!spoor) { teken(); spoor = c.captureStream(15).getVideoTracks()[0]; spoor.contentHint = 'motion'; tikker = setInterval(teken, 66); } return spoor; }, stand: () => ({ t: 'moz', n: nr, v: vakken() }), doek: c };
+  return { spoor: () => { if (!spoor) { teken(); spoor = c.captureStream(15).getVideoTracks()[0]; spoor.contentHint = 'motion'; tikker = setInterval(teken, 66); } return spoor; }, stand: () => ({ t: 'moz', n: nr, v: vakken() }), doek: c, teken };
 }
 
 /* ---------- bij een speler: de vakjes eruit knippen ----------

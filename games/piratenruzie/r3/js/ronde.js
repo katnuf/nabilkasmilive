@@ -1,16 +1,16 @@
 // Ronde 3: Ooglapjes. De één stuurt zonder iets te zien, de ander wijst de weg.
-import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=43';
-import { KLEUR } from '../../basis/boot.js?v=43';
-import { VrijDek } from '../../basis/dek.js?v=43';
-import { plaatjes } from '../../basis/plaatjes.js?v=43';
-import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=43';
-import * as geluid from '../../basis/geluid.js?v=43';
-import { cameras } from '../../basis/camera.js?v=43';
-import { Spelers } from '../../basis/spelers.js?v=43';
-import { tweeParcoursen } from './parcours.js?v=43';
-import { Vaart, wijs, VAAR } from './varen.js?v=43';
-import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=43';
-import { Film } from './film.js?v=43';
+import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=44';
+import { KLEUR } from '../../basis/boot.js?v=44';
+import { VrijDek } from '../../basis/dek.js?v=44';
+import { plaatjes } from '../../basis/plaatjes.js?v=44';
+import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=44';
+import * as geluid from '../../basis/geluid.js?v=44';
+import { cameras } from '../../basis/camera.js?v=44';
+import { Spelers } from '../../basis/spelers.js?v=44';
+import { tweeParcoursen } from './parcours.js?v=44';
+import { Vaart, wijs, VAAR } from './varen.js?v=44';
+import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=44';
+import { Film } from './film.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], speel = geluid.speel, B = document.body, rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
@@ -179,15 +179,20 @@ function stap(dt) {
 const teken = dt => { if (!(S.fase === 'spel' && B.dataset.zicht === 'stuur')) w.teken(dt); else w.spetters(dt); };
 let v = performance.now(); function lus(n) { const ms = n - v, dt = Math.min(.1, ms / 1000); v = n; if (dt > 0 && !globalThis.PROEFSTIL) { stap(dt); teken(dt); wissel(ms); } requestAnimationFrame(lus); }
 /* ---------- wat elke speler op zijn telefoon ziet, en wat hij daar doet ---------- */
+/* de telefoon tekent zelf een kaart van boven (kaart.js). Het parcours sturen we één keer per beurt (RONDE.vast), daarna alleen waar de boot is */
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+function vaart() { const V = S.V; if (!V) return undefined; return { id: S.zaad + '-' + S.beurt, t: Date.now(), team: S.team, x: r2(V.x), z: r2(V.z), h: r2(V.h), hoog: V.klap ? r1(V.hoog || 0) : 0, i: Math.round(V.i), m: V.meters, uit: V.binnen ? 0 : 1, weg: V.dingen.flatMap((d, k) => d.weg ? [k] : []) }; }
+function parcours() { const P = S.P, V = S.V; if (S.fase !== 'spel' || !P || !V) return null; return { id: S.zaad + '-' + S.beurt, soort: 'kaart', team: S.team, start: P.start, eind: P.eind, x: P.x.map(r1), z: P.z.map(r1), h: P.h.map(r2), half: P.half.map(r1), dingen: V.dingen.map((d, k) => [k, d.soort === 'land' ? d.model.slice(-1) : d.soort, r1(d.x), r1(d.z), r1(d.r), d.nr || 0]) }; }
 globalThis.RONDE = {
+  get vast() { return parcours(); },
   doek: $('#doek'), begin(film) { I.namen = begin().namen; toonInst(); speelRonde(film); },
   get klaar() { return S.fase === 'uitslag'; }, get heel() { return S.fase === 'film' || S.fase === 'uitslag'; }, get lagen() { return S.fase === 'uitslag' ? '#uitslag section' : '#roepers>*,#rondetitel,#melding.aan'; },
   scherm(n) {
-    const f = S.fase; if (f === 'film') return { beeld: true, film: 1, kop: 'Ooglapjes', sub: '' }; if (f !== 'bord' && f !== 'spel') return null;
+    const f = S.fase; if (f === 'film') return { beeld: true, film: 'r3', kop: '' }; if (f !== 'bord' && f !== 'spel') return null;
     const d = TEAMS[S.team].spelers, st = d[S.stuurt[S.team]], wi = st === d[0] ? d[1] : d[0], klok = f === 'spel' ? { r: S.rest, van: I.tijd, stil: !S.loopt } : undefined;
-    if (n === st) return f === 'bord' ? { kop: 'Jij stuurt, maar je ziet niets!', sub: `${naam(wi)} vertelt je waar je heen moet.` } : { stuur: { id: S.beurt, trilt: S.V?.klap ? 1 : 0 }, kop: 'Je ziet niets!', sub: `Luister goed naar ${naam(wi)}`, klok };
-    if (n === wi) return f === 'bord' ? { kop: 'Jij wijst de weg', sub: `${naam(st)} stuurt, maar ziet niets. Roep links, rechts, gas en rem.` } : { beeld: true, kop: 'Wijs de weg!', sub: `${naam(st)} ziet niets`, klok };
-    return { beeld: f === 'spel', kop: `${TEAMS[S.team].naam} varen`, sub: '', klok };
+    if (n === st) return f === 'bord' ? { rol: 'Jij stuurt', aan: 1, kop: 'Maar je ziet niets!', sub: `${naam(wi)} vertelt je waar je heen moet.`, blind: 1 } : { rol: 'Jij stuurt', aan: 1, blind: 1, stuur: { id: S.beurt, trilt: S.V?.klap ? 1 : 0 }, kop: `Luister naar ${naam(wi)}`, sub: '', klok };
+    if (n === wi) return f === 'bord' ? { rol: 'Jij wijst de weg', aan: 1, kop: `${naam(st)} ziet niets`, sub: 'Roep links, rechts, gas en rem.' } : { rol: 'Jij wijst de weg', aan: 1, beeld: true, vaart: vaart(), kop: 'Links, rechts, gas of rem?', sub: `${naam(st)} hoort alleen jou`, klok };
+    return { rol: 'Kijk mee', beeld: f === 'spel', vaart: f === 'spel' ? vaart() : undefined, kop: `${TEAMS[S.team].naam} varen`, sub: '', klok };
   },
   doe(n, wat, x) { if (S.fase !== 'spel' || wat !== 'stuur' || !x || TEAMS[S.team].spelers[S.stuurt[S.team]] !== n) return; const g = v => klem(Number(v) || 0, -1, 1); M.ver = { stuur: g(x.s), gas: x.g ? 1 : 0, rem: x.r ? 1 : 0 }; },
 };

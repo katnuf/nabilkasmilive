@@ -1,17 +1,17 @@
 // Het spel zelf: menu, instellingen en de finale (samen richten, trekken en loslaten).
-import { hostvenster } from '../../basis/hostvenster.js?v=43';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
-import * as T from '../../basis/three.js?v=43';
-import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=43';
-import { Piraat, KLEUR } from '../../basis/boot.js?v=43';
-import { Dek } from '../../basis/dek.js?v=43';
-import { Film } from './film.js?v=43';
-import { Tele } from './telepathie.js?v=43';
-import { Vijf } from './vijf.js?v=43';
-import { Verrassing, VONDST } from './verrassing.js?v=43';
-import { maakHostkaart } from './host.js?v=43';
-import { cameras } from '../../basis/camera.js?v=43';      // zelfde bestand als basis/camera.js
-import { Spelers } from '../../basis/spelers.js?v=43';           // zelfde bestand als basis/spelers.js
-import * as G from '../../basis/geluid.js?v=43';
+import { hostvenster } from '../../basis/hostvenster.js?v=44';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
+import * as T from '../../basis/three.js?v=44';
+import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=44';
+import { Piraat, KLEUR } from '../../basis/boot.js?v=44';
+import { Dek } from '../../basis/dek.js?v=44';
+import { Film } from './film.js?v=44';
+import { Tele } from './telepathie.js?v=44';
+import { Vijf } from './vijf.js?v=44';
+import { Verrassing, VONDST } from './verrassing.js?v=44';
+import { maakHostkaart } from './host.js?v=44';
+import { cameras } from '../../basis/camera.js?v=44';      // zelfde bestand als basis/camera.js
+import { Spelers } from '../../basis/spelers.js?v=44';           // zelfde bestand als basis/spelers.js
+import * as G from '../../basis/geluid.js?v=44';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const GR = 11, VMIN = 5, VMAX = 33, HMIN = 30, HMAX = 80, TIJD = 20;       // tijd per schot in tellen
@@ -79,7 +79,7 @@ const beeld = {
   tekst(s) { const e = $('#tekst'); if (s) e.textContent = s; e.classList.toggle('aan', !!s); },
   titel(a, b) { const e = $('#rondetitel'); if (a) { e.children[0].textContent = a; e.children[1].textContent = b; } e.classList.toggle('aan', !!a); },
   split(a) { document.body.classList.toggle('split', a); },
-  strip(s, v, soort, klein) { $$('.strip').forEach(q => q.remove()); const e = document.createElement('div'); e.className = 'strip ' + soort; e.textContent = s; if (klein) { const k = document.createElement('small'); k.textContent = klein; e.append(k); } const q = w.naarScherm(v); $('#veld').append(e); if (e.offsetWidth > w.w * .94) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w.w * .94 / e.offsetWidth + 'px'; const hb = Math.min(w.w / 2, Math.max(150, e.offsetWidth / 2 + 12)); e.style.left = klem(q.x, hb, w.w - hb) + 'px'; e.style.top = klem(q.y, Math.max(w.h * .29, $('#stand').getBoundingClientRect().bottom + e.offsetHeight / 2 + 14), w.h - 60) + 'px'; setTimeout(() => e.remove(), klein ? 2100 : 1500); },
+  strip(s, v, soort, klein) { S.strip = { id: (S.strip?.id || 0) + 1, t: s, s: soort, k: klein || '', x: Math.round(v.x * 10) / 10, y: Math.round(v.y * 10) / 10 }; $$('.strip').forEach(q => q.remove()); const e = document.createElement('div'); e.className = 'strip ' + soort; e.textContent = s; if (klein) { const k = document.createElement('small'); k.textContent = klein; e.append(k); } const q = w.naarScherm(v); $('#veld').append(e); if (e.offsetWidth > w.w * .94) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * w.w * .94 / e.offsetWidth + 'px'; const hb = Math.min(w.w / 2, Math.max(150, e.offsetWidth / 2 + 12)); e.style.left = klem(q.x, hb, w.w - hb) + 'px'; e.style.top = klem(q.y, Math.max(w.h * .29, $('#stand').getBoundingClientRect().bottom + e.offsetHeight / 2 + 14), w.h - 60) + 'px'; setTimeout(() => e.remove(), klein ? 2100 : 1500); },
   /* tekstballon die een piraat of papegaai blijft volgen */
   ballon(bij, s, kant, duur, soort = '') { const e = document.createElement('div'); e.className = `ballon ${kant} ${soort}${s.length > 9 ? ' lang' : ''}`; e.textContent = s; $('#veld').append(e); const b = { e, bij, tot: duur ? tijd.nu + duur : Infinity }; ballonnen.push(b); beeld.volg(); return b; },
   /* de naam van een speler boven zijn poppetje; de tekstballon komt daar weer boven */
@@ -176,7 +176,7 @@ function verder() {
 }
 function beslis() { // alle kokosnoten zijn op
   const [a, b] = S.teams; if (a.stuk !== b.stuk) return eind(a.stuk < b.stuk ? 0 : 1, 'minst'); if (!S.extra && inst.gelijk === 'noten' && a.start !== b.start) return eind(a.start > b.start ? 0 : 1, 'noten');
-  S.extra = 2; a.noten++; b.noten++; [a, b].forEach((t, i) => { beeld.tel(i, t.noten); boten[i].toonNoten(t.noten); }); S.aan = 1 - S.aan; beeld.tekst('Gelijk! Elk team krijgt één extra schot'); setTimeout(() => beeld.tekst(null), 2600); naarBeurt();
+  S.extra = 2; a.noten++; b.noten++; [a, b].forEach((t, i) => { beeld.tel(i, t.noten); boten[i].toonNoten(t.noten); }); S.aan = 1 - S.aan; beeld.tekst('Gelijk! Elk team krijgt één extra schot'); S.strip = { id: (S.strip?.id || 0) + 1, t: 'Gelijk!', s: 'raak', k: 'Elk team krijgt één extra schot', x: 0, y: 6 }; setTimeout(() => beeld.tekst(null), 2600); naarBeurt();
 }
 const meldEinde = (ronde, winnaar, score, punten) => dispatchEvent(new CustomEvent('piratenruzie:einde', { detail: { ronde, winnaar, score, punten, stand: inst.noten } }));
 function eind(i, hoe) {
@@ -228,7 +228,7 @@ export function tik(ech) {
   if (f === 'na') { const x = S.plek.x + klem(boten[1 - S.aan].x - S.plek.x, -9, 9) * (S.was === 'raak' ? .9 : .55); p = V3(x, 5, 23); k = V3(x, 2.1, 0); s = 3.6; if (S.t > (S.was === 'raak' ? (S.teams[1 - S.aan].stuk >= inst.treffers ? 1.3 : 1.7) : 1.3)) verder(); }
   { const c = verras.tik(ech, dt); if (c) ({ p, k, s, br } = c); }
   if (S.modus === 'tele' && f !== 'film' && f !== 'start') { const c = tele.tik(ech, dt); if (c) ({ p, k, s, br } = c); }
-  else if (f === 'einde') { film.feestAan(dt); const q = boten[S.win], a = Math.sin(tijd.nu * .3) * .35, sm = w.cam.aspect < 1; p = V3(q.x + q.kant * 1 + Math.sin(a) * 18, 4.6, Math.cos(a) * 19); k = V3(q.x + q.kant * 1.2, sm ? -2 : .4, 0); s = 1.6; }
+  else if (f === 'einde') { film.feestAan(dt); const q = boten[S.win], a = Math.sin(tijd.nu * .3) * .35, sm = w.cam.aspect < 1; p = V3(q.x + q.kant * 1 + Math.sin(a) * 18, 4.6, Math.cos(a) * 19); k = V3(q.x + q.kant * 1.2, sm ? -2 : .4, 0); s = 1.6; if (w.cam.aspect < .75) { p.x = q.x + q.kant * .5 + Math.sin(a) * 9; k = V3(q.x + q.kant * .35, 2.9, 0); p.z = 16.8; br = 1.0; } }
   stippellijn(b); tele.dieren(dt);
   if (!film.update(dt)) { const e = 1 - Math.exp(-s * ech); K.p.lerp(p, S.hard ? 1 : e); K.k.lerp(k, S.hard ? 1 : e); film.cam(K.p, K.k, 32, 0, br); S.hard = 0; } else { K.p.copy(w.cam.position); K.k.copy(K.p).add(w.cam.getWorldDirection(V3()).multiplyScalar(K.p.z)); if (S.fase === 'eindfilm') K.k.set(boten[S.win ?? 0].x, 3.5, 0); }
   // het licht en het fijne deel van de zee schuiven mee met waar je kijkt
@@ -237,7 +237,7 @@ export function tik(ech) {
 }
 function lus(nu) {
   if (S.stop) return; requestAnimationFrame(lus); const e = Math.min(.05, (nu - vorig) / 1000); vorig = nu; if (S.pauze) return; tik(e);
-  frames++; meet += e; if (meet > 2.5) { const fps = frames / meet; if (fps < 38 && w.pr > .75) { w.pr = Math.max(.75, w.pr * .8); maat(); } else if (fps < 26 && w.zon.castShadow && w.pr <= .8) w.zon.castShadow = false; meet = frames = 0; }
+  frames++; meet += e; if (meet > 2.5 && !globalThis.OPNAME) { const fps = frames / meet; if (fps < 38 && w.pr > .75) { w.pr = Math.max(.75, w.pr * .8); maat(); } else if (fps < 26 && w.zon.castShadow && w.pr <= .8) w.zon.castShadow = false; meet = frames = 0; }
 }
 
 /* ---------- vingers: één vlak om te richten, één om te trekken ---------- */
@@ -287,20 +287,29 @@ for (const i of [0, 1]) $('#wie' + i).addEventListener('change', e => { inst.wie
 [0, 1, 2, 3].forEach(i => $('#naam' + i).addEventListener('input', e => { inst.namen[i] = e.target.value.trim().slice(0, 16) || STD.namen[i]; beeld.namen(); bewaar(); })); $('#naam4').addEventListener('input', e => { inst.host = e.target.value.trim().slice(0, 20) || STD.host; beeld.namen(); bewaar(); }); $('#herstel').addEventListener('click', () => { inst = structuredClone(STD); vul(); });
 for (const [k, v] of Object.entries(VONDST)) $('#kist').append(new Option(`${v.kop} (${v.goed ? 'voordeel' : 'pech'})`, k)); for (const n of ['kist', 'meeuw', 'aftel']) $('#' + n).addEventListener('change', e => { inst[n] = e.target.value; bewaar(); });
 /* ---------- wat elke speler op zijn telefoon ziet, en wat hij daar doet ---------- */
+/* de zeeslag zelf: de telefoon tekent hem (zee.js), wij sturen alleen waar alles is */
+const rond = v => Math.round(v * 100) / 100;
+function zeeVoor() {
+  const f = S.fase, q = S.sm, b = boten[S.aan], n = ['vlucht', 'donder'].includes(f) ? S.n : null; if (n) { const d = n.dood ? 1 : 0; if (n.deel !== d) { n.deel = d; n.b = { id: S.teams[0].schoten + S.teams[1].schoten + d / 2, e: Date.now(), p: [rond(n.p.x), rond(n.p.y)], v: [rond(n.v.x), rond(n.v.y)], mooi: n.mooi ? 1 : 0, r: n.groot }; } }
+  const e = S.fase === 'samen' || f === 'beurt' ? verras.eff() : null, m = verras.mee === 1 && ['samen', 'vlucht'].includes(f) ? verras.mw.position : null;
+  return { f, aan: S.aan, x: boten.map(q => Math.round(q.x * 10) / 10), st: S.teams.map(t => t.stuk), n: S.teams.map(t => t.noten), sch: S.teams.map(t => t.schild ? 1 : 0), max: inst.treffers, h: Math.round(b.hoek * 2) / 2, k: rond(b.trek), kr: verras.kracht(), wijs: f === 'samen' && e !== 'mist' && (q.r.vast || q.eerst) ? 1 : 0, eff: e || '', kist: verras.aan() ? (verras.dicht ? 1 : 2) : 0, mw: m ? [Math.round(m.x * 5) / 5, Math.round(m.y * 5) / 5] : 0, schot: n?.b || 0, plek: ['na', 'kist'].includes(f) && S.plek ? [Math.round(S.plek.x), Math.round(S.plek.y)] : 0, was: S.was || '', strip: S.strip || 0, vondst: f === 'kist' && S.t > .5 ? verras.k : '' };
+}
 globalThis.RONDE = {
-  doek: $('#doek'),
+  doek: $('#doek'), proef: { w, boten, film, tele },
   begin(film) { if (POT) { inst.namen = POT.namen.map((n, i) => String(n || STD.namen[i]).slice(0, 16)); vul(); } if (POT?.ronde === 6) { inst.noten = POT.stand.map(n => klem(n, 1, 16)); nieuw(film); } else teleStart(film); },
   get klaar() { return ['einde', 'teleklaar'].includes(S.fase); },
   get heel() { return ['film', 'eindfilm', 'einde', 'teleklaar'].includes(S.fase) || (S.modus === 'tele' && tele.st === 'slot'); },
   get lagen() { return S.fase === 'film' || S.fase === 'eindfilm' ? '.ballon,.naamvlag,.strip,#kaart,#tekst,#rondetitel' : this.klaar ? '#einde section' : S.modus === 'tele' ? tele.st === 'slot' ? '#stand .team,#tekst,.strip' : '.naamvlag,.ballon,.strip' : '.ballon,.strip,#vondst,#tekst'; },
   scherm(n) {
-    const i = n >> 1, j = n % 2, maatje = inst.namen[n ^ 1], f = S.fase; if (f === 'film') return { beeld: true, film: 1, kop: S.modus === 'tele' ? 'Telepathie' : 'De finale', sub: '' }; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
+    const i = n >> 1, j = n % 2, maatje = inst.namen[n ^ 1], f = S.fase; if (f === 'film') return { beeld: true, film: S.modus === 'tele' ? 'r1' : 'r6', kop: '' }; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
     if (S.modus === 'tele') return tele.scherm(n, maatje);
-    if (!S.teams.length || f === 'start') return null; const beeld = true, wij = i === S.aan, t = S.teams[S.aan], q = S.sm;
-    if (f === 'einde' || f === 'eindfilm') return { beeld, film: f === 'eindfilm' ? 1 : 0, feest: +(S.win === i), kop: S.win === i ? 'Jullie winnen!' : `${NAAM[S.win]} winnen`, sub: S.win === i ? 'De zee is van jullie.' : 'Volgende keer beter.' };
-    if (!wij) return { beeld, kop: `${NAAM[S.aan]} schieten`, sub: 'Hopen dat ze missen.' };
-    const richt = j === t.rol; if (f !== 'samen') return { beeld, kop: f === 'beurt' ? (richt ? 'Jij gaat richten' : 'Jij gaat trekken') : 'Daar gaat hij!', sub: f === 'beurt' ? `${maatje} ${richt ? 'trekt' : 'richt'}. Tel samen af en laat tegelijk los.` : '' };
-    const rol = richt ? 'r' : 'k', los = q.eerst?.rol === rol; return { beeld, [richt ? 'boog' : 'trek']: { w: Math.round((richt ? q.r.w : q.k.w) * 100) / 100, min: HMIN, max: HMAX, spiegel: i, vast: q[rol].vast, los, id: S.teams[0].schoten + S.teams[1].schoten }, kop: los ? 'Los!' : q.wapen ? 'Allebei vast! Tel af en laat tegelijk los' : q[rol].vast ? `Wacht op ${maatje}` : richt ? 'Hou vast en richt' : 'Hou vast en trek', sub: `${maatje} ${richt ? 'trekt' : 'richt'}`, klok: { r: TIJD - S.t, van: TIJD } };
+    if (!S.teams.length || f === 'start') return null; const wij = i === S.aan, t = S.teams[S.aan], q = S.sm;
+    if (f === 'eindfilm') return { beeld: true, film: film.naam, kop: '' }; if (f === 'einde') return { beeld: true, kop: S.win === i ? 'Jullie winnen!' : `${NAAM[S.win]} winnen`, uit: { win: S.win, eind: 1 } };
+    const zee = zeeVoor(), richt = j === t.rol, uitleg = { r: `Schuif over de boog. ${maatje} trekt.`, k: `Trek de kokosnoot naar achteren. ${maatje} richt.` };
+    const gebeurt = { vlucht: 'Daar gaat hij!', na: S.was === 'raak' ? 'Raak!' : 'Mis!', kist: 'De schatkist!', gevolg: 'De schatkist!', donder: 'O nee, een meeuw!' }[f];
+    if (!wij) return { beeld: true, zee, rol: 'Kijk mee', kop: gebeurt || `${NAAM[S.aan]} schieten`, sub: gebeurt ? '' : 'Hopen dat ze missen!' };
+    const rol = richt ? 'Jij richt' : 'Jij trekt', aan = 1; if (f !== 'samen') return { beeld: true, zee, rol, aan, kop: f === 'beurt' ? 'Laat straks tegelijk los!' : gebeurt, sub: f === 'beurt' ? `${maatje} ${richt ? 'trekt' : 'richt'}. Tel samen hardop af.` : '' };
+    const r = richt ? 'r' : 'k', los = q.eerst?.rol === r; return { beeld: true, zee, rol, aan, [richt ? 'boog' : 'trek']: { w: Math.round((richt ? q.r.w : q.k.w) * 100) / 100, min: HMIN, max: HMAX, spiegel: i, vast: q[r].vast, los, id: S.teams[0].schoten + S.teams[1].schoten }, kop: los ? 'Los!' : q.wapen ? 'Tel af en laat tegelijk los!' : q[r].vast ? `Wacht op ${maatje}` : richt ? 'Hou vast en richt' : 'Hou vast en trek', sub: q[r].vast || los ? '' : uitleg[r], klok: { r: TIJD - S.t, van: TIJD } };
   },
   doe(n, wat, x, geleden = 0) {
     if (S.modus === 'tele') { if (wat === 'typ') tele.antwoord(n, x); return; }

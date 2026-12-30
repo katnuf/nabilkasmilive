@@ -1,9 +1,9 @@
 // De beginanimatie (de meeuw pikt de tong), het slot (de winnaar krijgt hem terug) en de camera tijdens het spel.
-import { V3, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=43';
-import { VrijDek } from '../../basis/dek.js?v=43';
-import { speel, muziek } from '../../basis/geluid.js?v=43';
-import { podium, Tong, Meeuw, Acteur, PLEK, VLOER, VOOR, UITBEELDEN } from './toneel.js?v=43';
-import { extra } from './extra.js?v=43';
+import { V3, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=44';
+import { VrijDek } from '../../basis/dek.js?v=44';
+import { speel, muziek } from '../../basis/geluid.js?v=44';
+import { podium, Tong, Meeuw, Acteur, PLEK, VLOER, VOOR, UITBEELDEN } from './toneel.js?v=44';
+import { extra } from './extra.js?v=44';
 
 const kant = (van, naar) => Math.atan2(-(naar.z - van.z), naar.x - van.x);            // draai zodat iemand op 'van' naar 'naar' kijkt
 const mix = (a, b, u) => V3().lerpVectors(a, b, u);
@@ -17,7 +17,7 @@ export class Toneel {
   noten(st) { this.b.forEach((b, i) => b.toonNoten(Math.min(16, st[i]))); }
   bemanning(team) { this.b.forEach((b, i) => b.man.forEach(m => { m.g.visible = i !== team; })); }
   /* smal scherm: beeld wijder, zodat alles er toch op past */
-  cam(p, k, fov = 32, br = 1.4, rol = 0) { const c = this.w.cam, a = c.aspect; c.fov = a >= br ? fov : 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(br / a, 2.4)) * 180 / Math.PI; c.up.set(Math.sin(rol), Math.cos(rol), 0); c.position.copy(p); c.lookAt(k); this.kijkt = k; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  cam(p, k, fov = 32, br = 1.4, rol = 0) { const c = this.w.cam, a = c.aspect; if (a < .75 && this.bezig) { br = this.bezig.br || .94; p = p.clone(); k = k.clone(); if (br < 1) { p.x -= .45; k.x -= .45; } } c.fov = a >= br ? fov : 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(br / a, 2.4)) * 180 / Math.PI; c.up.set(Math.sin(rol), Math.cos(rol), 0); c.position.copy(p); c.lookAt(k); this.kijkt = k; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 
   /* ---------- tijdens het spel ---------- */
   opkomst(speler, snel) { // speler en maatje springen van hun boot op het podium
@@ -38,7 +38,7 @@ export class Toneel {
   pas(speler) { this.a[speler].doe('bah'); this.a[speler ^ 1].doe('bah'); this.wissel = .5; }
 
   /* ---------- filmpjes ---------- */
-  start(shots, klaar) { this.bezig = { shots, i: -1, t: 0, klaar }; this.volgende(); }
+  start(shots, klaar) { this.bezig = { shots, i: -1, t: 0, klaar, br: this.br }; this.br = 0; this.volgende(); }
   volgende() { const f = this.bezig; f.i++; f.t = 0; f.ev = 0; const s = f.shots[f.i]; if (!s) { this.bezig = null; this.camP.copy(this.w.cam.position); this.camK.copy(this.kijkt); f.klaar(); return; } s.in?.(); }
   stop() { const f = this.bezig; if (!f) return; this.bezig = null; this.rustig(); f.klaar(); }
   rustig() { this.a.forEach(m => { m.baan = null; m.doe('rust'); m.kijkY = 0; m.g.rotation.x = m.g.rotation.z = 0; m.g.visible = false; }); this.team = null; this.bemanning(null); this.meeuwZit(); this.ui.wis(); this.b.forEach(b => b.man.forEach(m => { m.kijkY = 0; m.doe('rust'); })); this.w.gezichtslicht = 0; }
@@ -46,7 +46,7 @@ export class Toneel {
   bij(tt, f) { const b = this.bezig; if (b && b.t >= tt && b.ev < tt) f(); }
 
   opening(klaar) {
-    const w = this.w, [A, B] = this.a, mw = this.mw, tong = this.tong, ui = this.ui, S = V3, zit = PLEK.meeuw, HOME = S(-2.7, VLOER, 4.6), k = {}; const bk = this.b[1].man;
+    const st = this.w.cam.aspect < .75, w = this.w, [A, B] = this.a, mw = this.mw, tong = this.tong, ui = this.ui, S = V3, zit = PLEK.meeuw, HOME = S(-2.7, VLOER, 4.6), k = {}; const bk = this.b[1].man;
     this.rustig(); this.los = false; tong.weg(); this.bemanning(0); [A, B].forEach(m => m.zonderTong(false)); A.g.visible = true; A.g.position.copy(HOME); A.g.rotation.set(0, VOOR, 0); B.zonderTong(true);
     bk.forEach(m => m.doe('kijk')); mw.zet(zit, kant(zit, HOME)); mw.slag = 0; mw.knik = 0; mw.tempo = 13;
     const sterren = (p, n = 14) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28; w.deeltje('ster', { x: p.x, y: p.y, z: p.z + .4, vx: Math.cos(a) * 6, vy: Math.sin(a) * 6, g: 1, r: rnd(.14, .3), l: rnd(.4, .7), c: ['#ffd23a', '#ffffff', '#ff9ab4'][i % 3] }); } };
@@ -58,15 +58,15 @@ export class Toneel {
           bleh(1.55, t < .2 ? 1 : .2); const p = tong.P[tong.P.length - 1], sn = mw.snavel(), v = klem(t / .2); mw.slag = 1; mw.tempo = 26; if (t < .2) { mw.g.position.lerp(mw.g.position.clone().add(p).sub(sn), v); } else mw.g.position.add(p.clone().sub(sn));
           this.bij(.18, () => { speel('bonk'); w.schok = .4; ui.strip('Hap!', p); A.doe('schrik'); sterren(p, 8); }); this.cam(S(.7, 3.1, 10.6 - .4 * u), S(-1.1, 2.75, 4.2)); } },
       { d: .8, in() { k.van = mw.g.position.clone(); A.doe('houvast'); extra('rek'); bk.forEach(m => m.doe('schrik')); }, tik: (u, t) => { // rekken maar
-          const e = zacht(u * 1.05), ruk = .34 * Math.sin(t * 14) * u; const doel = S(7.4 + ruk, 6.3 + .5 * Math.sin(t * 9) * u, 5.2); mw.g.position.copy(mix(k.van, doel, e)); mw.slag = 1.15; mw.tempo = 30; A.g.position.x = lerp(HOME.x, HOME.x + 1.35, e) + .05 * Math.sin(t * 40) * u; A.g.rotation.y = lerp(-.62, -.42, e);
-          mw.g.rotation.y = kant(mw.g.position, A.g.position); mw.knik = -.32 * e; tong.rek(A.mond(), mw.snavel(), { zak: .35 * (1 - u), tril: .02 + .13 * u * u }); const c = zacht(u * 1.4); this.cam(mix(S(.7, 3.1, 10.2), S(2.1, 4.2, 18.6), c), mix(S(-1.1, 2.75, 4.2), S(2.2, 3.9, 4.6), c)); } },
+          const e = zacht(u * 1.05), ruk = .34 * Math.sin(t * 14) * u; const doel = st ? S(1.1 + ruk, 9.6 + .5 * Math.sin(t * 9) * u, 5.2) : S(7.4 + ruk, 6.3 + .5 * Math.sin(t * 9) * u, 5.2); mw.g.position.copy(mix(k.van, doel, e)); mw.slag = 1.15; mw.tempo = 30; A.g.position.x = lerp(HOME.x, HOME.x + 1.35, e) + .05 * Math.sin(t * 40) * u; A.g.rotation.y = lerp(-.62, -.42, e);
+          mw.g.rotation.y = kant(mw.g.position, A.g.position); mw.knik = -.32 * e; tong.rek(A.mond(), mw.snavel(), { zak: .35 * (1 - u), tril: .02 + .13 * u * u }); const c = zacht(u * 1.4); if (st) this.cam(mix(S(.7, 3.1, 10.2), S(1.2, 4.4, 16.4), c), mix(S(-1.1, 2.75, 4.2), S(-.5, 5.2, 4.6), c)); else this.cam(mix(S(.7, 3.1, 10.2), S(2.1, 4.2, 18.6), c), mix(S(-1.1, 2.75, 4.2), S(2.2, 3.9, 4.6), c)); } },
       { d: .6, in: () => { const m = A.mond(); A.zonderTong(true); extra('plop'); extra('boing'); ui.strip('Plop!', m); sterren(m, 18); w.schok = .6; A.doe('plof'); k.m = m; k.mw = mw.g.position.clone(); k.x = A.g.position.x; bk.forEach(q => q.doe('juich')); }, tik: (u, echt) => { const t = echt * 1.6; // de wortel schiet als een elastiek naar de meeuw
-          mw.g.position.copy(k.mw).add(S(2.3 * uitrol(t * 1.1), .5 * uitrol(t), 0)); mw.rol = -9.42 * uitrol(t * .75); mw.slag = 1; const b = mw.snavel(), v = klem(t / .55);
+          mw.g.position.copy(k.mw).add(st ? S(.5 * uitrol(t), .5 * uitrol(t * 1.1), 0) : S(2.3 * uitrol(t * 1.1), .5 * uitrol(t), 0)); mw.rol = -9.42 * uitrol(t * .75); mw.slag = 1; const b = mw.snavel(), v = klem(t / .55);
           tong.vorm((s, p) => { const g = (1 - s) * (1 - uitrol(v)); p.lerpVectors(b, k.m, g); const q = (1 - s) * uitrol(v); p.x -= q * 1.5; p.y += q * (.7 * Math.sin(s * 9 - t * 26) + .2) + .3 * (1 - v) * Math.sin(s * 14 - t * 40) * s; }, lerp(.12, .22, v), lerp(.06, .1, v), S(0, .4, 1));
-          A.g.position.x = lerp(k.x, HOME.x + 1.15, uitrol(t * 1.6)); A.g.position.y = VLOER + .55 * Math.abs(Math.sin(klem(t / 1.1) * 7.5)) * (1 - klem(t / 1.1)); this.cam(mix(S(2.1, 4.2, 18.6), S(2.4, 4.4, 20), uitrol(u * 2)), mix(S(2.2, 3.9, 4.6), S(2.6, 4.3, 4.6), uitrol(u * 2))); } },
+          A.g.position.x = lerp(k.x, HOME.x + 1.15, uitrol(t * 1.6)); A.g.position.y = VLOER + .55 * Math.abs(Math.sin(klem(t / 1.1) * 7.5)) * (1 - klem(t / 1.1)); if (st) this.cam(mix(S(1.2, 4.4, 16.4), S(1, 4.6, 17), uitrol(u * 2)), mix(S(-.5, 5.2, 4.6), S(-.3, 5.4, 4.6), uitrol(u * 2))); else this.cam(mix(S(2.1, 4.2, 18.6), S(2.4, 4.4, 20), uitrol(u * 2)), mix(S(2.2, 3.9, 4.6), S(2.6, 4.3, 4.6), uitrol(u * 2))); } },
       { d: 1.5, in: () => { ui.wis(); w.gezichtslicht = 0; mw.rol = mw.knik = 0; mw.tempo = 13; A.g.position.copy(HOME); A.g.rotation.set(0, VOOR + .15, 0); A.doe('mmf'); ui.ballon('Mmmf!', () => A.hoofd(), 't0 r'); extra('mmf'); ui.titel(true); speel('toeter'); }, tik: (u, t) => { // de meeuw landt met de tong op de kist
           const v = zacht(t / .95), p = mix(S(8, 7.5, 0), zit, v); mw.zet(p, lerp(Math.PI + .3, VOOR + .35, zacht((v - .6) * 2.5))); if (v < .99) { mw.slag = .8; tong.wapper(mw.snavel(), S(lerp(.9, .05, v), lerp(-.25, -1, v), .25).normalize(), lerp(2.3, 1.25, v), lerp(.35, .1, v), 10); } else if (!this.los) this.meeuwZit();
-          this.cam(mix(S(-.4, 3.4, 13.8), S(0, 3.9, 17), zacht(u * 1.3)), mix(S(-.5, 2.8, 4.4), S(0, 2.6, 4.2), zacht(u * 1.3))); this.bij(.15, () => { w.schok = .3; w.feest(0, 6, 5, 50); }); } },
+          if (st) this.cam(mix(S(-1.1, 3.4, 12.6), S(-1, 3.9, 14.4), zacht(u * 1.3)), mix(S(-1.2, 2.5, 4.4), S(-1.1, 2.1, 4.2), zacht(u * 1.3))); else this.cam(mix(S(-.4, 3.4, 13.8), S(0, 3.9, 17), zacht(u * 1.3)), mix(S(-.5, 2.8, 4.4), S(0, 2.6, 4.2), zacht(u * 1.3))); this.bij(.15, () => { w.schok = .3; w.feest(0, 6, 5, 50); }); } },
     ], () => { ui.wis(); ui.titel(false); klaar(); });
   }
 
@@ -75,7 +75,7 @@ export class Toneel {
     const w = this.w, tong = this.tong, ui = this.ui, S = V3, mw = this.mw, k = {}; this.rustig(); const [i, j] = winnaar === null ? [0, 2] : [winnaar * 2, winnaar * 2 + 1], A = this.a[i], B = this.a[j];
     [[A, PLEK.spel, VOOR + .35], [B, PLEK.maat, VOOR - .35]].forEach(([m, p, r]) => { m.g.visible = true; m.g.position.copy(p); m.g.rotation.set(0, r, 0); m.zonderTong(true); m.doe('rust'); });
     if (winnaar === null) this.b.forEach((b, t) => { b.man[0].g.visible = false; b.man[1].doe('juich'); }); else { this.team = winnaar; this.bemanning(winnaar); this.b[1 - winnaar].man.forEach(m => m.doe('bah')); }
-    this.start([
+    this.br = 1.16; this.start([
       { d: 3.4, in: () => { this.los = false; A.doe('schrik'); extra('lach'); }, tik: (u, t) => { // meeuw komt naar voren, de tong springt terug en wordt opgeslurpt
           const e = zacht(u * 1.4), heen = zacht(t / .7), terug = zacht((t - 2.1) / 1), voor = S(.75, 3.35, 6.3); this.cam(mix(S(0, 3.6, 17), S(-.5, 3.4, 13.6), e), mix(S(0, 2.6, 4), S(-.4, 2.9, 4.4), e));
           const g = mix(mix(PLEK.meeuw, voor, heen), PLEK.meeuw, terug); g.y += .5 * Math.sin(heen * 3.14) + .8 * Math.sin(terug * 3.14); mw.zet(g, lerp(lerp(VOOR + .35, kant(voor, PLEK.spel) + 6.2832 * (kant(voor, PLEK.spel) > 1.6), heen), VOOR + .35, terug)); mw.slag = terug >= 1 ? 0 : .8; mw.tempo = 17;
