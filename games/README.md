@@ -59,6 +59,20 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 - "Camera's" (toets C) zet het spel stil: `pauze()` in `regels.js` schuift alle tijden op. "Demp mij" is toets J.
 - `samenvatting()` telt per test wie op 1 stond. Hij gaat pas naar spelers na de onthulling, want er staat in wie de snor is.
 
+## De Snitch (`games/snitch/`)
+
+6 tot 12 spelers. Opgezet zoals Wie is de Snor: `host.js` is de kant van Nabil, `speler.js` die van de speler, `mozaiek.js` stuurt alle camera's in één beeld. Bekijken zonder inloggen: `games/snitch/?demo`, met testspelers en het scherm van één speler ernaast.
+
+- `regels.js`: alle spelregels en tijden, zonder beeld. `S` weet alle rollen: stuur die nooit naar een speler. `voor(id)` is wat één speler mag weten, `beeld()` wat de stream ziet.
+- `regie.html` is het losse venster met de bediening. Het is zelf leeg: `host.js` zet het blok `#regie` erin en haalt het terug als het venster dichtgaat.
+- `toneel.js` legt camera's, titels en panelen over het beeld. `studioPlan` is de stream, `spelerPlan` het scherm van een speler. Op de stream en in het regiepaneel staat bij een speler alleen de naam. De rol zie je 's nachts bij wie naar voren komt, en na afloop.
+- `basis/` en `scenes/`: het 3D-beeld (three.js, modellen uit Blender). Wordt alleen bij Nabil geladen. `basis/modellen.js` is 11 MB, nooit helemaal lezen. `basis/studio.js` kiest per moment de scène uit `scenes/spel.js`.
+- Een speler krijgt geen 3D: dat houdt het licht voor telefoons. Wie slaapt, ziet alleen zichzelf.
+- `politie.js` tekent het laptopscherm van de rechercheur, met de camera van de gezochte speler. Het bureau van de advocaat staat in `toneel.js`. De tijden (`ZOEK` en `AKTE`) staan in `regels.js`.
+- `klank.js` en map `geluid`: eigen werk, gemaakt met vrije opnames (VSCO 2 CE en VCSL, CC0). Alles laadt voordat er geklikt is. De intro is versie C (gekozen door Anas), van andere momenten kiest de host zelf A of B in de regie.
+- Er staat `?v=` achter elk bestand dat een ander bestand laadt, ook in `basis/` en `scenes/`. Hoog dat overal tegelijk op, anders worden bestanden dubbel geladen.
+- De gedeelde stijl, de Blender-bron en de werkwijze staan in het artefact "De Snitch basis" van Anas (LEESMIJ.md).
+
 ## Verhalen van kijkers (`verhalen/`)
 
 Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:

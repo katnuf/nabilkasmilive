@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>De Snitch – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="basis/stijl.css?v=38"><link rel="stylesheet" href="snitch.css?v=38">
+</head>
+<body>
+<main id="start" class="start">
+  <img src="logo-rand.webp" alt="De Snitch" width="732" height="668">
+  <div class="vak" id="laden"><h1 id="ladenT">De crew komt bij elkaar…</h1><progress id="balk" max="1" value="0"></progress><a class="knop" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <!-- speler -->
+  <form class="vak" id="formS" hidden>
+    <h1>Wie is de snitch?</h1>
+    <p>Jullie hebben een bank overvallen. Maar een paar boeven verlinken de rest bij de politie. Elke nacht gaat er iemand achter de tralies, elke dag stemmen jullie iemand weg. Je speelt op dit scherm. Laat het aan niemand zien.</p>
+    <label class="check" for="ok1"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <label class="check" for="ok2"><input type="checkbox" id="ok2" required><span>Ik kijk tijdens het spel niet mee met de stream. Daar zie je wie de snitches zijn, en dan is het voor niemand meer leuk.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="knop" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoort niemand wat er tegen jou gezegd wordt.</p>
+    <button type="button" class="knop klein licht" data-lobby>Nu niet</button>
+  </form>
+
+  <!-- Nabil -->
+  <div class="vak" id="ipKeus" hidden>
+    <h1>Je IP-adres is nog zichtbaar</h1>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="knop" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="vak" id="klaarK" hidden>
+    <h1>Klaar voor de overval?</h1>
+    <p>Zet dit venster op het scherm dat je streamt. Je regiepaneel opent in een eigen venster: zet dat op je andere scherm.</p>
+    <p>Wie de snitches zijn, zie jij ook nog niet. Dat zie je pas als ze 's nachts wakker worden, net als je kijkers.</p>
+    <button class="knop" id="kOpen">Open de studio</button>
+  </form>
+</main>
+
+<!-- Venster van Nabil: het beeld voor de stream. Het blok #regie verhuist naar het losse venster (regie.html) zodra dat open is. -->
+<div class="zaal" id="studio" hidden>
+<div id="box"><div id="toneel"></div></div>
+<aside id="regie">
+  <section class="nu"><div class="rKop"><h2 id="regT">Bediening</h2><b class="tijd" id="regTijd" hidden></b><button type="button" class="knop s licht" id="pauzeK">Pauze</button></div>
+  <div id="knoppen"></div>
+  <p class="fout" id="regMeld" role="status" hidden></p>
+  <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop s">Geef cadeau</button><button type="button" class="knop s licht" id="cadNiet">Toch niet</button></form></section>
+
+  <section><h3>Camera's op de stream</h3>
+    <div class="keuze" role="group" aria-label="Grootte van de camera's"><button type="button" data-vorm="scene">Klein met scène</button><button type="button" data-vorm="groot">Groot</button><button type="button" data-vorm="uit">Alleen scène</button></div>
+    <button type="button" class="knop s aan" id="lichtUit" hidden>Niemand meer uitlichten</button>
+    <div class="regelr"><span>Mijn camera</span><div class="keuze" role="group" aria-label="Mijn camera"><button type="button" data-host="gewoon">Gewoon</button><button type="button" data-host="groot">Groot</button><button type="button" data-host="weg">Weg</button></div></div>
+    <label class="check" for="namen"><input type="checkbox" id="namen"><span>Namen onder de camera's</span></label>
+  </section>
+
+  <section class="spelersv"><h3 id="spT">Spelers</h3>
+    <div id="lijstje"></div>
+    <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
+    <button type="button" class="knop s licht" id="dempAlle">Iedereen dempen</button>
+  </section>
+
+  <section><h3>Muziek en geluid</h3>
+    <label for="muz">Muziek die nu speelt<select id="muz"></select></label>
+    <label for="mvol">Hoe hard de muziek staat<input type="range" id="mvol" min="0" max="100"></label>
+    <label for="vol">Hoe hard de geluiden staan<input type="range" id="vol" min="0" max="100"></label>
+    <div class="tegeltjes" role="group" aria-label="Geluid afspelen"><button type="button" data-snd="sirene">Sirene</button><button type="button" data-snd="hamer">Hamer</button><button type="button" data-snd="cel">Celdeur</button><button type="button" data-snd="flits">Flits</button><button type="button" data-snd="opbouw">Spanning</button><button type="button" data-snd="raak">Juichen</button><button type="button" data-snd="onschuldig">Treurig</button><button type="button" id="stop">Stop</button></div>
+    <details><summary>Kies per moment versie A of B</summary><div id="versies"></div></details>
+    <button type="button" class="knop s licht" id="ikStil">Mijzelf dempen</button>
+  </section>
+
+  <section><h3>Effecten in beeld</h3><div class="tegeltjes"><button type="button" data-fx="geld">Geldregen</button><button type="button" data-fx="confetti">Confetti</button><button type="button" data-fx="schud">Schudden</button></div></section>
+
+  <section><details id="dInst"><summary>Tijden, buit en intro</summary><div><div class="tijden" id="inst"></div>
+    <label class="check" for="open"><input type="checkbox" id="open"><span>Bij de uitslag laten zien wie op wie stemde</span></label>
+    <label class="check" for="intro"><input type="checkbox" id="intro"><span>Intro met de bankoverval</span></label></div></details>
+  <details id="camInst"><summary>Camera en verbinding</summary><div>
+    <label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label>
+    <label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label>
+    <label class="check" for="samen"><input type="checkbox" id="samen"><span>Spelers zien elkaar. Hapert je computer? Zet dit dan uit.</span></label>
+    <button type="button" class="knop s" id="camAan">Zet camera en microfoon aan</button>
+    <button type="button" class="knop s licht" id="rapport">Verbindingsrapport kopiëren</button>
+    <span class="st" id="stNet">Verbinden…</span><span class="st" id="stIp">IP-bescherming testen…</span>
+  </div></details></section>
+  <p class="tip" id="toetsen">Toetsen: spatie = de oranje knop. 1 = kleine camera's, 2 = grote camera's, 3 = alleen de scène. P = pauze, J = jezelf dempen, M = iedereen dempen.</p>
+</aside>
+<div id="hoek"><button type="button" class="knop klein" id="openRegie">Open het regiepaneel los</button><button type="button" class="knop klein licht" id="vol_">Volledig scherm</button></div>
+<!-- alleen in de proefversie (?demo): het scherm van één speler -->
+<section id="proef" hidden><div class="uitleg2"><h2>Het scherm van een speler</h2><p>Dit ziet een speler op zijn telefoon. Slaapt hij, dan ziet hij alleen zichzelf. Kies wie je wilt zijn en speel mee: tik op de camera's en de knoppen.</p>
+  <label for="wie">Ik ben<select id="wie"></select></label><label class="check" for="zelf"><input type="checkbox" id="zelf"><span>Ik speel deze speler zelf</span></label>
+  <p>Proefversie met testspelers. Echte camera's en het losse venster voor je regiepaneel werken pas op je eigen site.</p></div>
+  <div id="toestel"><div id="toneelP"></div></div></section>
+</div>
+
+<!-- Beeld van een speler -->
+<div id="speel" hidden><div id="toneelS"></div><div id="ikcam"><video id="vIk" autoplay playsinline muted></video></div><video id="moz" autoplay playsinline muted></video><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden>Verbinding weg, we proberen het opnieuw…</p></div>
+
+<script src="config.js?v=38"></script><script src="../milli/peerjs.min.js"></script><script src="regels.js?v=38"></script><script src="klank.js?v=38"></script><script src="mozaiek.js?v=38"></script><script src="politie.js?v=38"></script><script src="toneel.js?v=38"></script><script src="bots.js?v=38"></script>
+<script type="module">
+const e$ = id => document.getElementById(id);
+try {
+  if (window.SNITCH_DEMO || new URLSearchParams(location.search).has('demo')) { const spel = (await import('./demo.js?v=38')).default(); await (await import('./host.js?v=38')).default(spel); }
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=38');
+    const spel = await openSpel();
+    const { default: begin } = await import(spel.host ? './host.js?v=38' : './speler.js?v=38');
+    await begin(spel);
+  }
+} catch (e) {
+  console.error(e);
+  e$('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina met Ctrl + F5. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formS', 'klaarK']) e$(x).hidden = true;
+  e$('laden').hidden = false; e$('balk').hidden = true; e$('naarLogin').hidden = !/account|ingelogd/.test(e.message);
+  if (e$('studio').hidden && e$('speel').hidden) e$('start').hidden = false;
+}
+</script>
+</body>
+</html>

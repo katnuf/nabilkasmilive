@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Regie – De Snitch</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="basis/stijl.css?v=38"><link rel="stylesheet" href="snitch.css?v=38">
+</head>
+<body class="regiev">
+<p id="wachtT" role="status">Wachten op het beeldvenster…</p>
+<script>
+/* Dit venster is leeg van zichzelf. Het beeldvenster (index.html) zet zijn bediening hierin en houdt die bij.
+   Zo staan alle knoppen op een ander scherm en zien de kijkers alleen het spel. Zelfde opzet als de mixer van Verhalen van kijkers. */
+{
+  let studio = null, vorig = null, t0 = Date.now(); const T = document.getElementById('wachtT');
+  const zoek = () => { for (const f of [() => studio, () => opener]) try { const w = f(); if (w && !w.closed && w.snitchRegie) return w; } catch { } return null; };
+  const kijk = () => {
+    const w = zoek(), f = w?.snitchRegie || null;
+    if (!f) { if (vorig) { vorig = null; t0 = Date.now(); document.body.replaceChildren(T); T.textContent = 'Wachten op het beeldvenster…'; } else if (Date.now() - t0 > 8000) T.textContent = 'Het beeldvenster is dicht. Start De Snitch opnieuw vanaf je accountpagina.'; return; }
+    if (f !== vorig) { studio = w; vorig = f; document.body.replaceChildren(); f(window); }
+  };
+  setInterval(kijk, 300); kijk();
+  /* onthoudt waar je het venster neerzet, zodat het de volgende keer daar weer opengaat */
+  addEventListener('pagehide', () => { try { localStorage.setItem('snitch.venster', JSON.stringify({ x: screenX, y: screenY, w: innerWidth, h: innerHeight })); } catch { } });
+}
+</script>
+</body>
+</html>

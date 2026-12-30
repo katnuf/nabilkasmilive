@@ -4,5 +4,6 @@
 export const GAMES = [
   { id: 'miljonair', title: 'Wie wil een Millie?', kort: '11 vragen, van 1.000 tot een millie snorren.', desc: '11 vragen, van 1.000 tot een millie snorren. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/milli/', logo: 'games/milli/logo.webp' },
   { id: 'drerrie', title: 'De Slimste Drerrie', kort: '3 spelers, 3 rondes en één winnaar.', desc: '3 spelers, 3 rondes: vragen, de puzzel en de finale. Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/drerrie/', logo: 'games/logo/drerrie.webp' },
-  { id: 'snor', title: 'Wie is de Snor?', kort: '5 tot 10 spelers, en één saboteert stiekem de pot.', desc: '5 tot 10 spelers. Eén van jullie is de snor en saboteert stiekem de pot. Ontdek jij wie het is? Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/snor/', logo: 'games/logo/snor.webp' }
+  { id: 'snor', title: 'Wie is de Snor?', kort: '5 tot 10 spelers, en één saboteert stiekem de pot.', desc: '5 tot 10 spelers. Eén van jullie is de snor en saboteert stiekem de pot. Ontdek jij wie het is? Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/snor/', logo: 'games/logo/snor.webp' },
+  { id: 'snitch', title: 'De Snitch', kort: '6 tot 12 boeven, en een paar verlinken de rest.', desc: '6 tot 12 spelers. Jullie hebben een bank overvallen, maar een paar boeven verlinken de rest bij de politie. Ontdek jij wie de snitches zijn? Camera en microfoon zijn verplicht en je komt live in beeld.', url: 'games/snitch/', logo: 'games/logo/snitch.webp' }
 ];
