@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Oma’s Koffer – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stijl.css?v=43"><link rel="stylesheet" href="site.css?v=43">
+</head>
+<body>
+<main id="open">
+  <h1 style="margin:0;display:contents"><img class="titel" src="plaatjes/titel.webp" alt="Oma’s Koffer" width="1320" height="960"></h1>
+  <div class="kaart" id="laden"><p id="ladenT" role="status">Oma zet de koffie klaar…</p><a class="knop goud" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <!-- speler op de stream -->
+  <form class="kaart" id="formS" hidden>
+    <p>Kies een koffer die dicht blijft en maak de andere open. Oma belt met een bod. Zeg jij ja of nee? Je speelt op dit scherm.</p>
+    <label class="vink"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <label class="vink"><input type="checkbox" id="ok2" required><span>De bedragen in het spel zijn speelgeld. Ik krijg ze niet echt.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="knop goud" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoort niemand zichzelf terug.</p>
+    <button type="button" class="tekstknop" id="nietNu">Nu niet</button>
+  </form>
+
+  <!-- Nabil -->
+  <div class="kaart" id="ipKeus" hidden>
+    <h2>Je IP-adres is nog zichtbaar</h2>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="knop goud" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="kaart" id="klaarK" hidden>
+    <h2>Oma zit klaar!</h2>
+    <p>Dit venster is voor je stream. Alle knoppen komen in een eigen venster. Zet dat op je andere scherm.</p>
+    <p>Er speelt steeds één kijker. Wie je accepteert, komt in de wachtkamer. Daar kies je wie er aan de beurt is.</p>
+    <button class="knop goud" id="kOpen">Open het spel</button>
+  </form>
+</main>
+
+<!-- het beeld voor de stream -->
+<div id="studio" hidden><div id="box"></div><div id="hoek"><button type="button" class="knop" id="openRegie">Open de knoppen</button><button type="button" class="knop" id="volS">Volledig scherm</button></div></div>
+
+<!-- Alles waar Nabil op drukt. Dit blok verhuist naar het losse venster (regie.html). -->
+<aside id="regie" hidden>
+  <section><div class="rk"><h2 id="regT">Regie</h2><button type="button" class="knop wijn klein" id="pauzeK">Pauze</button></div><p id="regU"></p><div id="knoppen"></div><p id="rZeg" role="status" hidden></p></section>
+  <section id="spelerv" hidden><h3>Nu aan de beurt</h3><div><b id="spN"></b><p id="spS"></p></div><div class="tegels"><button type="button" class="knop wijn" id="spStil">Speler dempen</button><button type="button" class="knop wijn" id="spDicht">Camera verbergen</button><button type="button" class="knop wijn" id="spBel">Camera opnieuw verbinden</button></div></section>
+  <section id="bankv" hidden><h3>Het bod van oma</h3><p class="tip">Alleen jij ziet dit. Pas het aan voordat de speler opneemt.</p>
+    <label for="voorstel">Bod<input type="text" inputmode="decimal" id="voorstel" autocomplete="off"></label>
+    <div class="tegels"><button type="button" class="knop wijn" data-x="0.8">20% minder</button><button type="button" class="knop wijn" data-x="1.2">20% meer</button><button type="button" class="knop wijn" data-x="0">Advies</button></div>
+    <dl class="feiten"><div><dt>Gemiddeld nog te winnen</dt><dd id="fGem"></dd></div><div><dt>Hoogste nog in het spel</dt><dd id="fMax"></dd></div></dl>
+    <label for="zin">Wat schrijft oma erbij?<input type="text" id="zin" maxlength="90" autocomplete="off"></label></section>
+  <section id="kiesk" hidden><h3>Kies voor de speler</h3><p class="tip">Zegt de speler een nummer hardop? Tik het aan, en nog een keer om hem te openen.</p><div id="kiesr"></div></section>
+  <section id="rijv"><h3>Wie mag er spelen?</h3><button type="button" class="knop klein" id="loot">Loot iemand uit de wachtkamer</button><ul id="wachtrij"></ul><form id="naast"><label for="naastN">Of iemand die naast je zit<input type="text" id="naastN" maxlength="20" autocomplete="off" placeholder="Naam"></label><button class="knop klein">Speelt</button></form></section>
+  <section><h3>Camera's op de stream</h3><div class="keuze" role="group" aria-label="Grootte van de camera's"><button type="button" data-vorm="scene">Met koffers</button><button type="button" data-vorm="groot">Groot</button><button type="button" data-vorm="uit">Zonder</button></div>
+    <div class="keuze" role="group" aria-label="Camera van de host"><button type="button" data-host="gewoon">Host gewoon</button><button type="button" data-host="groot">Host groot</button><button type="button" data-host="weg">Host weg</button></div></section>
+  <section><h3>Zo loopt het spel</h3><label class="check" for="zelf"><input type="checkbox" id="zelf"><span>Ik maak de koffers zelf open, zodat ik de spanning kan rekken</span></label><label class="check" for="autob"><input type="checkbox" id="autob"><span>Oma belt vanzelf na 6 seconden</span></label><label class="check" for="introb"><input type="checkbox" id="introb"><span>Begin met de gordijnen die opengaan</span></label>
+    <label for="gul"><span>Hoe gul is oma? <b id="gulT"></b></span><input type="range" id="gul" min="-50" max="50" step="10"></label></section>
+  <section><h3>Muziek en geluid</h3><label for="muz">Muziek<select id="muz"></select></label><label for="mvol">Hoe hard de muziek staat<input type="range" id="mvol" min="0" max="100"></label><label for="vol">Hoe hard de geluiden staan<input type="range" id="vol" min="0" max="100"></label>
+    <div class="tegels" id="geluiden"></div></section>
+  <section><h3>Effecten in beeld</h3><div class="tegels"><button type="button" class="knop wijn" data-fx="geld">Geldregen</button><button type="button" class="knop wijn" data-fx="confetti">Confetti</button><button type="button" class="knop wijn" data-fx="schud">Schudden</button></div></section>
+  <section><h3>Mijn camera en verbinding</h3><label for="cam">Camera<select id="cam"><option value="">Standaard camera</option></select></label><label for="mic">Microfoon<select id="mic"><option value="">Standaard microfoon</option></select></label><button type="button" class="knop" id="camAan">Zet camera en microfoon aan</button><div class="tegels"><button type="button" class="knop wijn" id="ikStil" aria-pressed="false">Mijzelf dempen</button><button type="button" class="knop wijn" id="rapport">Verbindingsrapport kopiëren</button></div><p class="tip" id="stNet">Verbinden…</p><p class="tip" id="stIp"></p></section>
+  <section><p class="tip">Toetsen: spatie = de gouden knop. 1, 2 en 3 = camera's met koffers, groot of zonder. P = pauze.</p></section>
+</aside>
+
+<!-- het scherm van een speler, of van de familie -->
+<div id="speel" hidden></div>
+<audio id="aSpeler" autoplay></audio><audio id="aIk" autoplay></audio>
+
+<script src="../milli/peerjs.min.js"></script>
+<script type="module">
+// Drie manieren: ?sid=... is een spel van Nabil (host of speler), ?demo is de proefversie, en anders speel je met de familie op één telefoon.
+const e$ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+try {
+  if (q.has('demo')) location.replace('proef.html');
+  else if (!q.has('sid')) (await import('./familie.js?v=43')).default();
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=43'), sessie = await openSpel();
+    await (await import(sessie.host ? './host.js?v=43' : './speler.js?v=43')).default(sessie);
+  }
+} catch (e) {
+  console.error(e); const login = /account|ingelogd/.test(e.message);
+  e$('ladenT').textContent = login ? e.message : 'Het spel kon niet laden. Ververs de pagina. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formS', 'klaarK']) e$(x).hidden = true; e$('laden').hidden = false; e$('open').hidden = false; e$('naarLogin').hidden = !login;
+}
+</script>
+</body>
+</html>

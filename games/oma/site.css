@@ -1,0 +1,15 @@
+/* Oma's Koffer op de site: beginschermen, het streamvenster en het losse venster met knoppen. Het spel zelf staat in stijl.css. */
+#open{min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:18px;padding:20px 14px max(20px,env(safe-area-inset-bottom,0px));background:linear-gradient(#0000 60%,#0003),repeating-linear-gradient(90deg,#e58a82 0 18px,#d9786f 26px 34px,#e58a82 46px)}
+#open .titel{width:min(330px,78vw);height:auto;margin:0;filter:drop-shadow(0 8px 14px #0005)}
+.kaart{color-scheme:light;width:min(440px,100%);background:var(--creme);color:var(--inkt);border-radius:18px;padding:20px 18px;display:grid;gap:13px;box-shadow:0 0 0 4px var(--hout),0 10px 26px #0006}.kaart h2{font-size:25px}.kaart p{line-height:1.42}.kaart .tip{color:#6b4a36;font-size:14.5px}.kaart .knop{min-height:54px;font-size:20px}.kaart a.knop{display:grid;place-items:center;text-decoration:none}
+.fout{color:#a51f38;font-weight:700}.vink{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.vink input{flex:none;width:27px;height:27px;margin:0;accent-color:var(--groen)}.vink span{font-weight:600;font-size:15px;line-height:1.35}
+.tekstknop{border:0;background:none;color:#6b4a36;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+/* het scherm van een speler, en van de familie */
+#speel{position:fixed;inset:0;margin:0 auto;max-width:calc(100dvh*.62)}@media(max-width:560px){#speel{max-width:none}}body:has(#speel:not([hidden])){position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#1d3a32}
+.tel>.los{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#2b1a12d9;color:var(--creme);font-size:17px;padding:24px;text-wrap:balance}.tel>.los[hidden]{display:none}.los b{font:400 28px/1.1 var(--kop)}
+#camTerug{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:40}
+/* het streamvenster */
+#studio{position:fixed;inset:0;display:grid;place-items:center;background:#1a332d}#studio #box{width:min(100vw,calc(100dvh*16/9))}#hoek{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;opacity:0;transition:opacity .2s;z-index:20}.muis #hoek,#hoek:focus-within{opacity:1}
+/* de knoppen van Nabil, in een los venster */
+body.regiev{background:#274a41}#wachtT{padding:24px;font-size:18px}body.regiev #regie{max-width:1200px;margin:auto;columns:2 380px;column-gap:0;padding-bottom:24px}body.regiev #regie>section{break-inside:avoid}body.regiev #regie>section:first-child{column-span:all}
+#spelerv b{font:400 20px/1.1 var(--kop)}#spelerv p{margin-top:4px;color:#cfe3da;font-size:14.5px}#naast{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}#rZeg{background:var(--creme);color:var(--inkt);border-radius:10px;padding:11px 13px;font-weight:700}#ikStil[aria-pressed=true]{background:var(--goud);color:var(--inkt)}

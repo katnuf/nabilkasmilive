@@ -1,5 +1,5 @@
 import { ready, auth, db, isAdmin } from './kasmi.js?v=43';
-import { GAMES } from '../games/games.js?v=43';
+import { GAMES } from '../games/games.js?v=44';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider

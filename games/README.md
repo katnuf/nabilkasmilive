@@ -121,6 +121,28 @@ Goed om te weten:
 - Geluid op de telefoon staat tijdens een stream eerst uit, anders komt het via de microfoon dubbel op de stream.
 - Woordenlijst: OpenTaal (CC BY 3.0).
 
+## Oma's Koffer (`games/oma/`)
+
+Eén speler, 26 koffers en oma die belt met een bod. De bedragen zijn speelgeld en er is geen cadeau. Een potje duurt ongeveer 6 minuten.
+
+**Vanaf 30 december 2026 is deze map de bron.** De pagina op claude.ai is alleen nog om te proberen.
+
+Drie manieren om te openen:
+- `?sid=...`: een stream met Nabil. Wie geaccepteerd is, komt in de wachtkamer. Nabil kiest in het losse venster wie er aan de beurt is, of laat het lot beslissen. Er speelt er steeds één.
+- zonder iets erachter: **met de familie op één telefoon**, zonder host, account of camera (`familie.js`). Er is nog nergens op de site een link naartoe.
+- `?demo`: de proefversie (`proef.html`), met telefoon, stream en regie op één pagina.
+
+Goed om te weten:
+- `regels.js`: alle regels, bedragen, tijden en de zinnen van oma, zonder beeld. `S.inhoud` weet wat er in de koffers zit: stuur naar een speler alleen `beeld()`. Ook Nabil weet het niet. `solo` is spelen zonder host.
+- `podium.js` en `kern.js`: het 3D-huis, helemaal met code gemaakt. Liggend voor de stream, staand voor de telefoon (`KAST`). Alles staat links en rechts gelijk, dat is een wens van Anas. `katten.js` en `omas.js` zijn de katten en oma.
+- `toneel.js` legt camera's, borden en het briefje over de stream, `telefoon.js` over de telefoon. Een telefoon krijgt alleen de stand en tekent het spel zelf. Nieuwe animaties kijk je dus op allebei na.
+- `host.js` belt alleen wie er aan de beurt is: zijn camera komt op de stream, die van Nabil op zijn telefoon. Instellingen staan in `verbinding.js`.
+- Hapert de telefoon van een speler, of zit iemand naast Nabil? In het losse venster kan Nabil zelf koffers aantikken, opnemen en ja of nee zeggen. Ververst Nabil, dan staat het potje op pauze.
+- `momenten.js` zegt welk geluid bij welk moment hoort, `klank.js` speelt het af. De geluiden zijn gekozen door Anas. `geluid/LICENTIE.txt` moet erbij blijven staan.
+- Geluid op de telefoon staat tijdens een stream eerst uit, anders komt het via de microfoon dubbel op de stream.
+- De stijl: een rustig, cute oud oma-huis. Weinig spullen, effen vlakken, geen drukke patronen.
+- `three.js` nooit helemaal lezen.
+
 ## Verhalen van kijkers (`verhalen/`)
 
 Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:
