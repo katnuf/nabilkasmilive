@@ -2,9 +2,9 @@
 // Het spel loopt vanzelf door: intro, ronde 1 t/m 5 en de finale. De volgende ronde staat steeds al onzichtbaar klaar (klaarzetten), en gaat na de uitslag open met een korte golf (naar).
 // Elke ronde draait in een iframe (map intro en r1 t/m r5). Dit bestand geeft namen, stand, camera's en telefoons door (window.PIRATENRUZIE),
 // en haalt per speler op wat hij op zijn telefoon mag zien (RONDE.scherm in die ronde). Alles loopt via Nabil: spelers krijgen nooit elkaars IP-adres.
-import { hostvenster } from './basis/hostvenster.js?v=42';
-import { maakBeeld } from './beeld.js?v=42';
-import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=42';
+import { hostvenster } from './basis/hostvenster.js?v=43';
+import { maakBeeld } from './beeld.js?v=43';
+import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=43';
 
 const C = PIRAAT, HOST = 'nabilkasmilive', TESTNAAM = ['Kapitein Krul', 'Rooie Rik', 'Gele Gijs', 'Bolle Bram'];
 export default async function (spel) {
@@ -72,7 +72,7 @@ export default async function (spel) {
   hostvenster.metKind(() => venster()?.PIRATENKIND || null);
   function maakRonde(nr) {
     const r = soort(nr), f = maak('iframe'), fr = { nr, f, ok: false, rij: [], houd: true, t: Date.now() }; potten[nr] = Object.assign(Object.create(POT), { ronde: nr }); werkPot();
-    f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.className = 'straks'; f.src = `${r.map}/index.html?ronde=${nr}&v=42`;
+    f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.className = 'straks'; f.src = `${r.map}/index.html?ronde=${nr}&v=43`;
     f.addEventListener('load', () => {
       const w = f.contentWindow, raf = fr.raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = g => fr.ok && fr.houd ? (fr.rij.push(g), 0) : raf(g);      // staat hij nog klaar, dan tekent hij niet en kost hij niks
       w.addEventListener('piratenruzie:einde', e => { if (nu === fr) einde(e.detail); }); w.addEventListener('piratenruzie:introklaar', () => { if (nu === fr) naar(1); });

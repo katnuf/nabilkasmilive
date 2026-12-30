@@ -114,7 +114,7 @@ Drie manieren om te openen:
 Goed om te weten:
 - `regels.js`: alle regels en getallen, zonder beeld. `S` weet het woord en wat er in de laatjes zit: stuur naar spelers alleen `beeld()`. Een zet van een telefoon gaat altijd door `zet(i, a)`, die kijkt of hij aan de beurt is.
 - `toneel.js`: al het beeld en alle animaties, liggend voor de stream (`PLAN`) en rechtop voor een telefoon (`PLAN_STAAND`). Een telefoon krijgt alleen de stand en tekent het spel zelf. Nieuwe animaties werken dus vanzelf op allebei, maar kijk ze ook rechtop na.
-- `telefoon.js`: het scherm van een speler. Onderin staat alleen wat hij nu nodig heeft: toetsenbord, laatje openen of één zin.
+- `telefoon.js`: het scherm van een speler. Onderin staat alleen wat hij nu nodig heeft: toetsenbord, laatje openen of één zin. De camera van Nabil staat altijd bovenin tussen de twee scores (klasse `methost`), behalve tijdens de intro en het afvallen, net als op de stream. Zonder host valt die plek weg.
 - Lege plekken speelt de computer. Valt een speler weg, dan neemt de computer het na 9 tellen over tot hij terug is. Ververst Nabil, dan staat het potje op pauze.
 - Zwakke telefoons: `soepel` in `toneel.js` verlaagt de scherpte, en viel de pagina twee keer om (`sessionStorage letterkapper.3d`), dan komt er een platte ladekast.
 - `drie/modellen.js` (2,3 MB), `drie/three.js` en `woorden.js` nooit helemaal lezen. `config.js` is voor de camera's en de verbinding.

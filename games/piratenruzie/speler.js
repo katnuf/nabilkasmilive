@@ -1,7 +1,7 @@
 // De kant van een speler. Nabil bepaalt alles: je krijgt alleen wat jij mag zien, en stuurt terug wat je doet.
 // Eén verbinding met Nabil: het geluid dat je mag horen, alle camera's in één beeld, en het spel zelf als dat mag.
-import { maakScherm } from './scherm.js?v=42';
-import { openCam, camFout, begrens, speel } from './gedeeld.js?v=42';
+import { maakScherm } from './scherm.js?v=43';
+import { openCam, camFout, begrens, speel } from './gedeeld.js?v=43';
 const el = id => document.getElementById(id);
 export default function (spel) {
   let stream = null, peer, conn, call, hostId = null, laatst = 0, mag = true, inSpel = false, tm, maat = PIRAAT.beeld, camBezig = false, wek, scherm, verschil = 0, beste = 1e9;

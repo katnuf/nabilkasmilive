@@ -1,12 +1,12 @@
 // ZONDER HOST: speel met vrienden, ieder op zijn eigen telefoon. Geen account en geen camera's nodig.
 // Wie de kamer opent, is de baas: op zijn telefoon draaien de regels en hij stuurt iedereen wat er te zien is. De rest verbindt met zijn kamercode (PeerJS).
 // Lege plekken speelt de computer. Valt iemand weg, dan neemt de computer het over tot hij terug is.
-import { maakSpel, maakBot } from './regels.js?v=42';
-import { maak } from './toneel.js?v=42';
-import { maakTelefoon, klokker } from './telefoon.js?v=42';
-import { maakPop } from './poppen.js?v=42';
-import { kast, COMPUTER, legenda, wakker } from './gedeeld.js?v=42';
-import * as KLANK from './klank.js?v=42';
+import { maakSpel, maakBot } from './regels.js?v=43';
+import { maak } from './toneel.js?v=43';
+import { maakTelefoon, klokker } from './telefoon.js?v=43';
+import { maakPop } from './poppen.js?v=43';
+import { kast, COMPUTER, legenda, wakker } from './gedeeld.js?v=43';
+import * as KLANK from './klank.js?v=43';
 const el = id => document.getElementById(id), ls = kast('localStorage'), ss = kast('sessionStorage'), SK = 'letterkapper.kamer', VOOR = 'nabilkasmi-letterkapper-', LET = 'BCDFGHJKLMNPRSTVWXZ', netjes = c => String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5), schoon = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 12);
 const nieuweCode = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), n => LET[n % LET.length]).join(''), kaartje = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
 const lees = s => { try { const m = typeof s === 'string' && s.length < 20000 ? JSON.parse(s) : null; return m && typeof m === 'object' ? m : null; } catch { return null; } };

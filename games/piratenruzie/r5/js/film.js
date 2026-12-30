@@ -1,7 +1,7 @@
 // De beginanimatie: een piraat staat te glimmen in de mast en wordt weggespoeld door een golf.
-import { V3, deel, golf, tijd, klem, lerp, zacht, uitrol, rnd } from '../../basis/wereld.js?v=42';
-import { speel, muziek } from '../../basis/geluid.js?v=42';
-import { extra } from './geluid-extra.js?v=42';
+import { V3, deel, golf, tijd, klem, lerp, zacht, uitrol, rnd } from '../../basis/wereld.js?v=43';
+import { speel, muziek } from '../../basis/geluid.js?v=43';
+import { extra } from './geluid-extra.js?v=43';
 
 export function maakFilm({ w, boten, gloed, golfslag, camera, pop, titel, spoel, klaar }) {
   const boot = boten[0], held = boot.man[0], maat = boot.man[1], G = gloed[0], vis = deel('vis', null); vis.scale.setScalar(.95);

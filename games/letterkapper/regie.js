@@ -1,7 +1,7 @@
 // Het regiepaneel van de host. Op de site staat dit in een los venster (regie.html), zodat kijkers de knoppen niet zien. Wat er niet in het paneel staat, slaat hij over.
-import { maak } from './toneel.js?v=42';
-import { LADEN, VONDST } from './regels.js?v=42';
-import * as KLANK from './klank.js?v=42';
+import { maak } from './toneel.js?v=43';
+import { LADEN, VONDST } from './regels.js?v=43';
+import * as KLANK from './klank.js?v=43';
 export function maakRegie(e, { spel, toneel, bewaar }) {
   const leeg = document.createElement('input'), $ = id => e.querySelector('#' + id) || leeg, S = spel.S, host = (t, x) => { KLANK.wek(); spel.host({ t, ...x }); }, inst = w => { spel.host({ t: 'inst', w }); bewaar(); };
   $('gouden').onclick = () => host('verder'); $('pauzeK').onclick = () => host('pauze'); $('lobbyK').onclick = () => host('lobby'); $('tijdK').onclick = () => host('tijd'); $('letterK').onclick = () => host('letter'); $('kwijtK').onclick = () => host('kwijt'); $('anderK').onclick = () => host('ander');

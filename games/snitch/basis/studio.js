@@ -1,7 +1,7 @@
 // Het 3D-beeld: kiest bij elk moment in het spel de juiste scène en tekent die. Bij de host in volle kwaliteit, bij een speler in de lichte stand.
-import { Podium, tijd, matVerf } from './kern.js?v=42';
-import { Kamer, Mugshots, Cel, Rechtbank, Duel, Gum, Feest, Overval } from '../scenes/spel.js?v=42';
-import { Droom, Onthul } from '../scenes/speler.js?v=42';
+import { Podium, tijd, matVerf } from './kern.js?v=43';
+import { Kamer, Mugshots, Cel, Rechtbank, Duel, Gum, Feest, Overval } from '../scenes/spel.js?v=43';
+import { Droom, Onthul } from '../scenes/speler.js?v=43';
 const NAAM = { kamer: Kamer, film: Overval, mug: Mugshots, cel: Cel, recht: Rechtbank, duel: Duel, gum: Gum, feest: Feest }, EIGEN = { onthul: Onthul, droom: Droom };
 /* lichte stand: hoe scherp het beeld is. Gaat het te traag, dan zakt het vanzelf een trede. */
 const SCHERP = [2, 1.5, 1.15, .85, .62];

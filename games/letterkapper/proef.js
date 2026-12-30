@@ -1,11 +1,11 @@
 // De proefversie: telefoon, stream en regie op één pagina, zonder inloggen en zonder andere spelers. De computer speelt wie er niet is.
 // Op de site: host.js en speler.js (een stream met Nabil) en kamer.js (zonder host, met je vrienden op je telefoon).
-import { maakSpel, maakBot } from './regels.js?v=42';
-import { maakToneel, maak } from './toneel.js?v=42';
-import { maakTelefoon } from './telefoon.js?v=42';
-import { maakRegie } from './regie.js?v=42';
-import { maakPop } from './poppen.js?v=42';
-import * as KLANK from './klank.js?v=42';
+import { maakSpel, maakBot } from './regels.js?v=43';
+import { maakToneel, maak } from './toneel.js?v=43';
+import { maakTelefoon } from './telefoon.js?v=43';
+import { maakRegie } from './regie.js?v=43';
+import { maakPop } from './poppen.js?v=43';
+import * as KLANK from './klank.js?v=43';
 const el = id => document.getElementById(id), lees = k => { try { return JSON.parse(localStorage.getItem('letterkapper-' + k)); } catch { return null; } }, zet = (k, v) => { try { localStorage.setItem('letterkapper-' + k, JSON.stringify(v)); } catch { } };
 let vuil = true, ikBen = 0; const spel = maakSpel({ wijzig: () => { vuil = true; }, gehad: lees('gehad') || [], bewaar: l => zet('gehad', l) }), S = spel.S, bot = maakBot(spel), klein = matchMedia('(max-width:899px)'); S.inst.bot = [false, true, true, true];
 { const o = lees('proef'); if (o) { const b = o.inst?.bot; Object.assign(S.inst, o.inst); if (b?.length !== 4) S.inst.bot = [false, true, true, true]; if (o.spelers?.length === 4) Object.assign(S, { spelers: o.spelers, team: o.team, host: o.host }); } }

@@ -1,7 +1,7 @@
 // Ronde 1: Telepathie. Duo's typen zonder overleg hetzelfde antwoord; hun papegaaien roepen wat ze typten.
-import * as T from '../../basis/three.js?v=42';
-import { V3, deel, tijd, klem, lerp, rnd } from '../../basis/wereld.js?v=42';
-import * as G from '../../basis/geluid.js?v=42';
+import * as T from '../../basis/three.js?v=43';
+import { V3, deel, tijd, klem, lerp, rnd } from '../../basis/wereld.js?v=43';
+import * as G from '../../basis/geluid.js?v=43';
 
 /* Vragen met de antwoorden die mensen vaak geven (daar kiest de computer uit). */
 export const VRAGEN = `Noem een automerk|BMW,Mercedes,Audi,Volkswagen,Toyota,Ferrari,Tesla

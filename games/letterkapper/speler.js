@@ -1,9 +1,9 @@
 // DE KANT VAN EEN SPELER op de stream. Nabil bepaalt alles: je krijgt de stand en alle camera's in één beeld, en je telefoon tekent het spel zelf (telefoon.js).
-import { maakTelefoon, klokker } from './telefoon.js?v=42';
-import { maak } from './toneel.js?v=42';
-import { maakPop } from './poppen.js?v=42';
-import * as KLANK from './klank.js?v=42';
-import { kast, openCam, camFout, begrens, speel, legenda, wakker } from './gedeeld.js?v=42';
+import { maakTelefoon, klokker } from './telefoon.js?v=43';
+import { maak } from './toneel.js?v=43';
+import { maakPop } from './poppen.js?v=43';
+import * as KLANK from './klank.js?v=43';
+import { kast, openCam, camFout, begrens, speel, legenda, wakker } from './gedeeld.js?v=43';
 const el = id => document.getElementById(id);
 export default function (sessie) {
   let stream = null, peer, conn, call, hostId = null, laatst = 0, mag = true, inSpel = false, tm, maat = KAPPER.beeld, camBezig = false, tel = null, v = null, vuil = false, ik = 0; const ls = kast('localStorage'), klok = klokker();
@@ -28,9 +28,9 @@ export default function (sessie) {
 
   /* ---------- het spel op je scherm. De geluiden staan eerst uit: zonder oortjes komen die via je microfoon dubbel op de stream ---------- */
   function bouw() {
-    let geluid = ls.get('letterkapper-geluid-stream') ?? false; KLANK.stil(!geluid); const doek = n => { const c = maak('canvas'); c.dataset.mz = n; c.style.visibility = 'hidden'; return c; }, hostG = [Object.assign(new Image(), { src: 'beeld/h_rust.webp', alt: '' }), doek(0)], uit = maak('div', 'stapelp'), t = maak('p', 'uitleg'); uit.append(legenda(), t);
+    let geluid = ls.get('letterkapper-geluid-stream') ?? false; KLANK.stil(!geluid); const doek = n => { const c = maak('canvas'); c.dataset.mz = n; c.style.visibility = 'hidden'; return c; }, uit = maak('div', 'stapelp'), t = maak('p', 'uitleg'); uit.append(legenda(), t);
     const voet = n => { t.textContent = n.fase === 'einde' ? 'Bedankt voor het spelen! Blijf hier als je nog eens mee wilt doen.' : `Je speelt voor ${n.team[ik >> 1]}, samen met ${n.spelers[ik ^ 1]}. Nabil begint zo.`; return [uit]; };
-    tel = maakTelefoon(el('speel'), { cam: id => [maakPop(id).e, doek(id === 'h' ? 0 : +id[1] + 1)], doe: a => send({ t: 'doe', a }), voet, host: () => hostG, geluidKnop: { aan: () => geluid, wissel: () => { geluid = !geluid; ls.set('letterkapper-geluid-stream', geluid); KLANK.wek(); KLANK.stil(!geluid); return geluid; } } }); tel.e.append(scherm);
+    tel = maakTelefoon(el('speel'), { cam: id => [maakPop(id).e, doek(id === 'h' ? 0 : +id[1] + 1)], doe: a => send({ t: 'doe', a }), voet, geluidKnop: { aan: () => geluid, wissel: () => { geluid = !geluid; ls.set('letterkapper-geluid-stream', geluid); KLANK.wek(); KLANK.stil(!geluid); return geluid; } } }); tel.e.append(scherm);
     KLANK.laad(); tel.laad().catch(e => console.error(e)); window.letterkapper = { tel, get v() { return v; } };
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const c = e.key === 'Enter' ? '⏎' : e.key === 'Backspace' ? '⌫' : /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : ''; if (c) { e.preventDefault(); tel.toets(c); } });
     setInterval(() => { if (document.hidden) return; if (v && (vuil || ['raad', 'laden', 'lade'].includes(v.fase))) { vuil = false; tel.zet(ik); tel.toon(klok.nu()); KLANK.muziek(v.muz); } tekenMoz(); }, 60);

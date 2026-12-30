@@ -1,6 +1,6 @@
 // De reuzengolf uit de beginanimatie, gemaakt met three.js in de kleuren van onze zee.
-import * as T from '../../basis/three.js?v=42';
-import { V3, tijd, rnd, lerp, klem } from '../../basis/wereld.js?v=42';
+import * as T from '../../basis/three.js?v=43';
+import { V3, tijd, rnd, lerp, klem } from '../../basis/wereld.js?v=43';
 
 const H = 13.5, D = 3.1, B = 46;    // hoogte, diepte, halve breedte
 // Doorsnede van achter naar voor: aanloop, top, omkrullende rand, holle voorkant, voet.

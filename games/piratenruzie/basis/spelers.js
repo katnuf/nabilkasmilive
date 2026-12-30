@@ -1,14 +1,14 @@
 // DE SPELERSWAND: tijdens het spel zie je de spelers groot in beeld en geen 3D. Hoort bij camera.js (daar komt het beeld vandaan).
 // Wie nu iets doet is het grootst, daarna de host en het maatje, daarna het andere team.
 //
-//   import { Spelers } from '../basis/spelers.js?v=42';
+//   import { Spelers } from '../basis/spelers.js?v=43';
 //   const wand = new Spelers($('#veld'));                                         // komt over de 3D heen, onder alles wat je er later in zet
 //   wand.toon({ groot: [0], midden: ['host', 1], klein: [2, 3], rol: { 0: 'Beeldt uit', 1: 'Raadt' }, stil: [0] });
 //   wand.ruimte = () => ({ boven: 120, onder: 90, links: 0, rechts: 0 });         // hoeveel pixels je borden aan elke kant nodig hebben
 //   wand.weg();                                                                   // terug naar 3D met de camerabalk (animatie, uitslag, menu)
 //   wand.aan                                                                      // staat de wand er? Teken de 3D dan niet, dat scheelt batterij
 // wie is 0 t/m 3 of 'host'. Zet per beurt alles in één keer; de vakken schuiven vanzelf naar hun nieuwe plek.
-import { cameras } from './camera.js?v=42';
+import { cameras } from './camera.js?v=43';
 const WIE = [0, 1, 'host', 2, 3], html = document.documentElement, body = document.body, klas = a => [html, body].forEach(e => e.classList.toggle('spelers', a)), klem = (v, a, b) => Math.max(a, Math.min(b, v));
 const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="streep" d="M4 3 20 21"/></svg>';
 export class Spelers {

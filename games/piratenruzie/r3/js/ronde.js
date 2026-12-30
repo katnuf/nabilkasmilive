@@ -1,16 +1,16 @@
 // Ronde 3: Ooglapjes. De één stuurt zonder iets te zien, de ander wijst de weg.
-import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=42';
-import { KLEUR } from '../../basis/boot.js?v=42';
-import { VrijDek } from '../../basis/dek.js?v=42';
-import { plaatjes } from '../../basis/plaatjes.js?v=42';
-import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=42';
-import * as geluid from '../../basis/geluid.js?v=42';
-import { cameras } from '../../basis/camera.js?v=42';
-import { Spelers } from '../../basis/spelers.js?v=42';
-import { tweeParcoursen } from './parcours.js?v=42';
-import { Vaart, wijs, VAAR } from './varen.js?v=42';
-import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=42';
-import { Film } from './film.js?v=42';
+import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=43';
+import { KLEUR } from '../../basis/boot.js?v=43';
+import { VrijDek } from '../../basis/dek.js?v=43';
+import { plaatjes } from '../../basis/plaatjes.js?v=43';
+import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=43';
+import * as geluid from '../../basis/geluid.js?v=43';
+import { cameras } from '../../basis/camera.js?v=43';
+import { Spelers } from '../../basis/spelers.js?v=43';
+import { tweeParcoursen } from './parcours.js?v=43';
+import { Vaart, wijs, VAAR } from './varen.js?v=43';
+import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=43';
+import { Film } from './film.js?v=43';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], speel = geluid.speel, B = document.body, rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };

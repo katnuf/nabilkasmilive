@@ -1,10 +1,10 @@
 // DE LADEKAST in 3D, 30 laatjes: 6 breed op de stream, 5 breed op een telefoon rechtop (staand). zet(laden) laat zien wat open is, wijs(i) laat een laatje bewegen, open(i, w) speelt de animatie.
 // Bonus (4,7 s): inzoomen, rammelen met licht door de kieren, het laatje knalt open, munten en het bord met het bedrag vliegen eruit.
 // Tondeuze (5,3 s): het laatje kraakt langzaam open, de tondeuze komt omhoog, kijkt om zich heen en springt op de speler af. naar() zegt waar die in beeld staat.
-import * as T from './three.js?v=42';
-import { TIJD } from './tijd.js?v=42';
-import { VONDST } from '../regels.js?v=42';
-import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=42';
+import * as T from './three.js?v=43';
+import { TIJD } from './tijd.js?v=43';
+import { VONDST } from '../regels.js?v=43';
+import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=43';
 const PX = 2.06, PY = 1.32, TAN = 2 * Math.tan(Math.PI / 12);      // TAN: hoe breed de camera (30 graden) kijkt
 export { TIJD };
 const wit = k => new T.Color(k);

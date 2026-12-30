@@ -1,5 +1,5 @@
 // DE REGELS van De Letterkapper, zonder beeld. Alles wat je wilt kunnen veranderen staat hier bovenaan.
-import { DOEL, bestaat } from './woorden.js?v=42';
+import { DOEL, bestaat } from './woorden.js?v=43';
 export const PUNT = 100;                                                          // elk goed woord
 /* wat er in de 30 laatjes zit: een getal is bonuspunten, een woord is iets bijzonders (zie VONDST) */
 const keer = (n, x) => Array(n).fill(x);

@@ -1,9 +1,9 @@
 // HET BEELD VAN HET SPEL: camera's, borden, titels en de ladekast in 3D, met alle animaties. Twee vormen:
 // liggend, voor de stream (PLAN, in een beeld van 160 bij 90), en staand, voor een telefoon (PLAN_STAAND, 100 breed en H hoog). De telefoon tekent dus zelf alles, er gaat geen filmpje over de lijn.
-import { PUNT, FINALE, POGINGEN, VONDST } from './regels.js?v=42';
-import { TIJD } from './drie/tijd.js?v=42';
-import { snd as geluid } from './klank.js?v=42';
-import { stem } from './poppen.js?v=42';
+import { PUNT, FINALE, POGINGEN, VONDST } from './regels.js?v=43';
+import { TIJD } from './drie/tijd.js?v=43';
+import { snd as geluid } from './klank.js?v=43';
+import { stem } from './poppen.js?v=43';
 export const maak = (t, k = '', x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const IDS = ['p0', 'p1', 'p2', 'p3', 'h'], rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -26,20 +26,22 @@ function PLAN(v, st) {
 /* rechtop: H = hoeveel ruimte er boven de knoppen is. toets = het toetsenbord staat open, dan staan de camera's klein op een rij */
 function PLAN_STAAND(v, st) {
   const H = st.H, t = v.ploeg, f = v.fase, p = {}, eigen = ['p' + t * 2, 'p' + (t * 2 + 1)], ander = ['p' + (1 - t) * 2, 'p' + ((1 - t) * 2 + 1)], hg = b => b * .5625, R = 3.6;
+  const top = v.host ? 18.6 : 14.5;      // met een host staat die bovenin tussen de scores, en begint de rest iets lager
+  if (v.host && !['lobby', 'intro', 'afval', 'einde'].includes(f) && !(f === 'klaar' && st.opening)) p.h = [38.1, 1.8, 23.8];
   const naast = (l, y, b, x = 50 - b - 1.4) => { p[l[0]] = [x, y, b]; p[l[1]] = [100 - x - b, y, b]; return y + hg(b); };                                          // twee naast elkaar
   const rij = y => { ['p0', 'p1', 'p2', 'p3'].forEach((id, i) => { p[id] = [[2, 26, 51.4, 75.4][i], y, 22.6]; }); return y + hg(22.6); };                          // alle vier klein op een rij
   const blok = (y0, y1, max = 46.4) => { const b = Math.min(max, ((y1 - y0 - R) / 2) / .5625), y = y0 + Math.max(0, (y1 - y0 - 2 * hg(b) - R) / 2); [0, 1, 2, 3].forEach(i => { p['p' + i] = [i > 1 ? 51.4 : 48.6 - b, y + (i % 2) * (hg(b) + R), b]; }); return y + 2 * hg(b) + R; };      // twee aan twee: blauw links, rood rechts
   const stapel = (l, y0, y1, max = 84) => { const b = Math.min(max, ((y1 - y0 - R) / 2) / .5625), y = y0 + Math.max(0, (y1 - y0 - 2 * hg(b) - R) / 2); l.forEach((id, i) => { p[id] = [50 - b / 2, y + i * (hg(b) + R), b]; }); };                        // twee onder elkaar, groot
-  if (f === 'lobby') blok(H < 112 ? 44 : 54, H - 3);
+  if (f === 'lobby') { let y = H < 112 ? 44 : 54; if (v.host) { const b = H < 112 ? 26 : 34; p.h = [50 - b / 2, y, b]; y += hg(b) + R; } blok(y, H - 3); }
   else if (f === 'intro') { if (st.vs) { const o = st.o; naast(['p0', 'p1'], o + 15, 45.5); naast(['p2', 'p3'], o + 74, 45.5); } }
-  else if (f === 'laden') rij(14.5);
+  else if (f === 'laden') rij(top);
   else if (f === 'afval') { if (st.winst) stapel(eigen, 13, H - 30); else naast(ander, 36, 44); }
   else if (f === 'klaar' && st.opening) stapel(eigen, 42, H - 18);
   else if (f === 'lade' && st.dicht && ['dief', 'schuim', 'wissel'].includes(v.lade.w)) blok(H - 58, H - 3);
   else if (f === 'lade' && st.dicht) { const w = v.lade.wie; p['p' + w] = [2.5, H - 31, 49]; p['p' + (w ^ 1)] = [55, H - 27, 42.5]; }
-  else if (f === 'einde') { naast(eigen, 55, 46); naast(ander, 86, 33); }
-  else if (v.soort === 'finale') st.onder = st.toets ? naast(eigen, 14.5, 30, 18.6) : naast(eigen, 14.5, 46.4);
-  else { const b = ((H - 61 - 14.5 - R) / 2) / .5625; st.onder = st.toets || b < 30 ? rij(14.5) : blok(14.5, Math.min(H - 61, 14.5 + 2 * hg(46.4) + R)); }
+  else if (f === 'einde') { naast(eigen, 55, 46); if (v.host) { naast(ander, 86, 28.6, 2.5); p.h = [34, 85.5, 32]; } else naast(ander, 86, 33); }
+  else if (v.soort === 'finale') st.onder = st.toets ? naast(eigen, top, 30, 18.6) : naast(eigen, top, 46.4);
+  else { const b = ((H - 61 - top - R) / 2) / .5625; st.onder = st.toets || b < 30 ? rij(top) : blok(top, Math.min(H - 61, top + 2 * hg(46.4) + R)); }
   return p;
 }
 
@@ -58,7 +60,7 @@ export function maakToneel(box, { cam, klikCam, staand = false, kies = null, bij
   function plaats() {
     if (staand) { const [w, , h] = meet(); st.H = Math.max(80, h - (w ? st.vrij / w * 100 : 0)); st.o = Math.max(0, (st.H - 116) / 2); st.onder = 0; }
     const p = staand ? PLAN_STAAND(v, st) : PLAN(v, st); if (!v.host) delete p.h;
-    if (staand) { const fin = v.soort === 'finale' ? 14 : 0, y = (st.onder || 28) + 4.4; for (const [k, x] of [['H', st.H], ['o', st.o], ['yp', y], ['yk', y + fin], ['ys', y + fin + 11.6]]) hud.style.setProperty('--' + k, x); hud.classList.toggle('laag', st.H < 112); hud.classList.toggle('rijtje', p.p0?.[2] < 30 || v.soort === 'finale' && st.toets); } hud.classList.toggle('vgroot', st.vorm === 'groot' && !['laden', 'lade', 'lobby', 'intro', 'einde'].includes(v.fase)); for (const id of IDS) { const q = p[id], c = cams[id]; if (c.classList.contains('valt')) continue; c.classList.toggle('uit', !q); if (klikCam) c.tabIndex = q ? 0 : -1; if (q) { c.style.setProperty('--x', q[0]); c.style.setProperty('--y', q[1]); c.style.setProperty('--b', q[2]); c.classList.toggle('top', id === 'h' && st.host === 'groot'); } }
+    if (staand) { hud.classList.toggle('methost', !!v.host); const fin = v.soort === 'finale' ? 14 : 0, y = (st.onder || 28) + 4.4; for (const [k, x] of [['H', st.H], ['o', st.o], ['yp', y], ['yk', y + fin], ['ys', y + fin + 11.6]]) hud.style.setProperty('--' + k, x); hud.classList.toggle('laag', st.H < 112); hud.classList.toggle('rijtje', p.p0?.[2] < 30 || v.soort === 'finale' && st.toets); } hud.classList.toggle('vgroot', st.vorm === 'groot' && !['laden', 'lade', 'lobby', 'intro', 'einde'].includes(v.fase)); for (const id of IDS) { const q = p[id], c = cams[id]; if (c.classList.contains('valt')) continue; c.classList.toggle('uit', !q); if (klikCam) c.tabIndex = q ? 0 : -1; if (q) { c.style.setProperty('--x', q[0]); c.style.setProperty('--y', q[1]); c.style.setProperty('--b', q[2]); c.classList.toggle('top', id === 'h' && st.host === 'groot'); } }
   }
   const goudNu = i => v.goud[i] && !(v.fase === 'lade' && v.lade.w === 'goud' && v.lade.wie === i && !st.geland), schuimNu = p => v.schuim === p && !(v.fase === 'lade' && v.lade.w === 'schuim' && !st.bespoten);
   function rollen() {
@@ -84,7 +86,7 @@ export function maakToneel(box, { cam, klikCam, staand = false, kies = null, bij
   const zetPunten = (i, n) => { toonP[i] = n; teams[i].lastChild.textContent = n; };
   function telPunten(i, van, tot) { const t0 = performance.now(), ik = beurt; teams[i].classList.remove('knal'); void teams[i].offsetWidth; teams[i].classList.add('knal'); (function loop() { if (ik !== beurt) return zetPunten(i, tot); const k = Math.min(1, (performance.now() - t0) / 700); zetPunten(i, Math.round((van + (tot - van) * k) / 10) * 10); if (k < 1) requestAnimationFrame(loop); else zetPunten(i, tot); })(); }
   /* punten vliegen door het beeld naar de score */
-  function vliegPunten(tekst, van, i) { const e = maak('em', 'vliegt', tekst), B = box.getBoundingClientRect(), d = teams[i].getBoundingClientRect(), x = (d.left + d.width * .8 - B.left) / B.width * 100, y = (d.top + d.height / 2 - B.top) / B.height * 100; if (staand) van = [50, van[1] * .8 * st.H / meet()[2]]; e.style.left = van[0] + '%'; e.style.top = van[1] + '%'; hud.append(e); const a = e.animate([{ scale: .4, opacity: 0 }, { scale: 1.15, opacity: 1, offset: .25 }, { scale: 1, opacity: 1, left: van[0] + '%', top: van[1] + '%', offset: .4 }, { scale: .5, opacity: 1, left: x + '%', top: y + '%' }], { duration: 850, easing: 'cubic-bezier(.5,0,.6,1)' }); a.onfinish = () => e.remove(); }
+  function vliegPunten(tekst, van, i) { const e = maak('em', 'vliegt', tekst), B = box.getBoundingClientRect(), d = teams[i].lastChild.getBoundingClientRect(), x = (d.left + d.width / 2 - B.left) / B.width * 100, y = (d.top + d.height / 2 - B.top) / B.height * 100; if (staand) van = [50, van[1] * .8 * st.H / meet()[2]]; e.style.left = van[0] + '%'; e.style.top = van[1] + '%'; hud.append(e); const a = e.animate([{ scale: .4, opacity: 0 }, { scale: 1.15, opacity: 1, offset: .25 }, { scale: 1, opacity: 1, left: van[0] + '%', top: van[1] + '%', offset: .4 }, { scale: .5, opacity: 1, left: x + '%', top: y + '%' }], { duration: 850, easing: 'cubic-bezier(.5,0,.6,1)' }); a.onfinish = () => e.remove(); }
 
   /* grote naam bij een bijzondere vondst, bij het afvallen en bij de finale */
   function noem(a, b, k = '') { vondst.firstChild.textContent = a; vondst.lastChild.textContent = b; vondst.className = 'vondst ' + k; void vondst.offsetWidth; vondst.classList.add('aan'); }
@@ -168,7 +170,7 @@ export function maakToneel(box, { cam, klikCam, staand = false, kies = null, bij
     if (v.melding && v.melding.k !== vMelding) { vMelding = v.melding.k; zeg(v.melding.x, 'fout'); snd('jammer'); const r = bord.querySelector('.nu'); r?.classList.remove('schud'); void r?.offsetWidth; r?.classList.add('schud'); }
     const s = Math.max(0, Math.ceil(v.rest)), t = s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s); if (klok.lastChild.textContent !== t) { klok.lastChild.textContent = t; if (v.fase === 'raad' && s <= 5 && s > 0) snd('tik'); } klok.style.setProperty('--p', Math.max(0, v.rest / v.vol)); klok.classList.toggle('haast', v.fase === 'raad' && s <= 5); klok.classList.toggle('loopt', v.fase === 'raad' && !v.pauze);
   }
-  const maat = () => { const [w, h, hb] = meet(); if (!kast || !w) return; const veel = v?.fase === 'lade' && ['dief', 'schuim', 'wissel'].includes(v.lade.w); kast.maat(w, h, { boven: 29 / hb, onder: (st.H - 2) / hb, open: (12 + st.H - (veel ? 60 : 33)) / 2 / hb }); };
+  const maat = () => { const [w, h, hb] = meet(); if (!kast || !w) return; const veel = v?.fase === 'lade' && ['dief', 'schuim', 'wissel'].includes(v.lade.w); kast.maat(w, h, { boven: (v?.host ? 33 : 29) / hb, onder: (st.H - 2) / hb, open: ((v?.host ? 17 : 12) + st.H - (veel ? 60 : 33)) / 2 / hb }); };
   new ResizeObserver(() => { if (v) plaats(); maat(); }).observe(box);
   /* rechtop tik je in de kast zelf een laatje aan: over elk laatje ligt een onzichtbare knop */
   const grepen = maak('div', 'grepen'); if (kies) { grepen.hidden = true; for (let i = 0; i < 30; i++) { const b = maak('button'); b.type = 'button'; b.onclick = () => kies(i); grepen.append(b); } hud.append(grepen); setInterval(legGrepen, 200); }
@@ -179,5 +181,5 @@ export function maakToneel(box, { cam, klikCam, staand = false, kies = null, bij
   /* viel deze pagina net twee keer om (te weinig geheugen), dan zonder 3D: de platte ladekast */
   const TEL3D = 'letterkapper.3d', omgevallen = () => { try { return +sessionStorage.getItem(TEL3D) || 0; } catch { return 0; } }, zet3d = n => { try { sessionStorage.setItem(TEL3D, n); } catch { } };
   doek.addEventListener('webglcontextlost', () => { kast = null; if (v) { stap = -1; toon(v); } });
-  return { toon, st, zet(x) { Object.assign(st, x); if (v) { plaats(); rollen(); if (staand) maat(); } }, async laad() { await document.fonts.load('900 40px Grand'); if (staand) { const n = omgevallen(); if (n > 1) return; zet3d(n + 1); addEventListener('pagehide', () => zet3d(0)); addEventListener('visibilitychange', () => { zet3d(document.hidden ? 0 : 1); }); } const { Kast } = await import('./drie/kast.js?v=42'); const k = new Kast(doek, { klank: snd, staand }); maat(); k.zet(v?.laden || []); kast = k; maat(); }, cams, get kast() { return kast; } };
+  return { toon, st, zet(x) { Object.assign(st, x); if (v) { plaats(); rollen(); if (staand) maat(); } }, async laad() { await document.fonts.load('900 40px Grand'); if (staand) { const n = omgevallen(); if (n > 1) return; zet3d(n + 1); addEventListener('pagehide', () => zet3d(0)); addEventListener('visibilitychange', () => { zet3d(document.hidden ? 0 : 1); }); } const { Kast } = await import('./drie/kast.js?v=43'); const k = new Kast(doek, { klank: snd, staand }); maat(); k.zet(v?.laden || []); kast = k; maat(); }, cams, get kast() { return kast; } };
 }

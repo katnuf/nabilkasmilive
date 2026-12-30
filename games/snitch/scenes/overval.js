@@ -1,8 +1,8 @@
 // De overval, gelijk met de intromuziek: 3,0 de knal, tot 10,0 feest met de buit, dan stilte, 14,1 het telefoontje, 18,3 klaar.
-import { Ronde, el } from '../basis/ronde.js?v=42';
-import { Straat } from '../basis/decors.js?v=42';
-import { V3, deel, stuk, zacht, veer, uitrol, lerp, klem, rnd, kies } from '../basis/kern.js?v=42';
-import { CREW } from '../basis/figuur.js?v=42';
+import { Ronde, el } from '../basis/ronde.js?v=43';
+import { Straat } from '../basis/decors.js?v=43';
+import { V3, deel, stuk, zacht, veer, uitrol, lerp, klem, rnd, kies } from '../basis/kern.js?v=43';
+import { CREW } from '../basis/figuur.js?v=43';
 const grond = z => z > 3.1 ? 0 : .16 + 1.2 * klem((-1.2 - z) / 2.5);
 const PLEK = [[-5.2, 1.1], [5.2, 1.1], [-3.4, 1.9], [3.4, 1.9], [-1.75, .7], [1.75, .7]], BUIT = ['stapel', 'zak', 'goudberg', 'stapel', 'zak', 'goudberg'];
 export const FILM = 18.3, DUUR = 22.2;

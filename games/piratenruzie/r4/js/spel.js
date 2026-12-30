@@ -1,14 +1,14 @@
 // Ronde 4, Het verboden woord: scherm, geluid en het verloop. Spelregels staan in ronde.js, de kaarten in kaarten.js.
-import { Toneel } from './toneel.js?v=42';
-import { film } from './film.js?v=42';
-import { Ronde } from './ronde.js?v=42';
-import { maakHost, UITSLAG } from './host.js?v=42';
-import { WOORDEN } from './kaarten.js?v=42';
-import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=42';
-import { cameras } from '../../basis/camera.js?v=42';
-import { Spelers } from '../../basis/spelers.js?v=42';
-import * as geluid from '../../basis/geluid.js?v=42';
-import { V3 } from '../../basis/wereld.js?v=42';
+import { Toneel } from './toneel.js?v=43';
+import { film } from './film.js?v=43';
+import { Ronde } from './ronde.js?v=43';
+import { maakHost, UITSLAG } from './host.js?v=43';
+import { WOORDEN } from './kaarten.js?v=43';
+import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=43';
+import { cameras } from '../../basis/camera.js?v=43';
+import { Spelers } from '../../basis/spelers.js?v=43';
+import * as geluid from '../../basis/geluid.js?v=43';
+import { V3 } from '../../basis/wereld.js?v=43';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body, speel = geluid.speel;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };

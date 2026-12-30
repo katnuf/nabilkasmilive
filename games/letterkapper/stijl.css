@@ -137,3 +137,8 @@ canvas.kast{position:absolute;inset:0;width:100%;height:100%;opacity:0;transitio
 .cam.zonder video{visibility:hidden}
 .paneel .groot:disabled{opacity:1;background:#2a3170;color:#cdd2f3;box-shadow:none}
 .tel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+/* met een host: zijn camera staat bovenin tussen de twee scores, de geluidsknop schuift opzij */
+.hud.methost:not(.vs):is(.staand,#_) .team{width:calc(var(--u)*34.5);height:calc(var(--u)*13.4);flex-direction:column}.hud.methost:not(.vs):is(.staand,#_) .team span{flex:none;height:calc(var(--u)*5.6);justify-content:center;font-size:calc(var(--u)*3.8);padding:calc(var(--u)*.7) calc(var(--u)*1) 0}.hud.methost:not(.vs):is(.staand,#_) .team b{flex:1;font-size:calc(var(--u)*7);padding-top:calc(var(--u)*.9)}
+.hud.methost:is(.staand,#_) .ktop{width:calc(var(--u)*85)}.hud.methost:is(.staand,#_) .geluidk{left:auto;right:0;translate:none;top:calc(var(--u)*(var(--yk) + 3.7) - 20px)}.hud.methost:is(.staand,#_):is([data-fase=laden],[data-fase=lade]) .geluidk{top:calc(var(--u)*33)}.hud.methost:is(.staand,#_)[data-fase=lade] .geluidk{top:calc(var(--u)*17)}.hud.methost:is(.staand,#_):is([data-fase=lobby],[data-fase=intro],[data-fase=afval],[data-fase=einde],.opening) .geluidk{top:calc(var(--u)*1.8)}
+.zegt.kaal_{grid-template-columns:1fr;min-height:52px}
+.cam.th{--k:var(--geel)}

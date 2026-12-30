@@ -1,12 +1,12 @@
 // DE KANT VAN NABIL: de regels, het streambeeld, de plekken en alle camera's en microfoons. Alles loopt via zijn computer: spelers krijgen nooit elkaars IP-adres.
 // Het spel loopt vanzelf door. Lege plekken speelt de computer, en valt een speler weg, dan neemt de computer het over tot hij terug is.
 // Een telefoon krijgt alleen de stand (beeld() uit regels.js) en tekent het spel zelf. De verbinding werkt zoals in Piratenruzie.
-import { maakSpel, maakBot } from './regels.js?v=42';
-import { maakToneel, maak } from './toneel.js?v=42';
-import { maakRegie } from './regie.js?v=42';
-import { maakPop } from './poppen.js?v=42';
-import * as KLANK from './klank.js?v=42';
-import { kast, COMPUTER, openCam, camFout, begrens, speel } from './gedeeld.js?v=42';
+import { maakSpel, maakBot } from './regels.js?v=43';
+import { maakToneel, maak } from './toneel.js?v=43';
+import { maakRegie } from './regie.js?v=43';
+import { maakPop } from './poppen.js?v=43';
+import * as KLANK from './klank.js?v=43';
+import { kast, COMPUTER, openCam, camFout, begrens, speel } from './gedeeld.js?v=43';
 export default async function (sessie) {
   const C = KAPPER, sid = sessie.sid, ss = kast('sessionStorage'), ls = kast('localStorage'), SK = 'kapper.potje.' + sid, el = id => document.getElementById(id), Rg = el('regie'), rg = id => Rg.querySelector('#' + id), zegOp = (e, t) => { if (e.textContent !== t) e.textContent = t; }, zie = (e, a) => { if (e.hidden === !!a) e.hidden = !a; };
   /* ---------- het spel en de plekken ---------- */

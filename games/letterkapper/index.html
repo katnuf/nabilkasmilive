@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Letterkapper – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css?v=42"><link rel="stylesheet" href="site.css?v=42">
+<link rel="stylesheet" href="stijl.css?v=43"><link rel="stylesheet" href="site.css?v=43">
 </head>
 <body>
 <main id="open">
@@ -73,16 +73,16 @@
 <div id="speel" hidden></div>
 <video id="vIk" autoplay playsinline muted hidden></video><video id="moz" autoplay playsinline muted hidden></video><audio id="aIk" autoplay></audio>
 
-<script src="config.js?v=42"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=42"></script>
+<script src="config.js?v=43"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=43"></script>
 <script type="module">
 // Drie manieren: ?sid=... is een spel van Nabil (host of speler), ?demo is de proefversie, en anders speel je zonder host in een kamer.
 const e$ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 try {
   if (q.has('demo')) location.replace('proef.html');
-  else if (!q.has('sid')) (await import('./kamer.js?v=42')).default();
+  else if (!q.has('sid')) (await import('./kamer.js?v=43')).default();
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=42'), sessie = await openSpel();
-    await (await import(sessie.host ? './host.js?v=42' : './speler.js?v=42')).default(sessie);
+    const { openSpel } = await import('../../js/kasmi.js?v=43'), sessie = await openSpel();
+    await (await import(sessie.host ? './host.js?v=43' : './speler.js?v=43')).default(sessie);
   }
 } catch (e) {
   console.error(e); const login = /account|ingelogd/.test(e.message);

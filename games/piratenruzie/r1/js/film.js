@@ -1,7 +1,7 @@
 // De films: de korte opening van de finale, het zinken en het feest van de winnaar.
-import * as T from '../../basis/three.js?v=42';
-import { V3, deel, geo, matVerf, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=42';
-import { speel, muziek } from '../../basis/geluid.js?v=42';
+import * as T from '../../basis/three.js?v=43';
+import { V3, deel, geo, matVerf, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=43';
+import { speel, muziek } from '../../basis/geluid.js?v=43';
 
 const LET = [...'FINALE'].map((l, i) => 'L_' + l + i);
 export class Film {

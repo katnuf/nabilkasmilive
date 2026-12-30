@@ -3,9 +3,9 @@
 //   start(b)     de ronde komt in beeld. b is spel.beeld() uit regels.js, of niets in de proefversie
 //   update(dt)   elke tel van het beeld. this.t = seconden sinds start
 //   stop()       de ronde gaat uit beeld
-import { V3, tijd, lerp, zacht, klem, matVerf, verf } from './kern.js?v=42';
-import * as T from './three.js?v=42';
-import { Figuur, CREW } from './figuur.js?v=42';
+import { V3, tijd, lerp, zacht, klem, matVerf, verf } from './kern.js?v=43';
+import * as T from './three.js?v=43';
+import { Figuur, CREW } from './figuur.js?v=43';
 export class Ronde {
   constructor(podium, hud) { this.p = podium; this.hud = document.createElement('div'); this.hud.className = 'hud'; this.hud.hidden = true; hud.append(this.hud); this.f = []; this.g = new T.Group(); this.g.visible = false; podium.scene.add(this.g); this.t = 0; this.van = V3(); this.naar = V3(); this.maak(); }
   maak() { } bijStart() { } loop() { } bijStop() { }

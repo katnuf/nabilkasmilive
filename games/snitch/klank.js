@@ -60,7 +60,7 @@ const KLANK = (() => {
   try { Object.assign(SNITCH.geluid, JSON.parse(localStorage.getItem('snitch.versies')) || {}); } catch { }
   // Het geluid wordt al opgehaald en uitgepakt terwijl de pagina laadt. Zo speelt de intro ook als je allereerste klik de startknop is.
   const straks = {}; let uitpak = null;
-  async function pak(n) { try { const r = await fetch(`geluid/${n}${welke(n)}.mp3?v=42`); if (!r.ok) throw Error(r.status); uitpak ||= new OfflineAudioContext(2, 1, 44100); buf[n] = await uitpak.decodeAudioData(await r.arrayBuffer()); const w = straks[n]; delete straks[n]; if (w) for (const [t, o] of w) snd(n, { ...o, van: (o.van || 0) + (performance.now() - t) / 1000 }); } catch (e) { console.warn('Geluid:', n, e); } }
+  async function pak(n) { try { const r = await fetch(`geluid/${n}${welke(n)}.mp3?v=43`); if (!r.ok) throw Error(r.status); uitpak ||= new OfflineAudioContext(2, 1, 44100); buf[n] = await uitpak.decodeAudioData(await r.arrayBuffer()); const w = straks[n]; delete straks[n]; if (w) for (const [t, o] of w) snd(n, { ...o, van: (o.van || 0) + (performance.now() - t) / 1000 }); } catch (e) { console.warn('Geluid:', n, e); } }
   const laad = () => geladen ||= stom ? Promise.resolve() : (async () => { const L = Object.keys(GELUID).filter(mag), eerst = L.filter(n => n === 'intro' || n === 'wacht'); await Promise.all(eerst.map(pak)); await Promise.all(L.filter(n => !eerst.includes(n)).map(pak)); })();
   const mag = n => !stom && (!opTelefoon || GELUID[n]?.tel);
   function wek() {

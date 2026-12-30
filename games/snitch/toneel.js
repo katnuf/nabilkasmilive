@@ -286,10 +286,10 @@ function maakToneel(root, opts = {}) {
     toon(v) { V = v; off = st ? 0 : (v.nu ?? Date.now()) - Date.now(); teken(); }, wis() { V = Z = null; tegelKey = ''; E.veld.replaceChildren(); root.dataset.fase = ''; K.muziek(null); },
     praat(l) { praat = new Set(l); D3?.praat(l); if (V) for (const e of E.veld.children) e.classList.toggle('praat', praat.has(+e.dataset.id)); },
     /* de 3D-studio laden bij de host, in volle kwaliteit */
-    async laad(voortgang) { globalThis.SNITCH_MODEL ||= await import('./basis/modellen.js?v=42'); const { default: Studio } = await import('./basis/studio.js?v=42'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
+    async laad(voortgang) { globalThis.SNITCH_MODEL ||= await import('./basis/modellen.js?v=43'); const { default: Studio } = await import('./basis/studio.js?v=43'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
     /* 3D bij een speler: de lichte stand. opStop wordt aangeroepen als het toestel het niet aankan */
     async laadLicht(opStop) {
-      if (D3) return; globalThis.SNITCH_MODEL ||= await import('./basis/modellen_licht.js?v=42'); const { default: Studio } = await import('./basis/studio.js?v=42'); if (D3) return;
+      if (D3) return; globalThis.SNITCH_MODEL ||= await import('./basis/modellen_licht.js?v=43'); const { default: Studio } = await import('./basis/studio.js?v=43'); if (D3) return;
       let c = $('.drie', root); if (c._op) { const n = document.createElement('canvas'); n.className = 'drie'; c.replaceWith(n); c = n; } c._op = 1; $('.huds', root).replaceChildren(); const d = new Studio(c, $('.huds', root), { nu, licht: true, spel: droom, opTraag: () => opStop?.('traag') });
       c.addEventListener('webglcontextlost', () => { if (D3 === d) opStop?.('weg'); }); d.scene('kamer'); d.naBeeld = wijzers; D3 = d; root.classList.add('met3d'); legKey = ''; d.maat(320, 240); maten(); d.start(); if (V) teken(); d.klaarzetten();
     },

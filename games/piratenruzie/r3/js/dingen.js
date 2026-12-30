@@ -1,8 +1,8 @@
 // Alles wat alleen in deze ronde drijft: boeien, rotsen, tonnen, poorten, het stuurwiel en de ooglapjes. Gemaakt in code.
-import * as T from '../../basis/three.js?v=42';
-import { V3, deel, golf, tijd, matVerf, klem, rnd } from '../../basis/wereld.js?v=42';
-import { Piraat } from '../../basis/boot.js?v=42';
-import { plek } from './parcours.js?v=42';
+import * as T from '../../basis/three.js?v=43';
+import { V3, deel, golf, tijd, matVerf, klem, rnd } from '../../basis/wereld.js?v=43';
+import { Piraat } from '../../basis/boot.js?v=43';
+import { plek } from './parcours.js?v=43';
 
 export const INKT = '#1d2150', CREME = '#fff3dc', ORANJE = '#ff7d1a', GROEN = '#4fc46a';
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

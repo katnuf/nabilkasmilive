@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 import {
   getFirestore, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot, query, where, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=42';
+import { firebaseConfig } from './firebase-config.js?v=43';
 
 export const ready = !!firebaseConfig;
 const app = ready ? initializeApp(firebaseConfig) : null;

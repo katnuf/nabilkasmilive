@@ -1,9 +1,9 @@
 // De beginanimatie (de meeuw pikt de tong), het slot (de winnaar krijgt hem terug) en de camera tijdens het spel.
-import { V3, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=42';
-import { VrijDek } from '../../basis/dek.js?v=42';
-import { speel, muziek } from '../../basis/geluid.js?v=42';
-import { podium, Tong, Meeuw, Acteur, PLEK, VLOER, VOOR, UITBEELDEN } from './toneel.js?v=42';
-import { extra } from './extra.js?v=42';
+import { V3, golf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=43';
+import { VrijDek } from '../../basis/dek.js?v=43';
+import { speel, muziek } from '../../basis/geluid.js?v=43';
+import { podium, Tong, Meeuw, Acteur, PLEK, VLOER, VOOR, UITBEELDEN } from './toneel.js?v=43';
+import { extra } from './extra.js?v=43';
 
 const kant = (van, naar) => Math.atan2(-(naar.z - van.z), naar.x - van.x);            // draai zodat iemand op 'van' naar 'naar' kijkt
 const mix = (a, b, u) => V3().lerpVectors(a, b, u);
