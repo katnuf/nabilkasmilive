@@ -1,0 +1,11 @@
+/* De intro van het hele spel. Kleuren, letters en kaarten komen uit basis/stijl.css. */
+body{overflow:hidden}#veld{position:fixed;inset:0;overflow:hidden}#doek{display:block;width:100%;height:100%}
+#laad{position:fixed;inset:0;display:none;place-items:center;background:var(--zee);color:#fff;font-size:26px;font-weight:800;z-index:30}.laadt #laad{display:grid}
+[data-host-alleen]{display:none}
+#titel{position:fixed;left:50%;top:50%;translate:-50% -50%;margin:0;font-size:calc(var(--u)*24);-webkit-text-stroke:calc(var(--u)*4) var(--inkt);white-space:nowrap;text-align:center;z-index:5;scale:.3;opacity:0;transition:scale .4s cubic-bezier(.3,1.6,.5,1),opacity .2s}#titel.aan{scale:1;opacity:1}
+.ploeg{position:fixed;top:50%;width:min(calc(var(--u)*70),47vw);background:var(--k);color:var(--kt);border-radius:calc(var(--u)*3);box-shadow:0 calc(var(--u)*1) 0 var(--inkt);padding:calc(var(--u)*1.6);opacity:0;visibility:hidden;transition:.42s cubic-bezier(.25,1.3,.5,1);z-index:4}.ploeg.t0{left:2.5vw;translate:-120% -50%}.ploeg.t1{right:2.5vw;translate:120% -50%}.ploeg.aan{translate:0 -50%;opacity:1;visibility:visible}
+.ploeg h2{margin:0 0 calc(var(--u)*1.2);font-size:calc(var(--u)*5.6);font-weight:900;line-height:1;text-align:center;padding-top:.16em}.ploeg>div{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
+.kam{position:relative;display:block;aspect-ratio:1;border-radius:calc(var(--u)*2);overflow:hidden;background:linear-gradient(#bfeaf7,#58b6dc)}.kam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.kam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.kam.beeld img{visibility:hidden}
+.kam b{position:absolute;left:5%;bottom:5%;max-width:90%;background:var(--inkt);color:#fff;border-radius:99px;font-weight:900;font-size:calc(var(--u)*3);line-height:1;padding:.5em .8em .32em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-aspect-ratio:1/1){#titel{font-size:16vw;-webkit-text-stroke-width:3vw}.ploeg{width:94vw;left:3vw!important;right:auto!important}.ploeg.t0{top:30%}.ploeg.t1{top:68%}}
+@media(prefers-reduced-motion:reduce){.ploeg,#titel{transition:none}}

@@ -1,7 +1,7 @@
 // Ronde 1: Telepathie. Duo's typen zonder overleg hetzelfde antwoord; hun papegaaien roepen wat ze typten.
-import * as T from '../../basis/three.js?v=39';
-import { V3, deel, tijd, klem, lerp, rnd } from '../../basis/wereld.js?v=39';
-import * as G from '../../basis/geluid.js?v=39';
+import * as T from '../../basis/three.js?v=40';
+import { V3, deel, tijd, klem, lerp, rnd } from '../../basis/wereld.js?v=40';
+import * as G from '../../basis/geluid.js?v=40';
 
 /* Vragen met de antwoorden die mensen vaak geven (daar kiest de computer uit). */
 export const VRAGEN = `Noem een automerk|BMW,Mercedes,Audi,Volkswagen,Toyota,Ferrari,Tesla
@@ -106,7 +106,7 @@ export class Tele {
   /* een antwoord van een telefoon */
   antwoord(i, tekst) { if (this.st !== 'typ' || !this.ver.includes(i) || this.klaar[i] || !String(tekst).trim()) return; this.ant[i] = String(tekst).trim().slice(0, 28); this.klaar[i] = 1; G.speel('klik'); this.badges(); }
   scherm(n, maatje) {
-    const st = this.st, i = n >> 1, q = this.q?.v; if (!q || !st || st === 'slot' || st === 'klaar') return null; const zelf = this.ant[n] || 'niks', zijn = this.ant[n ^ 1] || 'niks';
+    const st = this.st, i = n >> 1, q = this.q?.v; if (st === 'slot') return { beeld: true, film: 1, kop: 'Telepathie', sub: '' }; if (!q || !st || st === 'klaar') return null; const zelf = this.ant[n] || 'niks', zijn = this.ant[n ^ 1] || 'niks';
     if (st === 'vraag') return { kop: q, sub: `Zo typ je hetzelfde als ${maatje}. Niet overleggen!`, stil: 1 };
     if (st === 'typ') return this.klaar[n] ? { kop: q, groot: this.ant[n], sub: 'Verstuurd. Nog niks verklappen!', stil: 1 } : { kop: q, typ: { id: 'v' + this.nr, max: 28 }, sub: `Typ hetzelfde als ${maatje}`, stil: 1, klok: { r: this.inst().typ - this.t, van: this.inst().typ } };
     if (st === 'onthul') return { kop: q, groot: this.ant[n], sub: 'Kijk en luister naar de papegaaien!', beeld: true };

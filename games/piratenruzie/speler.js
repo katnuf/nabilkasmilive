@@ -1,7 +1,7 @@
 // De kant van een speler. Nabil bepaalt alles: je krijgt alleen wat jij mag zien, en stuurt terug wat je doet.
 // Eén verbinding met Nabil: het geluid dat je mag horen, alle camera's in één beeld, en het spel zelf als dat mag.
-import { maakScherm } from './scherm.js?v=39';
-import { openCam, camFout, begrens, speel } from './gedeeld.js?v=39';
+import { maakScherm } from './scherm.js?v=40';
+import { openCam, camFout, begrens, speel } from './gedeeld.js?v=40';
 const el = id => document.getElementById(id);
 export default function (spel) {
   let stream = null, peer, conn, call, hostId = null, laatst = 0, mag = true, inSpel = false, tm, maat = PIRAAT.beeld, camBezig = false, wek, scherm, verschil = 0, beste = 1e9;
@@ -60,6 +60,7 @@ export default function (spel) {
   function ontvang(m) {
     laatst = Date.now();
     if (m.t === 'S') { if (!inSpel) { inSpel = true; vertel(false); } MZ.ik = m.ik + 1; MZ.uit = Object.fromEntries(m.v.uit.filter(i => i !== m.ik).map(i => [i + 1, 1])); return scherm.toon(m); }
+    if (m.t === 'roep') return scherm.roep(String(m.x).slice(0, 24), m.mis);
     if (m.t === 'klok') { const rtt = performance.now() - m.a; if (rtt < beste + 15) { beste = Math.min(beste, rtt); verschil = m.b + rtt / 2 - Date.now(); } return; }
     if (m.t === 'moz') return mozNieuw(m);
     if (m.t === 'maat') { maat = m.m; const pc = call?.peerConnection; if (pc?.connectionState === 'connected') begrens(pc, [maat, maat]); return; }

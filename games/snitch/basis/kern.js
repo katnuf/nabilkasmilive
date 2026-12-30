@@ -1,6 +1,6 @@
 // De kern: rekenhulpjes, 3D-modellen, verf, beeld met gloed, en alles wat rondvliegt.
-import * as T from './three.js?v=39';
-import { lijst, data } from './modellen.js?v=39';
+import * as T from './three.js?v=40';
+import { lijst, data } from './modellen.js?v=40';
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -14,7 +14,7 @@ export const tijd = { nu: 0 };
 
 /* ---------- modellen uit Blender ---------- */
 const geos = {}, uit = {};
-/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=39'; erbij(lijst, data); */
+/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=40'; erbij(lijst, data); */
 export function erbij(l, d) { const bin = Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer; for (const n in l) { uit[n] = bin; lijst[n] = l[n]; } }
 erbij(lijst, data);
 export const info = n => lijst[n];

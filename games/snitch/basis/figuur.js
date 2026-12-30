@@ -1,6 +1,6 @@
 // De figuren: boeven, advocaat, rechercheur en agent. Armen en benen buigen als rubber, de rest is los te bewegen.
-import * as T from './three.js?v=39';
-import { V3, geo, deel, verf, info, tijd, klem, lerp, rnd, matVerf as gedeeld } from './kern.js?v=39';
+import * as T from './three.js?v=40';
+import { V3, geo, deel, verf, info, tijd, klem, lerp, rnd, matVerf as gedeeld } from './kern.js?v=40';
 const MAAT = info('maten'), H = MAAT.heup;
 /* twaalf boeven, elk met een eigen kleur, snor en hoed. De kleuren zijn die van regels.js. */
 export const CREW = [

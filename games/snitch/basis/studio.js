@@ -1,6 +1,6 @@
 // Het 3D-beeld van de stream: kiest bij elk moment in het spel de juiste scène en tekent die.
-import { Podium, tijd } from './kern.js?v=39';
-import { Kamer, Mugshots, Cel, Rechtbank, Duel, Gum, Feest, Overval } from '../scenes/spel.js?v=39';
+import { Podium, tijd } from './kern.js?v=40';
+import { Kamer, Mugshots, Cel, Rechtbank, Duel, Gum, Feest, Overval } from '../scenes/spel.js?v=40';
 const NAAM = { kamer: Kamer, film: Overval, mug: Mugshots, cel: Cel, recht: Rechtbank, duel: Duel, gum: Gum, feest: Feest };
 export default class Studio {
   constructor(doek, hud, { nu = Date.now } = {}) { this.p = new Podium(doek); this.p.pr = 1; this.hud = hud; this.nu = nu; this.s = {}; this.rem = 0; this.vorig = performance.now(); this.lus = this.lus.bind(this); }

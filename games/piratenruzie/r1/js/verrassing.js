@@ -1,7 +1,7 @@
 // Finale: de meeuw die je niet moet raken en de schatkist met verrassingen (vijf voordelen, vijf keer pech).
-import * as T from '../../basis/three.js?v=39';
-import { V3, deel, geo, matVerf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=39';
-import { speel } from '../../basis/geluid.js?v=39';
+import * as T from '../../basis/three.js?v=40';
+import { V3, deel, geo, matVerf, tijd, klem, lerp, zacht, uitrol, veer, rnd } from '../../basis/wereld.js?v=40';
+import { speel } from '../../basis/geluid.js?v=40';
 
 const I = s => `<svg viewBox="0 0 64 64" fill="none" stroke="#1d2150" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
 /* nu: gebeurt meteen op de boot; anders geldt het voor het volgende schot. kan: alleen als het zin heeft */

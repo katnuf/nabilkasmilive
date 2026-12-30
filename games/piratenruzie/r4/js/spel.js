@@ -1,14 +1,14 @@
 // Ronde 4, Het verboden woord: scherm, geluid en het verloop. Spelregels staan in ronde.js, de kaarten in kaarten.js.
-import { Toneel } from './toneel.js?v=39';
-import { film } from './film.js?v=39';
-import { Ronde } from './ronde.js?v=39';
-import { maakHost, UITSLAG } from './host.js?v=39';
-import { WOORDEN } from './kaarten.js?v=39';
-import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=39';
-import { cameras } from '../../basis/camera.js?v=39';
-import { Spelers } from '../../basis/spelers.js?v=39';
-import * as geluid from '../../basis/geluid.js?v=39';
-import { V3 } from '../../basis/wereld.js?v=39';
+import { Toneel } from './toneel.js?v=40';
+import { film } from './film.js?v=40';
+import { Ronde } from './ronde.js?v=40';
+import { maakHost, UITSLAG } from './host.js?v=40';
+import { WOORDEN } from './kaarten.js?v=40';
+import { begin, einde, TEAMS } from '../../basis/ploeg.js?v=40';
+import { cameras } from '../../basis/camera.js?v=40';
+import { Spelers } from '../../basis/spelers.js?v=40';
+import * as geluid from '../../basis/geluid.js?v=40';
+import { V3 } from '../../basis/wereld.js?v=40';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body, speel = geluid.speel;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
@@ -151,9 +151,10 @@ const hot = globalThis.claude?.hot; hot?.snapshot?.(() => ({ inst, zicht, host: 
 if (hot?.ready) hot.ready(op); else op(hot?.data ?? {});
 /* ---------- wat elke speler op zijn telefoon ziet, en wat hij daar doet ---------- */
 globalThis.RONDE = {
-  doek: $('#doek'),
+  doek: $('#doek'), begin(film) { STANDAARD.namen = begin().namen; inst.namen = [...STANDAARD.namen]; toonInst(); ga(film); }, get klap() { return ronde && ronde.s.fase === 'reactie' && fase !== 'film' ? ronde.speler : null; },
+  get klaar() { return fase === 'uit'; }, get heel() { return fase === 'film' || fase === 'uit'; }, get lagen() { return fase === 'uit' ? '#einde' : '#scherm>.ballon,#scherm>.strip,#rondetitel'; },
   scherm(n) {
-    if (fase === 'film') return { beeld: true, kop: 'Het verboden woord', sub: '' }; if (!ronde || ['menu', 'uit'].includes(fase)) return null; const r = ronde, s = r.s, p = r.speler, m = r.maatje, wij = n >> 1 === r.team;
+    if (fase === 'film') return { beeld: true, film: 1, kop: 'Het verboden woord', sub: '' }; if (!ronde || ['menu', 'uit'].includes(fase)) return null; const r = ronde, s = r.s, p = r.speler, m = r.maatje, wij = n >> 1 === r.team;
     if (s.pauze) return { kop: 'Pauze', sub: 'De klok staat stil.' }; const klok = s.fase === 'speel' ? { r: s.over / 1000, van: inst.tijd } : undefined, lijst = r.kaart.map((w, k) => ({ x: w.woord, st: w.st, k }));
     if (s.fase === 'klaar') return { kop: n === p ? 'Jij legt uit' : n === m ? 'Jij gaat raden' : 'Let goed op', sub: n === p ? `${naam(m)} raadt. Zeg nooit het woord zelf!` : n === m ? `${naam(p)} legt 5 woorden uit` : inst.afdrukken ? `Zegt ${naam(p)} het woord zelf? Druk dan af!` : '' };
     if (s.fase === 'tel') return { kop: 'Klaar?', sub: n === m ? 'Luister en roep maar raak' : 'De woorden komen eraan' };

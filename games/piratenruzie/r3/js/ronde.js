@@ -1,16 +1,16 @@
 // Ronde 3: Ooglapjes. De één stuurt zonder iets te zien, de ander wijst de weg.
-import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=39';
-import { KLEUR } from '../../basis/boot.js?v=39';
-import { VrijDek } from '../../basis/dek.js?v=39';
-import { plaatjes } from '../../basis/plaatjes.js?v=39';
-import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=39';
-import * as geluid from '../../basis/geluid.js?v=39';
-import { cameras } from '../../basis/camera.js?v=39';
-import { Spelers } from '../../basis/spelers.js?v=39';
-import { tweeParcoursen } from './parcours.js?v=39';
-import { Vaart, wijs, VAAR } from './varen.js?v=39';
-import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=39';
-import { Film } from './film.js?v=39';
+import { Wereld, V3, golf, tijd, lerp, zacht, klem, rnd } from '../../basis/wereld.js?v=40';
+import { KLEUR } from '../../basis/boot.js?v=40';
+import { VrijDek } from '../../basis/dek.js?v=40';
+import { plaatjes } from '../../basis/plaatjes.js?v=40';
+import { telefoon, TEAMS, begin, einde } from '../../basis/ploeg.js?v=40';
+import * as geluid from '../../basis/geluid.js?v=40';
+import { cameras } from '../../basis/camera.js?v=40';
+import { Spelers } from '../../basis/spelers.js?v=40';
+import { tweeParcoursen } from './parcours.js?v=40';
+import { Vaart, wijs, VAAR } from './varen.js?v=40';
+import { Baan, Spoor, stuurwiel, zeeVoorVaren, lapPlaatjes, lapjesOp, lapjesAf, zetNeer, houVast } from './dingen.js?v=40';
+import { Film } from './film.js?v=40';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], speel = geluid.speel, B = document.body, rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
@@ -87,7 +87,7 @@ function bord() { // wie doet wat, en welk parcours
   const s = $('#bord section'); s.className = 'team t' + t; s.querySelector('h2').textContent = T.naam; const ander = S.uit[1 - t]; s.querySelector('.vorig').textContent = ander ? `${TEAMS[1 - t].naam} kwamen ${ander.meters} meter ver. Dit parcours gaat anders, maar is even moeilijk.` : `Jullie beginnen. ${I.tijd} seconden om zo ver mogelijk te komen, binnen de boeien.`;
   rollen(); fase('bord'); geluid.muziek('spel'); speel('beurt'); if (I['wie' + t] === 'bot') S.wacht = setTimeout(aftellen, 3200);
 }
-function rollen() { const t = S.team, [a, b] = TEAMS[t].spelers, st = S.stuurt[t] ? b : a, wi = S.stuurt[t] ? a : b, k = $$('#bord .speler'); S.namen = [naam(st), naam(wi)]; k.forEach((e, i) => { e.className = 'speler t' + t; e.querySelector('img').src = i ? PL['p' + wi] : LAP[st]; e.querySelector('b').textContent = S.namen[i]; }); $('#wissel').hidden = I['wie' + t] === 'bot'; }
+function rollen() { const t = S.team, [a, b] = TEAMS[t].spelers, st = S.stuurt[t] ? b : a, wi = S.stuurt[t] ? a : b, k = $$('#bord .speler'); S.namen = [naam(st), naam(wi)]; k.forEach((e, i) => { e.className = 'speler t' + t; e.querySelector('img').src = i ? PL['p' + wi] : LAP[st]; e.querySelector('b').textContent = S.namen[i]; }); $('#wissel').hidden = I['wie' + t] === 'bot'; $('.toetsuitleg').hidden = telefoon(st); }
 $('#wissel').onclick = () => { speel('klik'); S.stuurt[S.team] ^= 1; bemand(boten[S.team], S.stuurt[S.team]); rollen(); cams(); };
 function aftellen() {
   if (S.fase !== 'bord') return; clearTimeout(S.wacht); geluid.start(); speel('klik'); const t = S.team, st = TEAMS[t].spelers[S.stuurt[t]]; laatLos(); M.hoek = 0; $('#stuur').classList.remove('t0', 't1'); $('#stuur').classList.add('t' + t); $('#teamkaart').className = 'team t' + t; $('#teamkaart h2').textContent = TEAMS[t].naam; $('#blind').src = LAP[st]; $('#blindnaam').textContent = S.namen[0]; $('#stuur .speler').className = 'speler t' + t;
@@ -180,9 +180,10 @@ const teken = dt => { if (!(S.fase === 'spel' && B.dataset.zicht === 'stuur')) w
 let v = performance.now(); function lus(n) { const ms = n - v, dt = Math.min(.1, ms / 1000); v = n; if (dt > 0 && !globalThis.PROEFSTIL) { stap(dt); teken(dt); wissel(ms); } requestAnimationFrame(lus); }
 /* ---------- wat elke speler op zijn telefoon ziet, en wat hij daar doet ---------- */
 globalThis.RONDE = {
-  doek: $('#doek'),
+  doek: $('#doek'), begin(film) { I.namen = begin().namen; toonInst(); speelRonde(film); },
+  get klaar() { return S.fase === 'uitslag'; }, get heel() { return S.fase === 'film' || S.fase === 'uitslag'; }, get lagen() { return S.fase === 'uitslag' ? '#uitslag section' : '#roepers>*,#rondetitel,#melding.aan'; },
   scherm(n) {
-    const f = S.fase; if (f === 'film') return { beeld: true, kop: 'Ooglapjes', sub: '' }; if (f !== 'bord' && f !== 'spel') return null;
+    const f = S.fase; if (f === 'film') return { beeld: true, film: 1, kop: 'Ooglapjes', sub: '' }; if (f !== 'bord' && f !== 'spel') return null;
     const d = TEAMS[S.team].spelers, st = d[S.stuurt[S.team]], wi = st === d[0] ? d[1] : d[0], klok = f === 'spel' ? { r: S.rest, van: I.tijd, stil: !S.loopt } : undefined;
     if (n === st) return f === 'bord' ? { kop: 'Jij stuurt, maar je ziet niets!', sub: `${naam(wi)} vertelt je waar je heen moet.` } : { stuur: { id: S.beurt, trilt: S.V?.klap ? 1 : 0 }, kop: 'Je ziet niets!', sub: `Luister goed naar ${naam(wi)}`, klok };
     if (n === wi) return f === 'bord' ? { kop: 'Jij wijst de weg', sub: `${naam(st)} stuurt, maar ziet niets. Roep links, rechts, gas en rem.` } : { beeld: true, kop: 'Wijs de weg!', sub: `${naam(st)} ziet niets`, klok };

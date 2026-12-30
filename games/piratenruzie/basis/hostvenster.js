@@ -182,6 +182,6 @@ function alsHost(wil) {
 /* van dit scherm een hostvenster maken: het spel hieronder stopt */
 function wordHost() { clearInterval(hartslag); stuur({ s: 'dag' }); window.requestAnimationFrame = () => 0; pilknop.remove(); uitleg.remove(); document.body.inert = true; $$('audio,video').forEach(v => v.pause()); alsHost(null); }
 
-const css = maak('link'); css.rel = 'stylesheet'; css.href = new URL('hostvenster.css?v=39', import.meta.url).href; document.head.append(css);
+const css = maak('link'); css.rel = 'stylesheet'; css.href = new URL('hostvenster.css?v=40', import.meta.url).href; document.head.append(css);
 if (mij) { alsHost(mij[1]?.slice(1) || null); await new Promise(() => {}); }      // het spel zelf start hier niet
 else { const begin = SCHIL ? alsKind : alsSpel; if (document.body) begin(); else addEventListener('DOMContentLoaded', begin); }

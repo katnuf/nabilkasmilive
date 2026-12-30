@@ -1,7 +1,7 @@
 // De octopus van "Het verboden woord": helemaal met three.js gemaakt, met dezelfde verf als de andere figuren.
 // Acht armen die elke tel opnieuw langs een kromme worden gelegd, zodat er één om een mond heen kan slaan.
-import * as T from '../../basis/three.js?v=39';
-import { V3, matVerf, lerp, klem, zacht, tijd, rnd } from '../../basis/wereld.js?v=39';
+import * as T from '../../basis/three.js?v=40';
+import { V3, matVerf, lerp, klem, zacht, tijd, rnd } from '../../basis/wereld.js?v=40';
 
 const HUID = '#8e4fd0', DONKER = '#6a32ab', LICHT = '#b98af0', BUIK = '#ffc4da', NAP = '#ff94bd', WIT = '#ffffff', ZWART = '#1b1740', WANG = '#ff8fc0';
 const RINGEN = 44, ZIJDEN = 14, PUNTEN = 7;

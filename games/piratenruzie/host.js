@@ -1,8 +1,10 @@
 // De kant van Nabil: wie zit waar, welke ronde speelt er, de kokosnoten, en alle camera's en microfoons.
-// Elke ronde draait in een iframe (map r1 t/m r5). Dit bestand geeft namen, stand, camera's en telefoons door (window.PIRATENRUZIE),
+// Het spel loopt vanzelf door: intro, ronde 1 t/m 5 en de finale. De volgende ronde staat steeds al onzichtbaar klaar (klaarzetten), en gaat na de uitslag open met een korte golf (naar).
+// Elke ronde draait in een iframe (map intro en r1 t/m r5). Dit bestand geeft namen, stand, camera's en telefoons door (window.PIRATENRUZIE),
 // en haalt per speler op wat hij op zijn telefoon mag zien (RONDE.scherm in die ronde). Alles loopt via Nabil: spelers krijgen nooit elkaars IP-adres.
-import { hostvenster } from './basis/hostvenster.js?v=39';
-import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=39';
+import { hostvenster } from './basis/hostvenster.js?v=40';
+import { maakBeeld } from './beeld.js?v=40';
+import { $, $$, maak, klem, kast, TEAM, RONDES, openCam, camFout, begrens, speel } from './gedeeld.js?v=40';
 
 const C = PIRAAT, HOST = 'nabilkasmilive', TESTNAAM = ['Kapitein Krul', 'Rooie Rik', 'Gele Gijs', 'Bolle Bram'];
 export default async function (spel) {
@@ -62,19 +64,60 @@ export default async function (spel) {
     for (let i = 0; i < 4; i++) { const p = G.stoel[i], k = vakken[i]; zegOp(k.n, p?.naam || 'Vrije plek'); k.e.classList.toggle('leeg', !p); zegOp(k.s, !p ? '' : p.dicht ? 'Even verborgen' : p.test ? '' : !R[p.uid]?.conn ? 'Even weg…' : p.camUit ? 'Camera uit' : ''); }
   }
 
-  /* ---------- een ronde laden, spelen en afsluiten ---------- */
-  const venster = () => { try { return $('#ronde iframe')?.contentWindow || null; } catch { return null; } };
+  /* ---------- een ronde klaarzetten, spelen en afsluiten ---------- */
+  const INTRO = { nr: 0, naam: 'De intro', map: 'intro', wat: 'Alle hens aan dek!' }, soort = nr => nr ? RONDES[nr - 1] : INTRO, rust = ms => new Promise(ok => setTimeout(ok, ms));
+  let nu = null, wisselNr = 0, uitslagT = 0, wachtEven = false, doorRest = null; const wachtend = {}, potten = {};      // nu = de ronde in beeld, wachtend = de rondes die al geladen zijn
+  window.PIRATENPOT = q => potten[new URLSearchParams(q).get('ronde')] || null;      // elke ronde krijgt zijn eigen nummer, maar altijd de namen, stand en telefoons van nu
+  const venster = () => { try { return nu?.f.contentWindow || null; } catch { return null; } };
   hostvenster.metKind(() => venster()?.PIRATENKIND || null);
-  function laad(nr) {
-    const r = RONDES[nr - 1]; if (!r) return; bezig = r; klaar = false; G.ronde = nr; gegeven = {}; micAan = [true, true, true, true]; werkPot(); POT.ronde = nr; if (nr === 6) G.win = null; bewaar();
-    const f = maak('iframe'); f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.src = `${r.map}/index.html?v=39`; id('ronde').replaceChildren(f); id('ronde').className = 'laadt'; laadt = Date.now(); document.body.classList.remove('start'); wek();
-    f.addEventListener('load', () => { const w = f.contentWindow; w.addEventListener('piratenruzie:einde', e => einde(e.detail)); w.addEventListener('piratenruzie:mic', e => { micAan = [0, 1, 2, 3].map(i => e.detail.aan[i] !== false); mengen(); }); });
-    const wachtOp = () => { if (!f.isConnected) return; const w = f.contentWindow; if (!w?.RONDE || !w.document.body || w.document.body.classList.contains('laadt')) { if (Date.now() - laadt > 25000 && !f._traag) { f._traag = 1; zeg('Deze ronde laadt niet. Klik op Terug naar de tussenstand en probeer het nog eens. Helpt dat niet: ververs het spelscherm, en gebruik Chrome op een computer met hardwareversnelling aan.', 60000); } return setTimeout(wachtOp, 120); } laadt = 0; id('ronde').className = 'aan'; f.focus(); cams(); teken(); }; wachtOp(); teken();
+  function maakRonde(nr) {
+    const r = soort(nr), f = maak('iframe'), fr = { nr, f, ok: false, rij: [], houd: true, t: Date.now() }; potten[nr] = Object.assign(Object.create(POT), { ronde: nr }); werkPot();
+    f.title = r.naam; f.allow = 'autoplay; fullscreen'; f.className = 'straks'; f.src = `${r.map}/index.html?ronde=${nr}&v=40`;
+    f.addEventListener('load', () => {
+      const w = f.contentWindow, raf = fr.raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = g => fr.ok && fr.houd ? (fr.rij.push(g), 0) : raf(g);      // staat hij nog klaar, dan tekent hij niet en kost hij niks
+      w.addEventListener('piratenruzie:einde', e => { if (nu === fr) einde(e.detail); }); w.addEventListener('piratenruzie:introklaar', () => { if (nu === fr) naar(1); });
+      w.addEventListener('piratenruzie:mic', e => { if (nu !== fr) return; micAan = [0, 1, 2, 3].map(i => e.detail.aan[i] !== false); mengen(); });
+      new w.MutationObserver(l => { if (nu === fr) for (const m of l) for (const e of m.addedNodes) if (e.classList?.contains('strip')) roep(e); }).observe(w.document.body, { subtree: true, childList: true });
+    }, { once: true });
+    fr.klaar = new Promise(ok => { const kijk = () => { if (!f.isConnected && Date.now() - fr.t > 1000) return; const w = f.contentWindow; if (!fr.raf || !w?.RONDE || !w.document.body || w.document.body.classList.contains('laadt')) return setTimeout(kijk, 80); setTimeout(() => { fr.ok = true; ok(fr); }, 200); }; kijk(); });
+    id('ronde').append(f); return fr;
+  }
+  function weg(fr) { if (!fr) return; try { const d = fr.f.contentWindow.RONDE?.doek; (d?.getContext('webgl2') || d?.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { } fr.f.src = 'about:blank'; fr.f.remove(); }
+  const klaarzetten = (...nrs) => { for (const k in wachtend) if (!nrs.includes(+k)) { weg(wachtend[k]); delete wachtend[k]; } for (const nr of nrs) wachtend[nr] ||= maakRonde(nr); };
+  const hierna = () => RONDES.find(r => r.nr > (bezig?.nr || 0) && !G.uit[r.nr]) || volgende();
+  const vast = async () => { const mijn = wisselNr; if (Object.keys(G.uit).length) return klaarzetten(...(volgende() ? [volgende().nr] : [])); klaarzetten(0); await wachtend[0].klaar; if (mijn === wisselNr && !bezig) klaarzetten(0, 1); };      // in de wachtkamer: de intro en ronde 1 alvast laden
+
+  /* de golf: schuift over het scherm, met de tussenstand erop, en neemt de volgende ronde mee */
+  let golfT = 0, golfOp = false; const golfE = id('golf');
+  function golfDicht(nr) { clearTimeout(golfT); const [k, n, d] = golfE.children, st = stand(); zegOp(k, !nr ? '' : nr === 6 ? 'Tijd voor' : `Ronde ${nr}`); zegOp(n, nr ? soort(nr).naam : ''); d.className = nr > 1 ? '' : 'nul'; $$('b', d).forEach((b, i) => zegOp(b, String(st[i]))); golfE.style.transition = ''; golfE.className = 'dicht'; golfT = setTimeout(() => { golfOp = true; }, 430); }
+  function golfOpen() { clearTimeout(golfT); golfOp = false; golfE.className = 'weg'; golfT = setTimeout(() => { golfE.style.transition = 'none'; golfE.className = ''; }, 480); }
+
+  async function naar(nr) { // door naar deze ronde, of naar de intro (0)
+    const r = soort(nr); if (!r) return; const mijn = ++wisselNr, eerst = nu; stopDoor(); wek(); bezig = r; klaar = false; laadt = Date.now(); G.ronde = nr; if (nr === 6) G.win = null; bewaar(); golfDicht(nr); const fr = wachtend[nr] || (wachtend[nr] = maakRonde(nr)); teken();
+    const traag = setTimeout(() => { if (mijn !== wisselNr) return; if (!nr) return naar(1); zeg('Deze ronde laadt niet. Klik op Ronde overslaan, of op Terug naar de wachtkamer en probeer het nog eens. Helpt dat niet: ververs het spelscherm, en gebruik Chrome op een computer met hardwareversnelling aan.', 60000); }, nr ? 25000 : 12000);
+    await Promise.all([rust(nr > 1 ? 1250 : 500), fr.klaar]); clearTimeout(traag); if (mijn !== wisselNr) return;
+    delete wachtend[nr]; nu = fr; weg(eerst); fr.f.className = ''; id('ronde').className = 'aan'; document.body.classList.remove('start'); gegeven = {}; micAan = [true, true, true, true]; werkPot(); POT.ronde = nr; fr.houd = false; fr.rij.splice(0).forEach(g => fr.raf(g));
+    const w = venster(); try { w.PIRATENKIND?.open(hostvenster.open); } catch { } laadt = 0; mengen(); try { w.RONDE.begin(true); } catch (e) { console.error(e); zeg('Deze ronde start niet vanzelf. Klik op Spelen.', 20000); } cams();
+    const lus = () => { if (nu !== fr) return; if (!golfOp) tekenBeeld(); fr.raf(lus); }; fr.raf(lus); golfOpen(); try { fr.f.focus(); } catch { } teken(); if (!nr) klaarzetten(1);
   }
   function einde(u) { // de ronde is klaar. Speelt Nabil hem nog een keer, dan telt de laatste uitslag
     if (!bezig || u.ronde !== bezig.nr) return; klaar = true; if (u.ronde === 6) G.win = u.winnaar; G.uit = { ...G.uit, [u.ronde]: { winnaar: u.winnaar, punten: [...u.punten], score: [...u.score] } }; bewaar(); teken();
+    const mijn = wisselNr; if (u.ronde < 6) setTimeout(() => { if (mijn === wisselNr && klaar) klaarzetten(hierna().nr); }, 1500);
   }
-  function naarBord() { bezig = null; klaar = false; laadt = 0; micAan = [true, true, true, true]; const f = $('#ronde iframe'); if (f) f.src = 'about:blank'; id('ronde').replaceChildren(); id('ronde').className = ''; document.body.classList.add('start'); POT.ronde = 0; werkPot(); mengen(); teken(); }
+  /* staat de uitslag er, dan gaat het spel na een paar tellen vanzelf door */
+  function stopDoor() { uitslagT = 0; wachtEven = false; doorRest = null; }
+  setInterval(() => {
+    if (!nu || !bezig || !klaar || laadt || bezig.nr === 6) return; let staat = false; try { staat = !!venster().RONDE.klaar; } catch { }
+    if (!staat) { if (uitslagT) { stopDoor(); klaar = false; teken(); } return; } uitslagT ||= Date.now(); if (wachtEven) return; const rest = C.door - (Date.now() - uitslagT) / 1000; if (rest <= 0) return naar(hierna().nr); if (Math.ceil(rest) !== doorRest) { doorRest = Math.ceil(rest); teken(); }
+  }, 200);
+  function naarBord() { wisselNr++; stopDoor(); const oud = nu; nu = null; bezig = null; klaar = false; laadt = 0; micAan = [true, true, true, true]; weg(oud); id('ronde').className = ''; if (golfE.className === 'dicht') golfOpen(); document.body.classList.add('start'); POT.ronde = 0; werkPot(); mengen(); teken(); vast(); }
+
+  /* het beeld voor de telefoons: precies wat de stream ziet (beeld.js) */
+  const beeld = maakBeeld(); let beeldT = 0, kijkt = false;
+  function tekenBeeld() { const t = performance.now(); if (!kijkt || t - beeldT < 30) return; beeldT = t; if (golfOp) return beeld.teken(golfE, [golfE], true); const R = venster()?.RONDE; if (!R?.doek) return; try { beeld.teken(R.doek, [...R.doek.ownerDocument.querySelectorAll(R.lagen)], R.heel); } catch (e) { console.warn('Beeld:', e); } }
+  { const lus = () => { if (golfOp) tekenBeeld(); requestAnimationFrame(lus); }; requestAnimationFrame(lus); }
+  /* een kreet over de camera's heen (Goed!, Betrapt!): ook op de telefoons van wie nu de camera's ziet */
+  function roep(e) { const x = e.firstChild?.textContent || e.textContent; if (x) G.stoel.forEach(p => { if (p && schermen[p.uid] && !schermen[p.uid].beeld) zend(lijn(p), { t: 'roep', x, mis: e.classList.contains('mis') ? 1 : 0 }); }); }
 
   /* ---------- het hostvenster ---------- */
   let zegT; const zeg = (t, duur = 9000) => { zegOp(id('rZeg'), t); zie(id('rZeg'), !!t); clearTimeout(zegT); if (t) zegT = setTimeout(() => zeg(''), duur); };
@@ -86,17 +129,20 @@ export default async function (spel) {
   const rijen = Array.from({ length: 12 }, () => { const e = maak('div'), n = maak('p'), r = maak('div'), b = [0, 1].map(t => { const k = maak('button', '', t ? 'Borstelsnorren' : 'Krulsnorren'); k.type = 'button'; k.onclick = () => e._uid && zitten(e._uid, t); r.append(k); return k; }); e.append(n, r); e.hidden = true; id('rWacht').append(e); return { e, n, b }; });
   function teken() {
     werkPot(); toonBord(); const v = volgende(), n = G.stoel.filter(Boolean).length, [a, b, c] = id('rNu').children, knop = id('rVolgende');
-    if (bezig) { zegOp(a, bezig.nr === 6 ? 'Laatste ronde' : `Ronde ${bezig.nr}`); zegOp(b, bezig.naam); zegOp(c, laadt ? 'Wordt geladen…' : klaar ? 'Klaar. De kokosnoten zijn geteld.' : ''); zie(knop, klaar); zegOp(knop, bezig.nr === 6 ? 'Naar het slot' : 'Naar de tussenstand'); }
-    else { zegOp(a, G.win !== null ? 'Afgelopen' : v ? (v.nr === 6 ? 'Hierna' : `Hierna: ronde ${v.nr}`) : ''); zegOp(b, G.win !== null ? `${TEAM[G.win]} winnen` : v?.naam || ''); zegOp(c, G.win !== null ? '' : n < 4 ? `Er zijn ${n} van de 4 plekken bezet. Lege plekken kun je zelf spelen.` : 'Iedereen zit.'); zie(knop, true); zegOp(knop, G.win !== null ? 'Nieuw potje' : v?.nr === 6 ? 'Start de finale' : `Start ${v?.naam}`); }
-    knop.className = 'groot'; $('#regie [data-host-hoofd]').toggleAttribute('data-host-eerst', klaar); zie(id('rTerug'), !!bezig && !klaar); zie(id('rOver'), !bezig && G.win === null && !!v && v.nr < 6);
+    if (bezig) { zegOp(a, !bezig.nr ? 'Het begint' : bezig.nr === 6 ? 'Laatste ronde' : `Ronde ${bezig.nr}`); zegOp(b, bezig.naam); zegOp(c, laadt ? '' : !klaar ? '' : bezig.nr === 6 ? `${TEAM[G.win]} winnen het hele spel.` : wachtEven ? 'Het spel wacht op jou.' : 'Het spel gaat zo vanzelf door.'); zie(knop, klaar && !laadt); if (klaar) zegOp(knop, bezig.nr === 6 ? 'Nieuw potje' : `Door naar ${hierna().naam}${doorRest !== null && !wachtEven ? ` (${doorRest})` : ''}`); }
+    else { zegOp(a, G.win !== null ? 'Afgelopen' : v ? (v.nr === 6 ? 'Hierna' : `Hierna: ronde ${v.nr}`) : ''); zegOp(b, G.win !== null ? `${TEAM[G.win]} winnen` : v?.naam || ''); zegOp(c, G.win !== null ? '' : n < 4 ? `Er zijn ${n} van de 4 plekken bezet. Lege plekken kun je zelf spelen.` : 'Iedereen zit.'); zie(knop, true); zegOp(knop, G.win !== null ? 'Nieuw potje' : !Object.keys(G.uit).length ? 'Start het spel' : v?.nr === 6 ? 'Verder met de finale' : `Verder met ${v?.naam}`); }
+    knop.className = 'groot'; $('#regie [data-host-hoofd]').toggleAttribute('data-host-eerst', klaar); zie(id('rTerug'), !!bezig && !(klaar && bezig.nr === 6)); const over = bezig ? !klaar && bezig.nr > 0 && bezig.nr < 6 : G.win === null && !!v && v.nr < 6; zie(id('rOver'), over); zie(id('rWachtEven'), !!bezig && klaar && !laadt && bezig.nr < 6); zegOp(id('rWachtEven'), wachtEven ? 'Weer vanzelf door' : 'Even wachten');
     stoelen.forEach((q, i) => { const p = G.stoel[i], r = p && R[p.uid]; zegOp(q.n, p?.naam || `Plek ${i % 2 + 1} is vrij`); zegOp(q.s, !p ? '' : p.test ? (test[p.uid]?.open ? 'testspeler, jij speelt hem' : 'testspeler') : !r?.conn ? 'verbinding weg' : p.camUit ? 'camera uit' : r.niv ? ['', 'verbinding matig', 'verbinding slecht', 'verbinding heel slecht'][r.niv] : 'speelt mee'); for (const k of ['wissel', 'stil', 'dicht', 'test', 'weg']) zie(q[k], !!p && (k === 'test' ? !!p.test : k === 'stil' || k === 'dicht' ? !p.test : k === 'wissel' ? !bezig : true)); if (p) { zegOp(q.stil, p.stil ? 'Weer laten praten' : 'Dempen'); zegOp(q.dicht, p.dicht ? 'Camera weer tonen' : 'Camera verbergen'); } });
     rijen.forEach((q, i) => { const w = wacht[i]; zie(q.e, !!w); q.e._uid = w?.uid; if (w) { zegOp(q.n, w.naam); q.b.forEach((k, t) => { k.disabled = !!(G.stoel[t * 2] && G.stoel[t * 2 + 1]); }); } }); zie(id('rWachtT'), wacht.length); zie(id('rWacht'), wacht.length); zie(id('rLeeg'), !wacht.length && n < 4 && !DEMO); zie(id('rTest'), n < 4); zie(id('rHussel'), !bezig && n > 1);
     stand().forEach((s, t) => zegOp(id('n' + t), String(s))); POT.telefoon.forEach((a, i) => { if (a !== vorigTel[i]) { vorigTel[i] = a; } }); stuur();
   }
   const vorigTel = [];
-  id('rVolgende').onclick = () => { wek(); if (bezig) return klaar && naarBord(); if (G.win !== null) return opnieuw(); const v = volgende(); if (v) laad(v.nr); };
-  id('rTerug').onclick = naarBord; id('rOver').onclick = () => { const v = volgende(); if (v && v.nr < 6) { G.uit = { ...G.uit, [v.nr]: { winnaar: null, punten: [0, 0], score: [0, 0], over: 1 } }; bewaar(); teken(); } };
-  id('rKies').onchange = e => { const nr = +e.target.value; e.target.value = ''; if (!nr) return; for (const k of Object.keys(G.uit)) if (+k === nr) { const u = { ...G.uit }; delete u[k]; G.uit = u; } if (nr === 6) G.win = null; laad(nr); };
+  id('rVolgende').onclick = () => { wek(); if (bezig) return !klaar || laadt ? undefined : bezig.nr === 6 ? opnieuw() : naar(hierna().nr); if (G.win !== null) return opnieuw(); const v = volgende(); if (v) naar(Object.keys(G.uit).length ? v.nr : 0); };
+  id('rWachtEven').onclick = () => { wachtEven = !wachtEven; uitslagT = Date.now(); doorRest = null; teken(); };
+  /* midden in een ronde vragen we het eerst na: nog een keer klikken binnen drie tellen */
+  const zeker = (knop, f) => { let t = 0; const oud = knop.textContent; knop.onclick = () => { if (!bezig || klaar || t) { clearTimeout(t); t = 0; zegOp(knop, oud); return f(); } zegOp(knop, 'Zeker weten? Klik nog een keer'); t = setTimeout(() => { t = 0; zegOp(knop, oud); }, 3000); }; };
+  zeker(id('rTerug'), () => naarBord()); zeker(id('rOver'), () => { const v = bezig?.nr ? bezig : volgende(); if (!v || v.nr > 5 || (bezig && klaar)) return; G.uit = { ...G.uit, [v.nr]: { winnaar: null, punten: [0, 0], score: [0, 0], over: 1 } }; bewaar(); if (bezig) naar(hierna().nr); else { teken(); vast(); } });
+  id('rKies').onchange = e => { const nr = +e.target.value; e.target.value = ''; if (!nr) return; for (const k of Object.keys(G.uit)) if (+k === nr) { const u = { ...G.uit }; delete u[k]; G.uit = u; } if (nr === 6) G.win = null; naar(nr); };
   function opnieuw() { const s = G.stoel; Object.assign(G, nieuwPotje(), { stoel: s }); bewaar(); naarBord(); }
   id('rOpnieuw').onclick = opnieuw;
   [0, 1].forEach(t => { id(`n${t}m`).onclick = () => { if (punten(t) > 0) { G.extra[t]--; bewaar(); teken(); } }; id(`n${t}p`).onclick = () => { G.extra[t]++; bewaar(); teken(); }; });
@@ -114,16 +160,16 @@ export default async function (spel) {
   /* ---------- wat elke speler op zijn telefoon ziet ---------- */
   const schermen = {}; let mozSpoor = null;
   function schermVan(i) {
-    const t = i >> 1, maatje = naam(i ^ 1); let s = null; if (bezig && !laadt) { try { s = venster()?.RONDE?.scherm(i) || null; } catch (e) { console.warn('Scherm:', e); } }
-    if (s) return s; if (G.win !== null) return { kop: G.win === t ? 'Jullie winnen!' : `${TEAM[G.win]} winnen`, sub: G.win === t ? 'De zee is van jullie.' : 'Volgende keer beter.', feest: +(G.win === t) };
+    const t = i >> 1, maatje = naam(i ^ 1); let s = null; if (bezig && laadt) return { beeld: true, film: 1, kop: bezig.naam, sub: '' }; if (bezig) { try { s = venster()?.RONDE?.scherm(i) || null; } catch (e) { console.warn('Scherm:', e); } }
+    if (s) return s; if (bezig?.nr && klaar && G.uit[bezig.nr]) { const u = G.uit[bezig.nr], n = u.punten[t]; if (bezig.nr < 6) return { beeld: true, feest: +(u.winnaar === t), kop: u.winnaar === null ? 'Gelijkspel!' : u.winnaar === t ? 'Jullie winnen deze ronde!' : `${TEAM[u.winnaar]} winnen deze ronde`, sub: `${n} ${n === 1 ? 'kokosnoot' : 'kokosnoten'} erbij. Hierna: ${hierna()?.naam || ''}.` }; } if (G.win !== null) return { kop: G.win === t ? 'Jullie winnen!' : `${TEAM[G.win]} winnen`, sub: G.win === t ? 'De zee is van jullie.' : 'Volgende keer beter.', feest: +(G.win === t) };
     if (bezig) return { kop: klaar ? 'Klaar!' : bezig.naam, sub: klaar ? 'Nabil gaat zo verder.' : bezig.wat }; const v = volgende(); return { kop: `Je zit bij ${TEAM[t]}`, sub: `Je maatje is ${maatje}. ${Object.keys(G.uit).length ? `Hierna: ${v?.naam || ''}.` : 'Nabil begint zo.'}` };
   }
   const groot = () => { const w = venster()?.PIRATENWAND; return (w?.groot || []).filter(q => typeof q === 'number').slice(0, 2); };
   function stuur() { // hooguit tien keer per seconde, en alleen als er iets anders is
-    const g = groot(), algemeen = { namen: POT.namen, stand: POT.stand, ronde: bezig?.naam || '', groot: g, uit: [0, 1, 2, 3].filter(i => !levend(i)), nabilStil: ikStil };
+    const g = groot(), algemeen = { namen: POT.namen, stand: POT.stand, ronde: bezig?.naam || '', groot: g, uit: [0, 1, 2, 3].filter(i => !levend(i)), nabilStil: ikStil }; { const R = bezig && !laadt ? venster()?.RONDE : null; if (R?.klap != null) algemeen.klap = R.klap; if (R?.aura) algemeen.aura = R.aura; } const S_ = G.stoel.map((p, i) => p && lijn(p)?.open ? schermVan(i) : null); kijkt = S_.some(s => s?.beeld);
     G.stoel.forEach((p, i) => {
-      const c = p && lijn(p); if (!c?.open) return; const s = schermVan(i), k = s.klok; let kl = null; if (k) { const e = Date.now() + k.r * 1000, o = schermen[p.uid]?.kl; kl = { e: o && !k.stil && !o.stil && o.van === k.van && Math.abs(o.e - e) < 350 ? o.e : e, van: k.van, stil: k.stil ? k.r : 0 }; }
-      const m = { t: 'S', ik: i, s: { ...s, klok: kl }, v: { ...algemeen, mic: hoorbaar(i) } }, js = JSON.stringify(m); if (schermen[p.uid]?.js === js) return; schermen[p.uid] = { js, kl }; c.send(JSON.parse(js)); /* een lijst uit het iframe kent PeerJS niet, een verse kopie wel */ const r = R[p.uid]; if (r) spoorVoor(r, !!s.beeld);
+      const c = p && lijn(p), s = S_[i]; if (!c?.open || !s) return; const k = s.klok; let kl = null; if (k) { const e = Date.now() + k.r * 1000, o = schermen[p.uid]?.kl; kl = { e: o && !k.stil && !o.stil && o.van === k.van && Math.abs(o.e - e) < 350 ? o.e : e, van: k.van, stil: k.stil ? k.r : 0 }; }
+      const m = { t: 'S', ik: i, s: { ...s, klok: kl }, v: { ...algemeen, mic: hoorbaar(i) } }, js = JSON.stringify(m); if (schermen[p.uid]?.js === js) return; schermen[p.uid] = { js, kl, beeld: !!s.beeld }; c.send(JSON.parse(js)); /* een lijst uit het iframe kent PeerJS niet, een verse kopie wel */ const r = R[p.uid]; if (r) spoorVoor(r, !s.beeld && kijkt);
     });
   }
   setInterval(() => { stuur(); if (mozSpoor) beeldMaat(); }, 100);
@@ -167,9 +213,8 @@ export default async function (spel) {
   /* ---------- beeld naar de telefoons: alle camera's in één beeld (mozaiek.js), en het spel zelf als dat mag ---------- */
   const zwart = (() => { const d = maak('canvas'); d.width = 64; d.height = 36; const x = d.getContext('2d'); setInterval(() => { x.fillStyle = x.fillStyle === '#000000' ? '#000001' : '#000000'; x.fillRect(0, 0, 64, 36); }, 1000); x.fillRect(0, 0, 64, 36); return d.captureStream(1).getVideoTracks()[0]; })();
   const moz = maakMozaiek(() => ({ ids: [...(stream?.getVideoTracks().length ? [0] : []), ...[1, 2, 3, 4].filter(n => levend(n - 1))], groot: groot().map(i => i + 1).filter(n => levend(n - 1)), rustig: false, video: n => vakken[n ? n - 1 : 'host'].v }), () => G.stoel.forEach(p => p && zend(R[p.uid]?.conn, moz.stand())));
-  let doekVan = null, doekSpoor = null; const spelSpoor = () => { const d = venster()?.RONDE?.doek || null; if (d !== doekVan) { doekSpoor?.stop(); doekVan = d; doekSpoor = null; try { doekSpoor = d?.captureStream(24).getVideoTracks()[0] || null; if (doekSpoor) doekSpoor.contentHint = 'motion'; } catch (e) { console.warn('Spelbeeld:', e); } } return doekSpoor; };
-  /* wie het spel niet mag zien (de blinde stuurman) krijgt het ook niet toegestuurd */
-  function spoorVoor(r, mag) { const pc = r.call?.peerConnection; if (!pc) return; const s = pc.getTransceivers().filter(t => t.receiver.track.kind === 'video')[1]?.sender; if (!s) return; const w = mag && spelSpoor() || zwart; if (s.track === w || r.ruilt) return; r.ruilt = true; s.replaceTrack(w).then(() => { r.uk = ''; maten(); }).catch(e => console.warn('Beeld:', e)).finally(() => { r.ruilt = false; }); }
+  /* wie het spel niet mag zien terwijl anderen wel kijken (de blinde stuurman) krijgt het ook niet toegestuurd */
+  function spoorVoor(r, geheim) { const pc = r.call?.peerConnection; if (!pc) return; const s = pc.getTransceivers().filter(t => t.receiver.track.kind === 'video')[1]?.sender; if (!s) return; const w = geheim ? zwart : beeld.spoor(); if (s.track === w || r.ruilt) return; r.ruilt = true; s.replaceTrack(w).then(() => { r.uk = ''; maten(); }).catch(e => console.warn('Beeld:', e)).finally(() => { r.ruilt = false; }); }
   const TRAP = [[1, 1], [.6, .75], [.35, .5], [.18, .34]], schaal = ([k, h], n) => [Math.round(k * TRAP[n || 0][0]), Math.round(h * TRAP[n || 0][1])];
   function maten() { for (const p of G.stoel) { const r = p && R[p.uid], pc = r?.call?.peerConnection; if (pc?.connectionState !== 'connected') continue; const m = [schaal(C.terug, r.niv), schaal(C.spel, r.niv)], k = m.join(); if (r.uk !== k) { r.uk = k; begrens(pc, m); } } }
   const maat = (r, i) => schaal(groot().includes(i) ? C.groot : C.beeld, r?.niv);
@@ -205,8 +250,8 @@ export default async function (spel) {
 
   /* ---------- openen ---------- */
   const toon = w => { for (const x of ['laden', 'ipKeus', 'klaarK']) id(x).hidden = x !== w; };
-  addEventListener('pointerdown', wek); const open_ = () => { document.body.classList.add('start'); id('open').hidden = true; id('schip').hidden = id('regie').hidden = false; teken(); };
-  window.PIRAAT_HOST = { G, POT, laad, naarBord, testers, teken, R, get wacht() { return wacht; }, zitten, get ac() { return ac; }, moz, hoorbaar };
+  addEventListener('pointerdown', wek); const open_ = () => { document.body.classList.add('start'); id('open').hidden = true; id('schip').hidden = id('regie').hidden = false; teken(); vast(); };
+  window.PIRAAT_HOST = { G, POT, naar, naarBord, beeld, get nu() { return nu; }, get laadt() { return laadt; }, get wachtend() { return wachtend; }, venster, testers, teken, R, get wacht() { return wacht; }, zitten, get ac() { return ac; }, moz, hoorbaar };
   await new Promise(ok => { toon('klaarK'); id('kOpen').focus(); id('klaarK').onsubmit = e => { e.preventDefault(); wek(); if (!hostvenster.toon()) zeg('Je browser hield het hostvenster tegen. Sta pop-ups toe voor deze site, of klik op Hostvenster.', 20000); ok(); }; });
   if (DEMO) { st('stNet', 'Proefversie, zonder spelers van buiten'); open_(); if (!G.stoel.some(Boolean)) testers(); return; }
   toon('laden'); const inst = await spel.leesInstelling('turn').catch(() => null), turns = inst?.lijst || (inst?.tn && inst.tu ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu }] : []);

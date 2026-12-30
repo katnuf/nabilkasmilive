@@ -1,17 +1,17 @@
 // Het spel zelf: menu, instellingen en de finale (samen richten, trekken en loslaten).
-import { hostvenster } from '../../basis/hostvenster.js?v=39';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
-import * as T from '../../basis/three.js?v=39';
-import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=39';
-import { Piraat, KLEUR } from '../../basis/boot.js?v=39';
-import { Dek } from '../../basis/dek.js?v=39';
-import { Film } from './film.js?v=39';
-import { Tele } from './telepathie.js?v=39';
-import { Vijf } from './vijf.js?v=39';
-import { Verrassing, VONDST } from './verrassing.js?v=39';
-import { maakHostkaart } from './host.js?v=39';
-import { cameras } from '../../basis/camera.js?v=39';      // zelfde bestand als basis/camera.js
-import { Spelers } from '../../basis/spelers.js?v=39';           // zelfde bestand als basis/spelers.js
-import * as G from '../../basis/geluid.js?v=39';
+import { hostvenster } from '../../basis/hostvenster.js?v=40';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
+import * as T from '../../basis/three.js?v=40';
+import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=40';
+import { Piraat, KLEUR } from '../../basis/boot.js?v=40';
+import { Dek } from '../../basis/dek.js?v=40';
+import { Film } from './film.js?v=40';
+import { Tele } from './telepathie.js?v=40';
+import { Vijf } from './vijf.js?v=40';
+import { Verrassing, VONDST } from './verrassing.js?v=40';
+import { maakHostkaart } from './host.js?v=40';
+import { cameras } from '../../basis/camera.js?v=40';      // zelfde bestand als basis/camera.js
+import { Spelers } from '../../basis/spelers.js?v=40';           // zelfde bestand als basis/spelers.js
+import * as G from '../../basis/geluid.js?v=40';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const GR = 11, VMIN = 5, VMAX = 33, HMIN = 30, HMAX = 80, TIJD = 20;       // tijd per schot in tellen
@@ -289,11 +289,15 @@ for (const [k, v] of Object.entries(VONDST)) $('#kist').append(new Option(`${v.k
 /* ---------- wat elke speler op zijn telefoon ziet, en wat hij daar doet ---------- */
 globalThis.RONDE = {
   doek: $('#doek'),
+  begin(film) { if (POT) { inst.namen = POT.namen.map((n, i) => String(n || STD.namen[i]).slice(0, 16)); vul(); } if (POT?.ronde === 6) { inst.noten = POT.stand.map(n => klem(n, 1, 16)); nieuw(film); } else teleStart(film); },
+  get klaar() { return ['einde', 'teleklaar'].includes(S.fase); },
+  get heel() { return ['film', 'eindfilm', 'einde', 'teleklaar'].includes(S.fase) || (S.modus === 'tele' && tele.st === 'slot'); },
+  get lagen() { return S.fase === 'film' || S.fase === 'eindfilm' ? '.ballon,.naamvlag,.strip,#kaart,#tekst,#rondetitel' : this.klaar ? '#einde section' : S.modus === 'tele' ? tele.st === 'slot' ? '#stand .team,#tekst,.strip' : '.naamvlag,.ballon,.strip' : '.ballon,.strip,#vondst,#tekst'; },
   scherm(n) {
-    const i = n >> 1, j = n % 2, maatje = inst.namen[n ^ 1], f = S.fase; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
+    const i = n >> 1, j = n % 2, maatje = inst.namen[n ^ 1], f = S.fase; if (f === 'film') return { beeld: true, film: 1, kop: S.modus === 'tele' ? 'Telepathie' : 'De finale', sub: '' }; if (S.pauze) return { kop: 'Pauze', sub: 'Alles staat even stil.' };
     if (S.modus === 'tele') return tele.scherm(n, maatje);
-    if (!S.teams.length || ['start', 'film'].includes(f)) return null; const beeld = true, wij = i === S.aan, t = S.teams[S.aan], q = S.sm;
-    if (f === 'einde' || f === 'eindfilm') return { beeld, kop: S.win === i ? 'Jullie winnen!' : `${NAAM[S.win]} winnen`, sub: '' };
+    if (!S.teams.length || f === 'start') return null; const beeld = true, wij = i === S.aan, t = S.teams[S.aan], q = S.sm;
+    if (f === 'einde' || f === 'eindfilm') return { beeld, film: f === 'eindfilm' ? 1 : 0, feest: +(S.win === i), kop: S.win === i ? 'Jullie winnen!' : `${NAAM[S.win]} winnen`, sub: S.win === i ? 'De zee is van jullie.' : 'Volgende keer beter.' };
     if (!wij) return { beeld, kop: `${NAAM[S.aan]} schieten`, sub: 'Hopen dat ze missen.' };
     const richt = j === t.rol; if (f !== 'samen') return { beeld, kop: f === 'beurt' ? (richt ? 'Jij gaat richten' : 'Jij gaat trekken') : 'Daar gaat hij!', sub: f === 'beurt' ? `${maatje} ${richt ? 'trekt' : 'richt'}. Tel samen af en laat tegelijk los.` : '' };
     const rol = richt ? 'r' : 'k', los = q.eerst?.rol === rol; return { beeld, [richt ? 'boog' : 'trek']: { w: Math.round((richt ? q.r.w : q.k.w) * 100) / 100, min: HMIN, max: HMAX, spiegel: i, vast: q[rol].vast, los, id: S.teams[0].schoten + S.teams[1].schoten }, kop: los ? 'Los!' : q.wapen ? 'Allebei vast! Tel af en laat tegelijk los' : q[rol].vast ? `Wacht op ${maatje}` : richt ? 'Hou vast en richt' : 'Hou vast en trek', sub: `${maatje} ${richt ? 'trekt' : 'richt'}`, klok: { r: TIJD - S.t, van: TIJD } };

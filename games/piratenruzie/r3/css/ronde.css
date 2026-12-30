@@ -67,7 +67,7 @@ body{overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-cal
 .spelers:is([data-fase=spel],[data-fase=bord]) #schermen{top:56px;gap:0;grid-template:minmax(0,1fr)/minmax(0,54fr) minmax(0,46fr)}.spelers[data-fase=bord] #balk{background:var(--inkt)}.spelers[data-fase=bord] #zicht{display:flex}.spelers[data-fase=bord] #balk .klein{background:#fff2}
 .spelers #bord{right:46%;top:56px;padding:12px}.spelers #bord .speler{display:none}.spelers #bord .rol{justify-items:stretch;max-width:none}.spelers #bord strong{background:var(--creme2);border-radius:14px;padding:12px 8px 8px}.spelers #bord .team>.duo{padding-top:18px;gap:12px}
 @media(max-aspect-ratio:1/1){.spelers:is([data-fase=spel],[data-fase=bord]) #schermen{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}.spelers #bord{right:0;bottom:54%;padding:8px}.spelers #bord .vorig{font-size:14px;margin:8px 14px 0}.spelers #bord h2{padding:9px 12px 5px;font-size:21px}.spelers #bord .team>.knoppen{padding:8px 14px 16px}.spelers #bord .team{margin-bottom:0}}
-.toetsuitleg{display:none;margin:6px 22px 0;font-size:15px;line-height:1.3}@media(hover:hover) and (pointer:fine){.spelers .toetsuitleg{display:block}}
+.toetsuitleg{display:none;margin:6px 22px 0;font-size:15px;line-height:1.3}@media(hover:hover) and (pointer:fine){.spelers .toetsuitleg:not([hidden]){display:block}}
 @media(max-aspect-ratio:1/1){#zicht button{padding:3px 7px 0;font-size:13px}#balk .klein{padding:4px 9px 1px;font-size:13px}#balk{gap:4px}}
 
 /* hostvenster open: de balk bovenin is leeg, dus het spel krijgt die ruimte */

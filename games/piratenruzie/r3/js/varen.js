@@ -1,5 +1,5 @@
 // Het varen: hoe de boot stuurt, glijdt, botst en meters maakt. Geen 3D hier, zodat het los te testen is.
-import { plek } from './parcours.js?v=39';
+import { plek } from './parcours.js?v=40';
 const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
 export const VAAR = {
   top: 10, gas: 4.4, uitrol: .30, rem: 5.5, achteruit: -3.2,   // meter per seconde (per seconde)

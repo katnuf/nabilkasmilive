@@ -1,9 +1,9 @@
 // De nacht: iedereen blijft op zijn plek staan. Alleen de snitches worden wakker en bellen allebei. Elke ronde van dit voorbeeld zijn het andere spelers.
-import { Ronde, el, cam, klok } from '../basis/ronde.js?v=39';
-import { Hol } from '../basis/decors.js?v=39';
-import { geo, deel, matVerf, lerp, stuk, zacht, tijd } from '../basis/kern.js?v=39';
-import * as T from '../basis/three.js?v=39';
-import { CREW } from '../basis/figuur.js?v=39';
+import { Ronde, el, cam, klok } from '../basis/ronde.js?v=40';
+import { Hol } from '../basis/decors.js?v=40';
+import { geo, deel, matVerf, lerp, stuk, zacht, tijd } from '../basis/kern.js?v=40';
+import * as T from '../basis/three.js?v=40';
+import { CREW } from '../basis/figuur.js?v=40';
 const N = 8, BEURT = [[[0, 4], 6], [[2, 5], 1], [[3, 7], 4], [[1, 6], 2]];
 /* zwevende Z'jes boven wie slaapt */
 export class Zzz { constructor(g, n = 14) { this.z = Array.from({ length: n }, (_, i) => { const m = new T.Mesh(geo('letter_z'), matVerf); g.add(m); m.k = i / n; return m; }); } update(sl) { this.z.forEach((m, i) => { m.visible = sl.length > 0; if (!m.visible) return; const u = (tijd.nu * .34 + m.k * 3) % 1, f = sl[i % sl.length], p = f.g.position; m.position.set(p.x + .45 + .5 * u + .12 * Math.sin(u * 7), p.y + 2.5 + u * 1.3, p.z + .3); m.scale.setScalar(.75 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + .001); m.rotation.z = .3 * Math.sin(u * 6); }); } }

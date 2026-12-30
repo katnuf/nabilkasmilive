@@ -1,5 +1,5 @@
 // De eigen momenten van Aura farm. De klanken komen uit basis/, zodat Anas ze op de pagina "Piratenruzie basis" kan kiezen.
-import { speel } from '../../basis/geluid.js?v=39';
+import { speel } from '../../basis/geluid.js?v=40';
 let laatst = 0;
 export const startExtra = () => { }, pauzeExtra = () => { };
 export function extra(naam) {

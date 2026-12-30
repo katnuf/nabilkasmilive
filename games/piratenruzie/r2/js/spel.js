@@ -1,13 +1,13 @@
 // Ronde 2, Tong Verloren: beurten, klok, punten, schermen en de hostbediening.
-import { Wereld, V3, tijd } from '../../basis/wereld.js?v=39';
-import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=39';
-import { plaatjes } from '../../basis/plaatjes.js?v=39';
-import * as G from '../../basis/geluid.js?v=39';
-import { cameras } from '../../basis/camera.js?v=39';
-import { Spelers } from '../../basis/spelers.js?v=39';
-import { Toneel } from './film.js?v=39';
-import { WOORDEN } from './woorden.js?v=39';
-import { wek, extra, extraPauze } from './extra.js?v=39';
+import { Wereld, V3, tijd } from '../../basis/wereld.js?v=40';
+import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=40';
+import { plaatjes } from '../../basis/plaatjes.js?v=40';
+import * as G from '../../basis/geluid.js?v=40';
+import { cameras } from '../../basis/camera.js?v=40';
+import { Spelers } from '../../basis/spelers.js?v=40';
+import { Toneel } from './film.js?v=40';
+import { WOORDEN } from './woorden.js?v=40';
+import { wek, extra, extraPauze } from './extra.js?v=40';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, k = '', x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const body = document.body, lagen = $('#lagen'), schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -129,9 +129,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 /* ---------- wat elke speler op zijn telefoon ziet ---------- */
 globalThis.RONDE = {
-  doek: $('#doek'),
+  doek: $('#doek'), begin: nieuw,
+  get klaar() { return S.fase === 'einde'; }, get heel() { return ['film', 'slot', 'einde'].includes(S.fase); }, get lagen() { return S.fase === 'einde' ? '#einde section' : '#lagen .ballon,#lagen .strip,#rondetitel'; },
   scherm(n) {
-    const f = S.fase; if (!['klaar', 'tel', 'speel', 'pauze', 'uit'].includes(f)) return f === 'slot' || f === 'film' ? { beeld: true, kop: 'Tong Verloren', sub: '' } : null;
+    const f = S.fase; if (!['klaar', 'tel', 'speel', 'pauze', 'uit'].includes(f)) return f === 'slot' || f === 'film' ? { beeld: true, film: 1, kop: 'Tong Verloren', sub: '' } : null;
     const u = speler(), m = maat(), klok = f === 'speel' ? { r: S.rest, van: inst.tijd } : undefined, team_ = n >> 1 === team();
     if (f === 'pauze') return { kop: 'Pauze', sub: 'De klok staat stil.' };
     if (f === 'uit') return { kop: `${S.beurten[S.nr].filter(x => x.goed).length} geraden`, lijst: S.beurten[S.nr].map(x => ({ x: x.w, st: x.goed ? 'goed' : 'fout' })), sub: `${naam(u)} en ${naam(m)}` };

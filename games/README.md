@@ -79,6 +79,8 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 
 **Vanaf 30 december 2026 is deze map de bron.** De losse pagina's van de rondes op claude.ai zijn alleen nog om te proberen.
 
+- **Het spel loopt vanzelf door**: intro (`intro/`), ronde 1 t/m 5, finale. Nabil klikt één keer op Start het spel. Na een uitslag wacht het `door` tellen (`config.js`) en gaat dan met een korte golf (`#golf`, met de tussenstand erop) naar het filmpje van de volgende ronde. Er komt nooit een hoofdpagina tussen. Het bord is alleen de wachtkamer vooraf. De volgende ronde staat al geladen klaar (`klaarzetten` en `naar` in `host.js`), dus lees namen en stand pas in `RONDE.begin`.
+- **Telefoons zien alle animaties**: `beeld.js` maakt één videobeeld van het 3D-doek plus de html die eroverheen ligt (titels, tekstballonnen, kreten, uitslag). Nieuwe html die spelers ook moeten zien, zet je in `RONDE.lagen`.
 - `index.html` is het spel om de rondes heen. `host.js` is de kant van Nabil (plekken, stand, camera's, verbinding), `speler.js` die van een speler, `scherm.js` tekent het telefoonscherm.
 - Elke ronde is een eigen pagina die in een iframe draait: `r1` (Telepathie en de finale), `r2` (Tong Verloren), `r3` (Ooglapjes), `r4` (Het verboden woord), `r5` (Aura farm). De volgorde staat in `RONDES` in `gedeeld.js`.
 - `basis/` is van alle rondes samen: stijl, piraten, boten, zee, geluid, camera's, hostvenster. Een wijziging daar geldt meteen overal. `modellen.js` (6,5 MB), `muziek.js` en `klanken.js` nooit helemaal lezen.
@@ -87,8 +89,9 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 ### Een ronde en de rest van het spel
 - De ronde leest `window.PIRATENRUZIE`: `namen`, `stand`, `host`, `ronde` en `telefoon` (wie er op zijn eigen telefoon speelt). Zonder dat object werkt een ronde ook los, met zijn eigen testinstellingen.
 - Klaar? De ronde stuurt `piratenruzie:einde` (`einde()` in `basis/ploeg.js`). Winnaar 3 kokosnoten, verliezer 1, gelijkspel allebei 2.
+- `RONDE.begin(film)` start de ronde, `RONDE.klaar` is waar zodra de uitslag in beeld staat, `RONDE.lagen` is de css-keuze voor `beeld.js` en `RONDE.heel` zegt of het hele beeld mee moet (filmpje, uitslag) of alleen het midden.
 - `window.RONDE.scherm(plek)` zegt wat speler 0 t/m 3 op zijn telefoon ziet. Zet daar nooit in wat die speler niet mag weten. Wat er allemaal in kan staat bovenaan `scherm.js`. `RONDE.doe(plek, wat, waarde, geleden)` is wat hij terug doet; `geleden` is hoeveel tellen geleden, zodat tegelijk loslaten eerlijk is.
-- `beeld: true` in een scherm stuurt ook het 3D-beeld van het spel mee. De blinde stuurman krijgt dat dus nooit.
+- `beeld: true` in een scherm stuurt ook het beeld van het spel mee, en met `film: 1` erbij krijgt de animatie het hele telefoonscherm. De blinde stuurman krijgt dat dus nooit.
 - Microfoons: `cameras.mic([...])` in een ronde bepaalt wie er te horen is, op de stream en bij de andere spelers.
 
 ### Piraten gaan nergens doorheen

@@ -9,8 +9,10 @@
 //   bod {w, min, max}    hoger of lager: doe('keus', 1 of -1)
 //   stuur {id}           stuurwiel met gas en rem: doe('stuur', {s, g, r})
 //   boog, trek {w, ...}  richten en trekken in de finale: doe('grijp' | 'zet' | 'laat', waarde)
-//   beeld                laat het spel zelf zien; zelf = je eigen camera groot; stil = je mic staat uit; fel, feest = kleur
-import { $, $$, maak, klem, TEAM } from './gedeeld.js?v=39';
+//   beeld                laat het spel zelf zien, precies zoals op de stream (beeld.js); film = een filmpje: het spel op volle breedte, zonder tekst eronder
+//   zelf = je eigen camera groot; stil = je mic staat uit; fel, feest = kleur
+// Los daarvan: roep(tekst, mis) laat een kreet over de camera's heen springen, zoals op de stream.
+import { $, $$, maak, klem, TEAM } from './gedeeld.js?v=40';
 
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/><path d="M3 3 21 21" stroke="#e0352b" stroke-width="4"/></svg>';
 const WIEL = () => `<svg viewBox="-54 -54 108 108" aria-hidden="true"><circle r="34" fill="none" stroke="#1d2150" stroke-width="15"/>${Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><rect x="-3.200" y="-34" width="6.400" height="28" rx="2" fill="#a9683a" stroke="#1d2150" stroke-width="1.600"/><rect x="-4" y="-50" width="8" height="16" rx="4" fill="${i ? '#c98a52' : '#ff7d1a'}" stroke="#1d2150" stroke-width="1.600"/></g>`).join('')}<circle r="34" fill="none" stroke="#a9683a" stroke-width="10"/><circle r="34" fill="none" stroke="#ffc53a" stroke-width="2.500"/><circle r="10" fill="#ffc53a" stroke="#1d2150" stroke-width="2"/></svg>`;
@@ -30,12 +32,15 @@ export function maakScherm(root, { doe, nu = () => Date.now(), mic = true }) {
   const tegel = [0, 1, 2, 3, 4].map(n => { const e = maak('div', 'tegel ' + (n ? 't' + (n - 1 >> 1) : 'thost')), m = maak('img'), c = maak('canvas'), b = maak('b'); m.alt = ''; m.src = n ? `beeld/p${n - 1}.webp` : 'beeld/nabil.webp'; c.dataset.mz = n; c.style.visibility = 'hidden'; e.append(m, c, b); return { e, b }; });
   let legK = ''; function leg() { // wie iets doet staat groot, de rest klein eronder
     const g = S.zelf ? [ik + 1] : S.beeld ? [] : (V.groot.length ? V.groot.map(i => i + 1) : [0]), k = [0, 1, 2, 3, 4].filter(n => !g.includes(n)), s = JSON.stringify([g, k, !!S.beeld]); if (s === legK) return; legK = s;
-    q('.rijG').replaceChildren(...g.map(n => tegel[n].e)); q('.rijK').replaceChildren(...k.map(n => tegel[n].e)); zie(q('.rijG'), g.length); zie(q('.spel'), S.beeld);
+    q('.rijG').replaceChildren(...g.map(n => tegel[n].e)); q('.rijK').replaceChildren(...k.map(n => tegel[n].e)); zie(q('.rijG'), g.length); zie(q('.spel'), S.beeld); speelSpel();
   }
+  /* het spelbeeld heeft niet altijd dezelfde vorm. En iPhones zetten een video die even weg was stil: dan opnieuw starten */
+  const beeldV = q('.spel video'), speelSpel = () => { if (S?.beeld && beeldV.srcObject && beeldV.paused) beeldV.play().catch(() => { }); }; const vorm = () => { if (beeldV.videoWidth > 80) root.style.setProperty('--vorm', (beeldV.videoWidth / beeldV.videoHeight).toFixed(3)); }; for (const n of ['resize', 'loadedmetadata']) beeldV.addEventListener(n, vorm); setInterval(speelSpel, 1000);
+  function roep(t, mis) { if (S?.beeld) return; const k = q('.kijk'); $$('.roep', k).forEach(e => e.remove()); const e = maak('div', 'roep' + (mis ? ' mis' : ''), t); e.style.setProperty('--n', Math.max(5, t.length)); k.append(e); setTimeout(() => e.remove(), 1500); }
 
   function toon(m) {
-    S = m.s; V = m.v; ik = m.ik; const t = ik >> 1, nieuw = root.dataset.kop !== S.kop; root.dataset.kop = S.kop || ''; root.className = `t${t}${S.beeld ? ' metspel' : ''}${S.typ ? ' typt' : ''}${S.fel ? ' fel' : ''}${S.feest ? ' feest' : ''}${S.stuur ? ' stuurt' : ''}${S.boog || S.trek ? ' schiet' : ''}${S.klok ? ' metklok' : ''}`;
-    zet(q('header .wij'), TEAM[t]); zet(q('header .ronde'), V.ronde); $$('header .noten b', root).forEach((e, i) => zet(e, String(V.stand[i]))); tegel.forEach(({ e, b }, n) => { zet(b, n ? (n - 1 === ik ? 'Jij' : V.namen[n - 1]) : 'Nabil'); e.classList.toggle('jij', n - 1 === ik); });
+    S = m.s; V = m.v; ik = m.ik; const t = ik >> 1, nieuw = root.dataset.kop !== S.kop; root.dataset.kop = S.kop || ''; root.className = `t${t}${S.beeld ? ' metspel' : ''}${S.film ? ' film' : ''}${S.typ ? ' typt' : ''}${S.fel ? ' fel' : ''}${S.feest ? ' feest' : ''}${S.stuur ? ' stuurt' : ''}${S.boog || S.trek ? ' schiet' : ''}${S.klok ? ' metklok' : ''}`;
+    zet(q('header .wij'), TEAM[t]); zet(q('header .ronde'), V.ronde); $$('header .noten b', root).forEach((e, i) => zet(e, String(V.stand[i]))); tegel.forEach(({ e, b }, n) => { zet(b, n ? (n - 1 === ik ? 'Jij' : V.namen[n - 1]) : 'Nabil'); e.classList.toggle('jij', n - 1 === ik); e.classList.toggle('klap', !!n && V.klap === n - 1); e.classList.toggle('grijs', !!n && V.aura?.[n - 1] === -1); e.style.setProperty('--aura', n ? Math.max(0, V.aura?.[n - 1] || 0) : 0); });
     leg(); zet(q('h2'), S.kop); zet(q('.sub'), S.sub); zie(q('.sub'), S.sub); const gr = q('.grootw'); zet(gr, S.groot); zie(gr, S.groot); gr.style.setProperty('--n', Math.max(6, ...String(S.groot || '').split(' ').map(w => w.length), String(S.groot || '').length * .6)); if (nieuw) { const h = q('h2'); h.classList.remove('hop'); void h.offsetWidth; h.classList.add('hop'); }
     zie(q('.micuit'), mic && !V.mic); lijst(); typ(); bod(); knoppen(); stuur(); pads(); tik();
   }
@@ -68,5 +73,5 @@ export function maakScherm(root, { doe, nu = () => Date.now(), mic = true }) {
   function pads() { const k = soort(); for (const n of ['boog', 'trek']) { const p = q('.pad.' + n); zie(p, k === n); if (k === n) { p.classList.toggle('spiegel', !!S[n].spiegel); p.classList.toggle('vast', P.vast !== null || !!S[n].vast); p.classList.toggle('los', !!S[n].los); } } if (!k) { P.vast = null; P.id = null; return; } if (P.id !== S[k].id + k) { P.id = S[k].id + k; P.vast = null; } if (P.vast !== null && !S[k].vast && !S[k].los && performance.now() - P.sinds > 700) { P.sinds = performance.now(); doe('grijp', P.w); } tekenPad(); }
 
   addEventListener('keydown', e => { if (e.target.closest?.('input')) return; const t = TOETS[e.code]; if (t && S?.stuur) { e.preventDefault(); W.t[t] = 1; } }); addEventListener('keyup', e => { const t = TOETS[e.code]; if (t) W.t[t] = 0; }); addEventListener('blur', () => { W.t = {}; W.g = W.r = 0; });
-  return { toon, video: q('.spel video'), wacht: tekst => toon({ ik: 0, s: { kop: tekst }, v: { namen: ['', '', '', ''], stand: [0, 0], ronde: '', groot: [], mic: true } }) };
+  return { toon, roep, video: beeldV, wacht: tekst => toon({ ik: 0, s: { kop: tekst }, v: { namen: ['', '', '', ''], stand: [0, 0], ronde: '', groot: [], mic: true } }) };
 }

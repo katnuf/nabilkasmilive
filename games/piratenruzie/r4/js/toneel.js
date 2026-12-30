@@ -1,8 +1,8 @@
 // Het 3D-decor van ronde 4: de twee boten uit de basis, wie er praat, de octopus erachter en de camera.
-import { Wereld, V3, tijd, lerp, klem, rnd, golf } from '../../basis/wereld.js?v=39';
-import { VrijDek } from '../../basis/dek.js?v=39';
-import { plaatjes } from '../../basis/plaatjes.js?v=39';
-import { Octopus } from './octopus.js?v=39';
+import { Wereld, V3, tijd, lerp, klem, rnd, golf } from '../../basis/wereld.js?v=40';
+import { VrijDek } from '../../basis/dek.js?v=40';
+import { plaatjes } from '../../basis/plaatjes.js?v=40';
+import { Octopus } from './octopus.js?v=40';
 
 const PLEK_A = V3(1.1, 0, .4), PLEK_B = V3(-.65, 0, .45), OCTO = V3(3.5, 2.5, -1.85);
 const DEK = { voor: [1.1, .4], mid: [-.65, .45], mast: -.95, ton: false };      // ruimte voor de octopus op de boeg

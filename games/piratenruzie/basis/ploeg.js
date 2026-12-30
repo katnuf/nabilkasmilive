@@ -1,8 +1,8 @@
 // Teams, spelers, punten en de afspraak waarmee we alle rondes later aan elkaar plakken.
 // Bron: de pagina "Piratenruzie basis". Alleen daar aanpassen, daarna naar elke ronde kopiëren.
 
-import './hostvenster.js?v=39';  // de knoppen van de host in een eigen venster, in elke ronde hetzelfde (blijft bovenaan staan)
-import './camera.js?v=39';      // de vijf camera's onder in beeld, in elke ronde hetzelfde
+import './hostvenster.js?v=40';  // de knoppen van de host in een eigen venster, in elke ronde hetzelfde (blijft bovenaan staan)
+import './camera.js?v=40';      // de vijf camera's onder in beeld, in elke ronde hetzelfde
 
 export const TEAMS = [
   { naam: 'De Krulsnorren', kort: 'Krulsnorren', kleur: '#e0352b', opKleur: '#ffffff', tag: 'k', spelers: [0, 1] },
