@@ -1,0 +1,54 @@
+/* DE CAMERABALK: vijf vakken onder in beeld. Hoort bij camera.js. Het spel krijgt de ruimte erboven:
+   body wordt zo hoog als wat er overblijft, en alles met position:fixed meet zich daar vanzelf aan af.
+   Reken in je ronde dus met --u of cq-maten, en gebruik calc(100svh - var(--camh,0px)) in plaats van 100svh. */
+html.metcams{--camh:clamp(108px,calc(var(--camf,.25)*100vh),48vh);background:var(--nacht,#0a1230)}
+html.metcams:is([data-cams=host],[data-cams=uit]),html.metcams:has(>body:is(.film,.laadt,[data-fase=film],[data-fase=laad])){--camh:0px}
+html.metcams body{height:calc(100vh - var(--camh));height:calc(100svh - var(--camh));min-height:0;contain:layout}
+@media(min-aspect-ratio:1/1){html.metcams{--u:min(100vw/160,(100vh - var(--camh))/90)}}
+
+#camerabalk{--th:min(calc(var(--camh) - 20px),14.2vw);--v:3/2;font:600 16px/1.4 Grand,"Trebuchet MS",sans-serif;display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.1vw,18px)}
+html.metcams>#camerabalk{position:fixed;left:0;right:0;bottom:0;height:var(--camh);z-index:20;background:linear-gradient(var(--zee-diep,#0b4f8a),var(--nacht,#0a1230));transition:translate .4s cubic-bezier(.3,1.2,.5,1)}
+html.metcams>#camerabalk::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:9px;translate:0 1px;background:radial-gradient(circle at 50% 100%,var(--zee-diep,#0b4f8a) 0 9px,#0000 9.6px) 0 0/26px 9px repeat-x;pointer-events:none}
+html.metcams:has(>body:is(.film,.laadt,[data-fase=film],[data-fase=laad]))>#camerabalk,html.metcams[data-cams=uit]>#camerabalk{display:none}
+#camerabalk.los{--th:min(146px,12vw);flex-wrap:wrap}
+
+/* één vak: teamkleur als rand, net als de grote camera's van ronde 1 */
+.kamera{--h:calc(var(--th)*var(--f,.84));position:relative;flex:none;height:var(--h);aspect-ratio:var(--v);padding:0;border:clamp(3px,calc(var(--th)*.03),6px) solid var(--k);border-radius:calc(var(--th)*.1);background:linear-gradient(#bfeaf7,#58b6dc);overflow:hidden;color:var(--inkt);transition:height .35s cubic-bezier(.3,1.3,.5,1),border-color .2s;box-shadow:0 0 0 2px var(--inkt)}
+.kamera.thost{--k:var(--creme);--kt:var(--inkt)}
+.iemand .kamera{--f:.7}.iemand .kamera.bezig{--f:1;border-color:var(--oranje)}
+#camerabalk.metster{--th:min(calc(var(--camh) - 20px),21vw)}.metster .kamera{--f:.42}.metster .kamera.bezig{--f:.62}.metster .kamera.ster{--f:1}
+.kamera img,.kamera video{position:absolute;inset:0;width:100%;height:100%}.kamera img{object-fit:contain;object-position:50% 100%}.kamera video{object-fit:cover;object-position:50% 35%}.kamera.beeld img{visibility:hidden}.kamera video[hidden]{display:none}.kamera.spiegel video,video.ook.spiegel{scale:-1 1}
+.kamera b{position:absolute;left:4%;bottom:4%;max-width:92%;background:var(--k);color:var(--kt);font-weight:900;font-size:clamp(12px,calc(var(--h)*.11),24px);line-height:1;padding:.5em .75em .32em;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kamera b.tag{right:4%;max-width:none;background:var(--inkt);border-radius:calc(var(--h)*.06);padding:calc(var(--h)*.045) calc(var(--h)*.05)}.kamera b.tag img{position:static;display:block;width:100%;height:auto;visibility:visible;object-fit:contain}.kamera b.tag span{display:none}
+.kamera .rol{position:absolute;left:4%;top:4%;max-width:78%;background:var(--oranje);color:var(--inkt);font-style:normal;font-weight:900;font-size:clamp(12px,calc(var(--h)*.115),25px);line-height:1;padding:.45em .7em .28em;border-radius:99px;text-align:left}.kamera .rol:empty{display:none}.kamera.fout .rol{background:#fff;border-radius:12px;max-width:92%;line-height:1.1}
+.kamera .mic{position:absolute;right:4%;top:4%;width:clamp(19px,calc(var(--h)*.17),36px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--inkt);display:grid;place-items:center;padding:0;gap:0}.kamera .mic svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.kamera:not(.stil) .streep{display:none}.kamera.stil .mic{background:var(--inkt);color:#fff}
+video.ook{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video.ook[hidden]{display:none}
+
+/* alleen de host, in de hoek: voor een moment waarop de spelers al groot in beeld staan */
+html.metcams[data-cams=host]>#camerabalk{--th:min(23vh,17vw);background:none;height:auto;right:auto;left:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4)}html[data-cams=host]>#camerabalk::before,html[data-cams=host]>#camerabalk>.kamera:not(.thost){display:none}
+
+@media(max-height:500px) and (min-aspect-ratio:1/1){html.metcams{--camh:78px}#camerabalk,#camerabalk.metster{--th:66px}.kamera .mic{width:17px}.kamera b,.kamera .rol{font-size:11px}}
+/* telefoon rechtop: smalle, hoge vakken */
+@media(max-aspect-ratio:1/1){
+ html.metcams{--camh:clamp(88px,calc(var(--camf,.25)*60svh),30svh)}#camerabalk{--th:min(calc(var(--camh) - 14px),31vw);--v:3/4;gap:7px}#camerabalk.metster{--th:min(calc(var(--camh) - 14px),40vw)}
+ .kamera img{object-fit:cover;object-position:50% 100%}.kamera b,.kamera .rol{font-size:12px;padding:.4em .55em .24em}.kamera b{left:0;right:0;bottom:0;max-width:none;border-radius:0;text-align:center;font-size:11px;letter-spacing:-.02em;padding:.45em 1px .25em}.kamera .rol{left:3px;top:3px;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}.kamera .mic{width:18px}.kamera.bezig .mic{top:auto;bottom:24px}
+ .kamera b.tag{right:0;background:var(--inkt);color:#fff;border-radius:0;padding:.3em 1px .15em;display:flex;justify-content:center;align-items:center;gap:3px}.kamera b.tag img{width:1.25em;height:1.25em;object-fit:cover;object-position:0 50%;margin-top:-.15em}.kamera b.tag span{display:inline}
+ html.metcams[data-cams=host]>#camerabalk{--th:60px;left:6px;bottom:auto;top:4px}html.metcams[data-cams=host] .kamera{--f:.86}html.metcams[data-cams=host] .kamera b{display:none}
+}
+@media(prefers-reduced-motion:reduce){.kamera{transition:none}}
+/* startscherm: de startknoppen blijven altijd in beeld boven de camera's, ook op een laag scherm */
+html.metcams :is(#links,#intro,#kop)>:is(div,nav,.knoppen):has(>.groot){position:sticky;bottom:14px;z-index:2}
+
+/* DE SPELERSWAND (spelers.js): tijdens het spel de spelers groot in beeld, geen 3D */
+.spelerswand{position:absolute;inset:0;display:none;isolation:isolate;font:600 16px/1.4 Grand,"Trebuchet MS",sans-serif;background:radial-gradient(120% 90% at 50% 0,#3fc3dc,var(--zee,#1193c4) 55%,var(--zee-diep,#0b4f8a));overflow:hidden}.spelers .spelerswand{display:block}
+.spelerswand::before{content:"";position:absolute;inset:0;opacity:.16;background:radial-gradient(circle at 50% 118%,#0000 0 25px,#fff 25.500px 29px,#0000 29.500px) 0 0/54px 30px}
+.speelvak{position:absolute;padding:0;border:clamp(3px,1.3cqmin,7px) solid var(--k);border-width:clamp(3px,.55vmin,7px);border-radius:clamp(12px,2.4vmin,26px);background:linear-gradient(#bfeaf7,#58b6dc);overflow:hidden;color:var(--inkt);container-type:size;box-shadow:0 0 0 2px var(--inkt),0 6px 0 2px var(--inkt);transition:left .5s cubic-bezier(.3,1.15,.4,1),top .5s cubic-bezier(.3,1.15,.4,1),width .5s cubic-bezier(.3,1.15,.4,1),height .5s cubic-bezier(.3,1.15,.4,1),border-color .2s}.speelvak[hidden]{display:none}.stilstaand .speelvak{transition:none}
+.speelvak.thost{--k:var(--creme);--kt:var(--inkt)}.speelvak.groot{border-color:var(--oranje)}
+.speelvak>img{position:absolute;left:0;bottom:0;width:100%;height:92%;object-fit:contain;object-position:50% 100%}.speelvak.beeld>img{visibility:hidden}.speelvak video.ook{object-position:50% 35%}
+.speelvak b{position:absolute;left:2.5cqw;bottom:2.5cqw;max-width:calc(100% - 5cqw);background:var(--k);color:var(--kt);font-weight:900;font-size:clamp(12px,min(8.5cqh,6cqw),30px);line-height:1;padding:.5em .8em .32em;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.speelvak b.tag{background:var(--inkt);border-radius:.5em;padding:.45em .55em;width:min(72cqw,11em)}.speelvak b.tag img{position:static;display:block;width:100%;height:auto;visibility:visible;object-fit:contain}.speelvak b.tag span{display:none}
+.speelvak i{position:absolute;left:2.5cqw;top:2.5cqw;max-width:calc(100% - 5cqw - 3em);background:var(--oranje);color:var(--inkt);font-style:normal;font-weight:900;font-size:clamp(12px,min(9.5cqh,6.6cqw),34px);line-height:1;padding:.45em .75em .29em;border-radius:99px;text-align:left}.speelvak i:empty,.speelvak em:empty{display:none}
+.speelvak em{position:absolute;right:2.5cqw;bottom:2.5cqw;background:#fff;color:var(--inkt);font-style:normal;font-weight:900;font-size:clamp(13px,min(11cqh,8cqw),40px);line-height:1;padding:.42em .6em .26em;border-radius:99px}
+.speelvak .mic{position:absolute;right:2.5cqw;top:2.5cqw;width:clamp(20px,min(15cqh,10cqw),52px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--inkt);display:grid;place-items:center}.speelvak .mic svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.speelvak:not(.stil) .streep{display:none}.speelvak.stil .mic{background:var(--inkt);color:#fff}
+@container (max-width:118px){.speelvak i,.speelvak b{font-size:11px;padding:.45em .6em .28em;max-width:calc(100% - 5cqw)}.speelvak:not(.stil) .mic{display:none}}
+@media(prefers-reduced-motion:reduce){.speelvak{transition:none}}

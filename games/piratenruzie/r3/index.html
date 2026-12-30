@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><script>/* op de site geeft ../host.js de namen, de stand en de telefoons door */try{if(parent!==self&&parent.PIRATENRUZIE)window.PIRATENRUZIE=parent.PIRATENRUZIE}catch{}if(window.PIRATENRUZIE)addEventListener('DOMContentLoaded',()=>{for(const e of document.querySelectorAll('[id^=naam]')){const d=e.closest('details'),l=d&&/^namen$/i.test(d.querySelector('summary').textContent.trim())?d:e.closest('label')||e;l.style.display='none'}})</script><title>Piratenruzie ronde 3: Ooglapjes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../basis/stijl.css?v=39"><link rel="stylesheet" href="css/ronde.css?v=39"></head>
+<body data-fase="laad" data-zicht="beide">
+<main id="schermen">
+  <section id="wijs" class="vak" aria-label="Wijsscherm: ziet de weg">
+    <canvas id="doek" role="img" aria-label="Piratenboot op zee in het parcours"></canvas>
+    <div class="balken"><i></i><i></i></div>
+    <div id="hud">
+      <section class="team" id="teamkaart"><h2></h2><div><b id="meters">0 m</b><span id="van"></span></div><div class="voort"><i></i><u></u></div></section>
+      <div id="tijd"><span class="klok"></span><b>0</b></div>
+      <canvas id="kaart" width="520" height="220" role="img" aria-label="Kaart van het parcours"></canvas>
+      <div id="roer"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#wielvorm"/></svg><span><i id="mgas">Gas</i><i id="mrem">Rem</i></span></div>
+      <p id="melding" role="status"></p>
+    </div>
+  </section>
+  <section id="stuur" class="vak" aria-label="Stuurscherm: ziet niets">
+    <header><div class="speler"><img id="blind" alt=""><b id="blindnaam"></b></div><p id="luister"><b>Jij ziet niets!</b><span></span></p><div id="tijd2"><span class="klok"></span><b>0</b></div></header>
+    <div id="wiel" role="slider" tabindex="0" aria-label="Stuur" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><g id="wielvorm"><g id="spaken"></g><circle r="31" fill="none" stroke="#1d2150" stroke-width="11"/><circle r="31" fill="none" stroke="#a9683a" stroke-width="8"/><circle r="31" fill="none" stroke="#ffc53a" stroke-width="1.6"/><circle r="9.5" fill="#1d2150"/><circle r="8" fill="#ffc53a"/><circle r="3.6" fill="#fff3dc"/></g></defs><use href="#wielvorm"/></svg></div>
+    <div id="pedalen"><button id="rem" class="pedaal">Rem<small>en achteruit</small></button><button id="gas" class="pedaal">Gas</button></div>
+    <p id="toetsen">Pijltjes of A en D: sturen. Pijl omhoog of W: gas. Pijl omlaag of S: rem.</p>
+  </section>
+  <section id="spelersvak" class="vak" aria-label="De spelers"></section>
+</main>
+<div id="roepers"></div>
+<nav id="balk" aria-label="Testbalk"><div id="zicht" role="group" aria-label="Welk scherm wil je zien"><button data-z="kijk" aria-pressed="false">Kijkers</button><button data-z="beide" aria-pressed="true">Beide</button><button data-z="wijs" aria-pressed="false">Wijzen</button><button data-z="stuur" aria-pressed="false">Sturen</button></div><button id="sla" class="klein">Animatie overslaan</button><button id="geluid" class="klein" aria-pressed="true">Geluid aan</button><button id="stop" class="klein">Stoppen</button></nav>
+<div id="rondetitel" role="status"><span>Ronde 3</span><b>Ooglapjes</b></div>
+
+<div id="menu" class="laagje"><div id="kop"><h1 class="titel">Oog<wbr>lapjes</h1><p>De één heeft het stuur, maar ziet niets. De ander ziet de weg en roept waar je heen moet. Wie vaart de meeste meters?</p><div class="knoppen"><button id="start" class="groot">Spelen</button><button id="direct" class="groot licht">Zonder animatie</button></div></div>
+  <form class="paneel" id="inst"><h2>Testinstellingen</h2>
+    <label>Krulsnorren <select id="wie0"><option value="duo">Met z’n tweeën</option><option value="wijs">Computer wijst</option><option value="bot">Computer</option></select></label>
+    <label>Borstelsnorren <select id="wie1"><option value="duo">Met z’n tweeën</option><option value="wijs">Computer wijst</option><option value="bot">Computer</option></select></label>
+    <div><span>Tijd per team</span><span class="st"><button type="button" data-stap="-15" aria-label="Minder tijd">−</button><output id="uT">90 s</output><button type="button" data-stap="15" aria-label="Meer tijd">+</button></span></div>
+    <label>Moeilijkheid <select id="niveau"><option value="makkelijk">Makkelijk</option><option value="normaal">Normaal</option><option value="moeilijk">Moeilijk</option></select></label>
+    <label>Wie begint <select id="eerst"><option value="loten">Loten</option><option value="0">Krulsnorren</option><option value="1">Borstelsnorren</option></select></label>
+    <details><summary>Namen</summary><label>Krulsnor 1 <input id="naam0" maxlength="16" autocomplete="off"></label><label>Krulsnor 2 <input id="naam1" maxlength="16" autocomplete="off"></label><label>Borstelsnor 1 <input id="naam2" maxlength="16" autocomplete="off"></label><label>Borstelsnor 2 <input id="naam3" maxlength="16" autocomplete="off"></label></details>
+    <button type="button" id="herstel">Alles terugzetten</button>
+  </form></div>
+
+<div id="bord" class="laagje"><section class="team"><h2></h2><p class="vorig"></p><p class="toetsuitleg">Sturen doe je met de pijltjes op je toetsenbord.</p><div class="duo"><div class="rol"><div class="speler"><img alt=""><b></b></div><strong>Stuurt, ziet niets</strong></div><button id="wissel" class="klein">Wissel</button><div class="rol"><div class="speler"><img alt=""><b></b></div><strong>Wijst de weg</strong></div></div><div class="knoppen"><button id="varen" class="groot">Varen!</button></div></section></div>
+
+<div id="uitslag" class="laagje"><section class="paneel"><div class="winst"><div class="pp"><img alt=""><img alt=""></div><div><h2></h2><p></p></div></div><dl></dl><div class="knoppen"><button id="nogeens" class="groot">Nog een keer</button><button id="metfilm" class="groot licht">Met animatie</button><button id="terug" class="groot licht">Naar het menu</button></div></section></div>
+<div id="laad">De boten varen uit…</div>
+<script type="module" src="js/ronde.js?v=39"></script>
+</body></html>

@@ -1,0 +1,50 @@
+/* HET HOSTVENSTER (hoort bij hostvenster.js). Bron: de pagina "Piratenruzie basis". */
+[data-host-alleen],.hv-open [data-host],.hv-open [data-host-weg]{display:none!important}
+.hv-host body,.hv-host #camerabalk{display:none!important}
+/* ronde 4 verbergt op een smal spelscherm een paar hostknoppen; het hostvenster heeft ze wel nodig */
+.hv-open #hverder:not([hidden]),.hv-open #hknop{display:block!important}
+/* ronde 5: onder de melding stond alleen de knop voor de host */
+.hv-open #melding>div{display:none!important}
+
+.hv,.hv-pil,.hv-uitleg{--inkt:#1d2150;--creme:#fff3dc;--creme2:#f3dcb2;--rood:#e0352b;--geel:#ffc01f;--oranje:#ff7d1a;box-sizing:border-box;font:600 17px/1.35 Grand,"Trebuchet MS",sans-serif;color:var(--inkt)}
+.hv *,.hv-uitleg *{box-sizing:border-box;min-width:0}.hv [hidden],.hv-pil[hidden],.hv-uitleg[hidden],.hv-uitleg [hidden]{display:none!important}
+
+/* op het spelscherm: een klein knopje en de uitleg erbij */
+.hv-pil{position:fixed;left:12px;top:calc((100svh - var(--camh,0px))*.32);z-index:60;border:0;border-radius:99px;background:var(--creme);min-height:44px;padding:5px 17px 1px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--inkt);white-space:nowrap}
+.hv-uitleg{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:61;width:min(430px,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto;background:var(--creme);border-radius:24px;box-shadow:0 8px 0 var(--inkt),0 0 0 100vmax #06203f8c;padding:20px;display:grid;gap:12px}
+.hv-uitleg h2{margin:0;font-size:24px;font-weight:900;line-height:1.1}.hv-uitleg p{margin:0}.hv-uitleg .hv-klein{font-size:15px;line-height:1.3}.hv-uitleg .hv-knop{width:100%}
+.hv-kruis{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:30px;font-weight:800;line-height:1;cursor:pointer;color:inherit}
+
+.hv-inmenu[hidden]{display:none!important}
+
+/* knoppen, in beide vensters hetzelfde */
+.hv-knop{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;border:0;border-radius:16px;background:var(--creme2);color:var(--inkt);font:800 17px/1.15 Grand,"Trebuchet MS",sans-serif;min-height:52px;padding:9px 16px 5px;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.hv-uitleg .hv-knop:not(.licht),.hv .hv-knop.hoofd{background:var(--oranje);box-shadow:0 5px 0 #b94c00;font-weight:900}
+.hv-knop.hoofd{font-size:22px;min-height:66px}.hv-knop.mid{font-size:18px;min-height:66px}.hv-knop.goed,.hv-knop.fout,.hv-knop.dubbel{font-size:20px;min-height:66px;font-weight:900}.hv-knop.goed{background:#35c566;box-shadow:0 5px 0 #17813c}.hv-knop.fout{background:var(--rood);color:#fff;box-shadow:0 5px 0 #96180f}.hv-knop.dubbel{background:var(--geel)}
+.hv-knop[aria-pressed=false].goed,.hv-knop[aria-pressed=false].fout{background:var(--creme2);color:var(--inkt);box-shadow:none}
+.hv-knop.aan:not(.goed,.fout){background:var(--inkt);color:#fff}
+.hv-knop small{flex-basis:100%;font-size:14px;font-weight:600}.hv-knop kbd{font:800 13px/1 Grand,sans-serif;background:#1d21501f;border-radius:6px;padding:5px 7px 2px}.hv-knop.fout kbd,.hv-knop.aan kbd{background:#ffffff33}
+.hv-knop small:empty,.hv-knop kbd:empty{display:none}.hv-knop:disabled{opacity:.42;cursor:default;box-shadow:none!important}.hv-knop:not(:disabled):active{translate:0 3px;box-shadow:none!important}@media(hover:hover){.hv-knop:not(:disabled):hover{filter:brightness(1.05)}}
+.hv :focus-visible,.hv-uitleg :focus-visible,.hv-pil:focus-visible{outline:3px solid var(--oranje);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.hv-tik{animation:hvtik .28s}@keyframes hvtik{40%{scale:.95}}
+
+/* het hostvenster zelf */
+.hv{position:fixed;inset:0;overflow:auto;background:#0b4f8a;z-index:100;padding:0 clamp(12px,2.4vw,32px) 40px}
+.hv header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;padding:18px 2px 14px;color:#fff}.hv h1{margin:0;font-size:30px;font-weight:900;line-height:1}.hv-stand{margin:0;display:flex;align-items:center;gap:9px;font-weight:700}.hv-stand::before{content:"";width:13px;height:13px;border-radius:50%;background:#ffc01f;translate:0 -2px}.hv-stand.aan::before{background:#4fe07f}
+.hv header select{margin-left:auto}
+.hv-tips p{margin:0 0 12px;background:var(--geel);border-radius:16px;padding:12px 16px 9px;font-weight:700}
+.hv-leeg{background:var(--creme);border-radius:24px;padding:24px;max-width:560px}.hv-leeg h2{margin:0 0 8px;font-size:24px;font-weight:900;line-height:1.1}.hv-leeg p{margin:0}
+.hv main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;align-items:start;max-width:1240px}
+.hv main>section{background:var(--creme);border-radius:24px;box-shadow:0 7px 0 var(--inkt);padding:18px}
+.hv main>section>h2{margin:0 0 10px;font-size:16px;font-weight:800;line-height:1.1;opacity:.75}.hv .hoofd>h2{font-size:19px;opacity:1}
+.hv-in{display:grid;gap:12px}.hv-in p{margin:0}.hv-in p b{font-weight:900;font-size:1.25em;line-height:1.15;overflow-wrap:anywhere}.hv-in p small{font-size:15px}.hv-in p>*+*::before{content:" "}.hv .hoofd .hv-in>p b{display:block;font-size:27px}.hv .hoofd .hv-in>p small{display:block}
+.hv-in h3{margin:0;font-size:19px;font-weight:900;line-height:1.15}.hv-in h3 small{display:block;font-size:15px;font-weight:600;line-height:1.3}.hv-in h3 small:empty{display:none}
+.hv-rij{display:flex;flex-wrap:wrap;gap:12px}.hv-rij>*{flex:1 1 132px}.hv-rij>.mid{flex:1 1 160px}.hv-rij>.hoofd{flex:2 1 200px}.hv-in>.hv-knop{width:100%}
+.hv-groep{display:grid;gap:10px;border-top:2px solid var(--creme2);padding-top:12px}.hv-groep:first-child{border:0;padding-top:0}.hv-groep.t0,.hv-groep.t1{border:0;border-radius:18px;background:#fffaf0;padding:0 14px 14px;overflow:hidden}.hv-groep.t0>h3,.hv-groep.t1>h3{margin:0 -14px;padding:11px 14px 7px;background:var(--rood);color:#fff}.hv-groep.t1>h3{background:var(--geel);color:var(--inkt)}
+.hv-vak{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-weight:700}
+.hv select,.hv input:not([type=checkbox]){min-height:46px;border:2px solid var(--inkt);border-radius:12px;background:#fff;color:var(--inkt);padding:5px 10px 1px;font:700 16px/1.2 Grand,sans-serif;width:min(210px,56%)}.hv header select{width:auto;max-width:100%}.hv input[type=checkbox]{width:26px;height:26px;accent-color:var(--oranje)}
+.hv-st{display:flex;align-items:center;gap:6px;flex:none}.hv-st .hv-knop{width:46px;min-height:44px;padding:4px 0 0;font-size:24px;border-radius:12px}.hv-st output{min-width:44px;text-align:center;font-weight:900;font-size:20px;padding-top:3px;white-space:nowrap}
+.hv details{border-top:2px solid var(--creme2)}.hv summary{min-height:46px;display:flex;align-items:center;font-weight:800;cursor:pointer}.hv summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--inkt);border-width:0 3px 3px 0;rotate:45deg}.hv details[open] summary::after{rotate:-135deg}.hv details>div{display:grid;gap:10px}
+@media(max-width:480px){.hv{font-size:16px}.hv h1{font-size:26px}.hv main>section{padding:15px}.hv .hoofd .hv-in>p b{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.hv-tik{animation:none}}
+.hv-groep .hv-knop.goed,.hv-groep .hv-knop.fout{font-size:18px;min-height:54px}

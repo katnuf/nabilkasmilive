@@ -1,0 +1,66 @@
+/* PIRATENRUZIE, GEDEELDE STIJL. Bron: de pagina "Piratenruzie basis".
+   Pas dit bestand alleen daar aan en kopieer het daarna naar elke ronde (zie LEESMIJ.txt).
+   Eigen opmaak van een ronde hoort in het eigen css-bestand van die ronde, met deze variabelen. */
+@font-face{font-family:Grand;font-weight:100 900;font-display:block;src:url(grandstander.woff2) format("woff2")}
+
+/* maat --u: 1/160 van de breedte of 1/90 van de hoogte, zodat alles meeschaalt */
+:root{color-scheme:light;--u:min(100vw/160,100vh/90);
+  --inkt:#1d2150;--creme:#fff3dc;--creme2:#f3dcb2;
+  --rood:#e0352b;--geel:#ffc01f;--oranje:#ff7d1a;--oranje-rand:#b94c00;--creme-rand:#c9a86c;
+  --zee:#0b6aa3;--zee-diep:#0b4f8a;--zee-licht:#27c4cf;--nacht:#0a1230;
+  --bol:calc(var(--u)*2.6)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--zee);color:var(--inkt);font:600 16px/1.4 Grand,"Trebuchet MS",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--inkt)}
+
+/* teamkleur: zet .t0 (Krulsnorren) of .t1 (Borstelsnorren) op een element en gebruik --k en --kt */
+.t0{--k:var(--rood);--kt:#fff}.t1{--k:var(--geel);--kt:var(--inkt)}
+
+/* knoppen */
+.groot{border:0;border-radius:999px;background:var(--oranje);color:var(--inkt);font-weight:900;box-shadow:0 .5em 0 -.08em var(--oranje-rand);min-height:52px;padding:.55em 1.4em .4em;font-size:20px}
+.groot:active{transform:translateY(.25em);box-shadow:0 .2em 0 -.08em var(--oranje-rand)}
+.groot.licht{background:var(--creme);box-shadow:0 .5em 0 -.08em var(--creme-rand)}.groot.licht:active{box-shadow:0 .2em 0 -.08em var(--creme-rand)}
+@media(hover:hover){.groot:not(:disabled):hover{filter:brightness(1.06)}}
+.groot:disabled{opacity:.45;cursor:default}
+.klein{border:0;border-radius:99px;background:#1d2150cc;color:#fff;min-height:44px;padding:4px 16px 1px;font-size:15px;font-weight:700;white-space:nowrap}
+
+/* crème paneel met inktrand onder: bediening, uitleg, formulieren, uitslag */
+.paneel{background:var(--creme);color:var(--inkt);border-radius:24px;box-shadow:0 8px 0 var(--inkt);padding:20px}
+.paneel h2{margin:0 0 6px;font-size:21px;font-weight:900;line-height:1.1}
+
+/* teamkaart boven in beeld: <section class="team t0"><h2>naam</h2><div>inhoud</div></section> */
+.team{background:var(--creme);border-radius:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.8) 0 var(--inkt);overflow:hidden}
+.team h2{margin:0;background:var(--k);color:var(--kt);font-size:calc(var(--u)*3.5);font-weight:900;line-height:1;padding:calc(var(--u)*1.5) calc(var(--u)*2) calc(var(--u)*1)}
+.team>div{display:flex;align-items:center;gap:calc(var(--u)*1.8);padding:calc(var(--u)*.9) calc(var(--u)*2) calc(var(--u)*1)}
+
+/* spelersmunt: <div class="speler t0"><img><b>naam</b></div>, .bezig als die speler aan de beurt is */
+.speler{position:relative;width:calc(var(--u)*17);text-align:center}
+.speler img{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#bfeaf7,#58b6dc);box-shadow:0 0 0 calc(var(--u)*1) #e9a92e,0 0 0 calc(var(--u)*1.5) var(--inkt);transition:scale .3s,box-shadow .3s}
+.speler b{position:relative;display:block;margin:calc(var(--u)*-1.6) calc(var(--u)*-.6) 0;background:var(--k);color:var(--kt);font-size:calc(var(--u)*2.3);font-weight:800;line-height:1;padding:calc(var(--u)*1.05) calc(var(--u)*.6) calc(var(--u)*.7);border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 calc(var(--u)*.5) 0 var(--inkt)}
+.speler.bezig img{scale:1.07;box-shadow:0 0 0 calc(var(--u)*1) #fff,0 0 0 calc(var(--u)*1.9) var(--oranje)}
+
+/* grote letters: titel en korte roep ("Raak!", "Plons!") */
+.titel{margin:0;font-weight:900;font-size:clamp(46px,8.2vw,132px);line-height:.88;letter-spacing:-.02em;color:var(--creme);-webkit-text-stroke:clamp(10px,1.7vw,26px) var(--inkt);paint-order:stroke fill;rotate:-3deg;padding:.12em .08em}
+.strip{position:absolute;transform:translate(-50%,-50%) rotate(-6deg);font-size:calc(var(--u)*8);font-weight:900;line-height:1;color:var(--geel);-webkit-text-stroke:calc(var(--u)*1.7) var(--inkt);paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:strip 1.5s both;z-index:4}
+.strip.mis{color:#bff3ff;transform:translate(-50%,-50%) rotate(4deg)}
+@keyframes strip{0%{scale:.2;opacity:0}14%{scale:1.25;opacity:1}24%{scale:1}78%{scale:1;opacity:1}100%{scale:.9;opacity:0;translate:0 -20px}}
+
+/* beurtbord: "De Krulsnorren" + wie wat doet; klasse .aan laat het zien */
+.beurt{position:fixed;left:50%;top:calc(var(--u)*23);translate:-50% -60px;scale:.7;opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);background:var(--k);color:var(--kt);border-radius:var(--bol);padding:calc(var(--u)*2) calc(var(--u)*4.4) calc(var(--u)*1.6);text-align:center;box-shadow:0 calc(var(--u)*.9) 0 var(--inkt);max-width:94vw;pointer-events:none;z-index:5}
+.beurt.aan{translate:-50% 0;scale:1;opacity:1}
+.beurt b{display:block;font-size:calc(var(--u)*6);font-weight:900;line-height:1}.beurt span{font-size:max(15px,calc(var(--u)*2.7));font-weight:700}
+
+/* ronde klok: zet --r van 1 (vol) naar 0 (leeg) */
+.klok{flex:none;width:calc(var(--u)*4.4);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--oranje) calc(var(--r,1)*360deg),var(--creme2) 0)}
+
+/* velden */
+select,input:not([type=checkbox],[type=radio],[type=range]){min-height:44px;border:2px solid var(--inkt);border-radius:12px;background:#fff;padding:4px 10px 0;font-size:16px;font-weight:700}
+
+/* filmbalken tijdens een animatie: <div class="balken"><i></i><i></i></div>, body.film zet ze aan */
+.balken i{position:absolute;left:0;right:0;height:9%;background:var(--nacht);transition:translate .5s;z-index:2}.balken i:first-child{top:0;translate:0 -101%}.balken i:last-child{bottom:0;translate:0 101%}.film .balken i{translate:0 0}
+
+/* telefoon rechtop */
+@media(max-aspect-ratio:1/1){:root{--u:calc(100vw/78)}.titel{font-size:16.5vw;-webkit-text-stroke-width:3.4vw}.team h2{font-size:clamp(14px,4vw,24px);padding:9px 10px 5px}.speler{width:min(19.5vw,11svh)}.speler b{font-size:13px;padding:6px 4px 3px}.beurt b{font-size:7.4vw}.strip{font-size:13vw;-webkit-text-stroke-width:3vw}.klok{width:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.strip{animation-duration:1.5s!important}}

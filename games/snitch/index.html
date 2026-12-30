@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Snitch – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="basis/stijl.css?v=38"><link rel="stylesheet" href="snitch.css?v=38">
+<link rel="stylesheet" href="basis/stijl.css?v=39"><link rel="stylesheet" href="snitch.css?v=39">
 </head>
 <body>
 <main id="start" class="start">
@@ -97,15 +97,15 @@
 <!-- Beeld van een speler -->
 <div id="speel" hidden><div id="toneelS"></div><div id="ikcam"><video id="vIk" autoplay playsinline muted></video></div><video id="moz" autoplay playsinline muted></video><audio id="aIk" autoplay></audio><p id="netw" role="status" hidden>Verbinding weg, we proberen het opnieuw…</p></div>
 
-<script src="config.js?v=38"></script><script src="../milli/peerjs.min.js"></script><script src="regels.js?v=38"></script><script src="klank.js?v=38"></script><script src="mozaiek.js?v=38"></script><script src="politie.js?v=38"></script><script src="toneel.js?v=38"></script><script src="bots.js?v=38"></script>
+<script src="config.js?v=39"></script><script src="../milli/peerjs.min.js"></script><script src="regels.js?v=39"></script><script src="klank.js?v=39"></script><script src="mozaiek.js?v=39"></script><script src="politie.js?v=39"></script><script src="toneel.js?v=39"></script><script src="bots.js?v=39"></script>
 <script type="module">
 const e$ = id => document.getElementById(id);
 try {
-  if (window.SNITCH_DEMO || new URLSearchParams(location.search).has('demo')) { const spel = (await import('./demo.js?v=38')).default(); await (await import('./host.js?v=38')).default(spel); }
+  if (window.SNITCH_DEMO || new URLSearchParams(location.search).has('demo')) { const spel = (await import('./demo.js?v=39')).default(); await (await import('./host.js?v=39')).default(spel); }
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=38');
+    const { openSpel } = await import('../../js/kasmi.js?v=39');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=38' : './speler.js?v=38');
+    const { default: begin } = await import(spel.host ? './host.js?v=39' : './speler.js?v=39');
     await begin(spel);
   }
 } catch (e) {

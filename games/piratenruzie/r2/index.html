@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><script>/* op de site geeft ../host.js de namen, de stand en de telefoons door */try{if(parent!==self&&parent.PIRATENRUZIE)window.PIRATENRUZIE=parent.PIRATENRUZIE}catch{}if(window.PIRATENRUZIE)addEventListener('DOMContentLoaded',()=>{for(const e of document.querySelectorAll('[id^=naam]')){const d=e.closest('details'),l=d&&/^namen$/i.test(d.querySelector('summary').textContent.trim())?d:e.closest('label')||e;l.style.display='none'}})</script><title>Piratenruzie ronde 2: Tong Verloren</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../basis/stijl.css?v=39"><link rel="stylesheet" href="css/ronde.css?v=39">
+</head><body class="start laadt">
+<div id="veld"><canvas id="doek" role="img" aria-label="Een houten podium op zee tussen twee piratenboten"></canvas><div id="lagen"></div><div class="balken"><i></i><i></i></div></div>
+
+<div id="stand">
+  <section class="team t0"><h2><img data-pl="s0" alt="">De Krulsnorren</h2><div><b class="aantal"><span>0</span><small>woorden</small></b><ul></ul></div></section>
+  <section id="bord" class="t0" aria-live="polite">
+    <header><b></b><span></span></header>
+    <div><div class="klok" role="timer"><b></b></div><p><small></small><strong></strong></p></div>
+  </section>
+  <section class="team t1"><h2><img data-pl="s1" alt="">De Borstelsnorren</h2><div><b class="aantal"><span>0</span><small>woorden</small></b><ul></ul></div></section>
+</div>
+<div class="beurt" role="status"><b></b><span></span></div>
+<div id="rondetitel" role="status"><span>Ronde 2</span><b>Tong <br>Verloren</b></div>
+
+<div id="onder">
+  <div id="schermen" role="group" aria-label="Welk scherm wil je zien?"><div><button id="zMaat" aria-pressed="true">Scherm maatje</button><button id="zUit" aria-pressed="false">Scherm uitbeelder</button></div></div>
+  <section id="host" aria-label="Hostbediening">
+    <header><b>Hostbediening</b><span>Kijkers en spelers zien dit straks niet</span><button id="hWeg">Verberg</button></header>
+    <div id="hInhoud"><p><small></small><strong></strong><span></span></p><div id="hWoorden"></div>
+      <nav><button id="hGoed" class="groot">Goed</button><button id="hPas" class="groot licht">Pas</button><button id="hHoofd" class="groot"></button><button id="hStop" class="klein">Beurt stoppen</button><button id="hTerug" class="klein">Herstel</button><button id="hPauze" class="klein">Pauze</button></nav></div>
+  </section>
+</div>
+<div id="boven"><button id="sla" class="klein">Animatie overslaan</button><button id="hAan" class="klein">Host tonen</button><button id="geluid" class="klein" aria-pressed="true">Geluid aan</button><button id="stop" class="klein">Stoppen</button></div>
+
+<div id="begin_"><div id="intro"><h1 class="titel">Tong Verloren</h1><p>Je mic gaat uit en je beeldt woorden uit voor je maatje. Alle vier de spelers zijn één keer aan de beurt. Het team met de meeste geraden woorden wint.</p>
+  <nav><button id="start" class="groot">Spelen</button><button id="direct" class="groot licht">Zonder animatie</button></nav></div>
+  <form class="paneel" autocomplete="off"><h2>Testinstellingen</h2>
+    <div><span>Tijd per speler</span><span class="st"><button type="button" id="tMin" aria-label="Tien seconden minder">−</button><output id="uT">60</output><button type="button" id="tPlus" aria-label="Tien seconden meer">+</button></span></div>
+    <label>Wie begint <select id="wie"><option value="0">Krulsnorren</option><option value="1">Borstelsnorren</option><option value="2">Loten</option></select></label>
+    <label class="t0"><i></i>Krulsnor 1 <input id="naam0" maxlength="16"></label><label class="t0"><i></i>Krulsnor 2 <input id="naam1" maxlength="16"></label>
+    <label class="t1"><i></i>Borstelsnor 1 <input id="naam2" maxlength="16"></label><label class="t1"><i></i>Borstelsnor 2 <input id="naam3" maxlength="16"></label>
+    <p id="uitlegWoorden"></p></form></div>
+
+<div id="einde"><section><div class="pp"><img alt=""><img alt=""></div><div class="kop"><h2></h2><p></p></div><dl></dl><nav><button id="nogeens" class="groot">Nog een keer</button><button id="metfilm" class="groot licht">Met animatie</button><button id="anders" class="groot licht">Naar het menu</button></nav></section></div>
+<div id="laad">Het podium wordt gebouwd…</div>
+<script type="module" src="js/spel.js?v=39"></script>
+</body></html>

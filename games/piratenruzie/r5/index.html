@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><script>/* op de site geeft ../host.js de namen, de stand en de telefoons door */try{if(parent!==self&&parent.PIRATENRUZIE)window.PIRATENRUZIE=parent.PIRATENRUZIE}catch{}if(window.PIRATENRUZIE)addEventListener('DOMContentLoaded',()=>{for(const e of document.querySelectorAll('[id^=naam]')){const d=e.closest('details'),l=d&&/^namen$/i.test(d.querySelector('summary').textContent.trim())?d:e.closest('label')||e;l.style.display='none'}})</script><title>Piratenruzie ronde 5: Aura farm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../basis/stijl.css?v=39"><link rel="stylesheet" href="css/aura.css?v=39">
+</head>
+<body class="start laadt">
+<div id="toneel">
+  <canvas id="doek" role="img" aria-label="Twee piratenboten op zee, met op elke boot een duo dat glimt van de aura"></canvas>
+  <div id="spoel" aria-hidden="true"><i></i></div>
+  <div class="balken"><i></i><i></i></div>
+
+  <div id="stand">
+    <section class="team t0"><h2>De Krulsnorren</h2><div><span class="gewonnen"></span><span class="meter"><i></i></span></div></section>
+    <section class="team t1"><h2>De Borstelsnorren</h2><div><span class="gewonnen"></span><span class="meter"><i></i></span></div></section>
+  </div>
+  <div id="onderwerp" role="status"><small></small><b></b></div>
+
+  <div id="bod" role="status"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path/><circle r="66"/></svg><b></b><span></span></div>
+
+  <div id="bemanning">
+    <div class="t0"><div class="speler"><img data-pl="p0" alt=""><b></b></div><div class="speler"><img data-pl="p1" alt=""><b></b></div></div>
+    <div class="t1"><div class="speler"><img data-pl="p2" alt=""><b></b></div><div class="speler"><img data-pl="p3" alt=""><b></b></div></div>
+  </div>
+
+  <section id="bieden" class="lade"><header><b></b><span></span></header>
+    <div><div class="st"><button type="button" id="min" aria-label="Eentje minder">−</button><output id="keus">5</output><button type="button" id="plus" aria-label="Eentje meer">+</button></div><button type="button" id="bied" class="groot">Bied 5</button><button type="button" id="bewijs" class="groot">Bewijs het!</button></div></section>
+  <section id="melding" class="lade"><header><b></b><span></span></header><div><button type="button" id="verder" class="groot">Start de klok</button></div></section>
+
+  <div id="waarmaken">
+    <div id="tijd"><div class="klok"></div><b></b></div>
+    <div id="teller"><b></b><span></span><i></i></div>
+    <div id="duo"><div class="speler"><em>Noem er één!</em><img alt=""><b></b></div><div class="speler"><em>Noem er één!</em><img alt=""><b></b></div></div>
+  </div>
+
+  <div class="beurt" id="beurt" role="status"><b></b><span></span></div>
+  <div id="rondetitel" role="status"><span>Ronde 5</span><b>Aura farm</b></div>
+  <div id="boven"><button id="sla" class="klein">Animatie overslaan</button><button id="geluid" class="klein" aria-pressed="true">Geluid aan</button><button id="hostknop" class="klein" aria-pressed="true">Host</button><button id="stop" class="klein">Stoppen</button></div>
+  <div id="pauze"><h2 class="titel">Pauze</h2><button type="button" id="hervat" class="groot">Verder</button></div>
+
+  <div id="einde"><section><div class="pp"><img alt=""><img alt=""></div><div><h2></h2><p class="duonamen"></p><p class="hoe"></p></div><dl></dl><ul></ul><nav><button id="nogeens" class="groot">Nog een keer</button><button id="metfilm" class="groot licht">Met animatie</button><button id="menu" class="groot licht">Naar het menu</button></nav></section></div>
+
+  <div id="begin"><div id="kop"><h1 class="titel">Aura farm</h1>
+    <p>Ronde 5 van Piratenruzie. Bied tegen elkaar op en maak het daarna waar. Hoe hoger je bod, hoe meer je glimt.</p>
+    <div><button id="start" class="groot">Spelen</button><button id="direct" class="groot licht">Zonder animatie</button></div></div>
+    <form class="paneel"><h2>Testinstellingen</h2>
+      <div><span>Aantal onderwerpen</span><span class="st"><button type="button" data-stap="aantal,-1" aria-label="Eén minder">−</button><output id="uAantal">3</output><button type="button" data-stap="aantal,1" aria-label="Eén meer">+</button></span></div>
+      <div><span>Seconden om te bewijzen</span><span class="st"><button type="button" data-stap="tijd,-5" aria-label="Vijf minder">−</button><output id="uTijd">30</output><button type="button" data-stap="tijd,5" aria-label="Vijf meer">+</button></span></div>
+      <label>Wie biedt als eerste <select id="wie"><option value="loten">Loten</option><option value="0">Krulsnorren</option><option value="1">Borstelsnorren</option></select></label>
+      <label>Krulsnor 1 <input id="naam0" maxlength="16" autocomplete="off"></label><label>Krulsnor 2 <input id="naam1" maxlength="16" autocomplete="off"></label><label>Borstelsnor 1 <input id="naam2" maxlength="16" autocomplete="off"></label><label>Borstelsnor 2 <input id="naam3" maxlength="16" autocomplete="off"></label>
+      <button type="button" id="herstel">Alles terugzetten</button>
+    </form></div>
+</div>
+<aside id="host" aria-label="Hostbediening"></aside>
+<div id="laad">De boten varen uit…</div>
+<script type="module" src="js/spel.js?v=39"></script>
+</body></html>

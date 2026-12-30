@@ -1,0 +1,40 @@
+/* Telepathie: vijf grote camera's op een rij, de host in het midden */
+.cam{--x:calc(50vw - var(--u)*77.5);--y:calc(var(--u)*19);--b:calc(var(--u)*29.4);--h:calc(var(--u)*45);position:fixed;left:var(--x);top:var(--y);width:var(--b);height:var(--h);padding:0;z-index:3;border-radius:calc(var(--u)*2.8);overflow:hidden;background:linear-gradient(#bfeaf7,#58b6dc);border:calc(var(--u)*.8) solid var(--k);box-shadow:0 calc(var(--u)*.8) 0 var(--inkt);color:var(--inkt);opacity:0;visibility:hidden;scale:.86;transition:opacity .25s,scale .35s cubic-bezier(.3,1.3,.5,1),visibility .25s,border-color .2s,top .3s,height .3s}
+.vijf .cam{opacity:1;visibility:visible;scale:1}.cam.host{--k:var(--creme)}
+.cam.c1{--x:calc(50vw - var(--u)*46.1)}.cam.host{--x:calc(50vw - var(--u)*14.7)}.cam.c2{--x:calc(50vw + var(--u)*16.7)}.cam.c3{--x:calc(50vw + var(--u)*48.1)}
+.cam img{position:absolute;left:0;bottom:0;width:100%;height:76%;object-fit:cover;object-position:50% 100%}.cam.host img{height:100%;object-fit:contain}.cam.beeld img{visibility:hidden}
+.cam b{position:absolute;left:calc(var(--u)*1);bottom:calc(var(--u)*1);max-width:calc(100% - var(--u)*2);background:var(--k);color:var(--kt);font-weight:900;font-size:max(13px,calc(var(--u)*2.6));line-height:1;padding:.5em .8em .32em;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cam.host b{background:var(--creme);color:var(--inkt)}
+.cam .mic{position:absolute;right:calc(var(--u)*1);top:calc(var(--u)*1);display:flex;align-items:center;gap:.4em;background:var(--inkt);color:#fff;font-weight:800;font-size:max(12px,calc(var(--u)*1.75));line-height:1;padding:.45em .6em;border-radius:99px;transition:background .2s}.cam .mic svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cam .mic span{padding-top:.18em}.cam.hoor .mic{background:#fff;color:var(--inkt)}.cam.hoor .mic .streep{display:none}
+.cam .stand{position:absolute;left:calc(var(--u)*1);top:calc(var(--u)*1);font-style:normal;font-weight:900;font-size:max(14px,calc(var(--u)*2.8));line-height:1;padding:.42em .7em .28em;border-radius:99px;background:var(--oranje);color:var(--inkt)}.cam.klaar .stand{background:#fff}.cam .stand:empty{display:none}.cam.bezig{border-color:var(--oranje)}.cam.bezig .mic span,.cam.klaar .mic span{display:none}
+.cam b.tag{right:calc(var(--u)*1);max-width:none;background:var(--inkt);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.9) calc(var(--u)*1)}.cam b.tag img,.cam.host b.tag img{position:static;display:block;width:100%;height:auto;visibility:visible;object-fit:contain}.cam b.tag span{display:none}
+/* het antwoord staat onder de camera, zodat je de gezichten blijft zien */
+.praat .cam{--h:calc(var(--u)*38)}
+.zeg{--x:calc(50vw - var(--u)*77.5);position:fixed;left:var(--x);top:calc(var(--u)*59);width:calc(var(--u)*29.4);height:calc(var(--u)*7.6);z-index:3;display:grid;place-items:center;background:#fff;color:var(--inkt);border-radius:calc(var(--u)*2.2);box-shadow:0 0 0 calc(var(--u)*.55) var(--k),0 calc(var(--u)*1.2) 0 var(--inkt);font-weight:900;font-size:calc(var(--u)*var(--fs,4));line-height:1.05;text-align:center;white-space:pre;visibility:hidden}.zeg span{padding-top:.16em}.zeg.c1{--x:calc(50vw - var(--u)*46.1)}.zeg.c2{--x:calc(50vw + var(--u)*16.7)}.zeg.c3{--x:calc(50vw + var(--u)*48.1)}.vijf.praat .zeg.aan{visibility:visible;animation:plop .35s cubic-bezier(.3,1.7,.5,1) both}.vijf.praat .zeg.c1.aan,.vijf.praat .zeg.c3.aan{animation-delay:.12s}
+.telt{position:fixed;top:calc(var(--u)*69.6);width:calc(var(--u)*60.8);left:calc(50vw - var(--u)*77.5);z-index:3;display:none;border:0;border-radius:calc(var(--u)*2.2);background:var(--creme);color:var(--inkt);box-shadow:0 calc(var(--u)*.7) 0 var(--inkt);padding:calc(var(--u)*1.3) calc(var(--u)*2) calc(var(--u)*1);align-items:center;justify-content:center;gap:calc(var(--u)*1.6)}.telt.t1{left:calc(50vw + var(--u)*16.7)}.praat .telt{display:flex}.telt.ja{background:var(--k);color:var(--kt)}.telt strong{font-weight:900;font-size:max(16px,calc(var(--u)*3.1));line-height:1.1;padding-top:.12em}.telt small{font-size:max(13px,calc(var(--u)*1.7));font-weight:700}
+.team h2{white-space:nowrap}.vijf #boven{top:auto;left:auto;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);translate:0 0}.tele:not(.vijf) #boven{display:none}
+#einde .pp{display:none}#einde section{grid-template-columns:minmax(0,1fr)}
+/* de host blijft in de camerabalk even groot, ook als twee spelers bezig zijn */
+html.metcams .iemand .kamera.thost{--f:.84}
+
+/* breed scherm, finale: richten linksonder, trekken rechtsonder, de zee blijft vrij */
+@media not all and (max-aspect-ratio:1/1){
+ html.metcams:has(>body.finale){--camf:.28}
+ #bediening{left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);width:auto;translate:0 140%;display:flex;justify-content:space-between;align-items:end;padding:0;background:none;box-shadow:none;pointer-events:none;bottom:calc(var(--u)*2.4);transition:translate .35s cubic-bezier(.3,1.3,.5,1),opacity .2s,visibility .2s}#bediening.aan,#bediening.bot.aan{translate:0 0}#bediening:not(.aan){opacity:0;visibility:hidden;translate:0 140%}
+ #pads{display:contents}.pad{width:calc(var(--u)*38);pointer-events:auto;border:calc(var(--u)*.8) solid var(--creme);box-shadow:0 calc(var(--u)*.8) 0 var(--inkt);opacity:1;border-radius:calc(var(--u)*2.8);background:var(--creme2)}#bediening.bot .pad{visibility:hidden}
+ #bediening header{position:absolute;left:50%;bottom:0;translate:-50% 0;width:max-content;max-width:calc(var(--u)*74);background:var(--creme);border-radius:99px;box-shadow:0 calc(var(--u)*.7) 0 var(--inkt);padding:calc(var(--u)*1) calc(var(--u)*2.4) calc(var(--u)*1) calc(var(--u)*1.2)}
+}
+/* telefoon rechtop */
+@media(max-aspect-ratio:1/1){
+ html.metcams .iemand .kamera.thost{--f:.8}
+ .cam{--b:calc(50vw - 15px);--h:17svh;border-width:4px;border-radius:18px}.cam img,.cam.host img{height:100%;object-fit:contain}
+ .cam.c0{--x:10px;--y:238px}.cam.c1{--x:10px;--y:calc(246px + 17svh)}.cam.c2{--x:calc(50vw + 5px);--y:238px}.cam.c3{--x:calc(50vw + 5px);--y:calc(246px + 17svh)}.cam.host{--b:56vw;--h:16svh;--x:22vw;--y:calc(256px + 34svh)}.praat .cam{--h:13.5svh}.praat .cam.c1,.praat .cam.c3{--y:calc(286px + 13.5svh)}.praat .cam.host{--y:calc(390px + 27svh);--h:13svh}
+ .zeg{left:10px;top:calc(242px + 13.5svh);width:calc(50vw - 15px);height:38px;border-radius:12px;box-shadow:0 0 0 3px var(--k),0 5px 0 var(--inkt);font-size:calc(1vw*var(--fp,5))}.zeg.c1,.zeg.c3{top:calc(290px + 27svh)}.zeg.c2,.zeg.c3{left:calc(50vw + 5px)}#typ.aan~.cam.host{--h:11svh}
+ .cam b{left:7px;bottom:7px;font-size:15px}.cam .stand{left:7px;top:7px;font-size:14px}.cam .mic{right:7px;top:7px;font-size:12px}.cam b.tag{right:7px;padding:5px 6px}
+ .telt{top:calc(338px + 27svh);left:10px;width:calc(50vw - 15px);border-radius:14px;padding:8px 6px 5px;flex-direction:column;gap:0}.telt.t1{left:calc(50vw + 5px)}.telt strong{font-size:16px}
+ .vijf #boven{top:8px;bottom:auto;left:50%;right:auto;translate:-50% 0}.tele:not(.vijf) #boven{display:flex}
+}
+
+/* finale: de spelers groot onder de zee (spelers.js) */
+#spelersonder{display:none;position:fixed;left:0;right:0;bottom:0;height:var(--camh);z-index:20}
+html.finalewand.metcams[data-cams]:not(:has(>body.film)){--camh:43vh}html.finalewand:not(:has(>body.film)) #spelersonder{display:block}
+@media(max-aspect-ratio:1/1){html.finalewand.metcams[data-cams]:not(:has(>body.film)){--camh:36svh}}

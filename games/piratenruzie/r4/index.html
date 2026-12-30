@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><script>/* op de site geeft ../host.js de namen, de stand en de telefoons door */try{if(parent!==self&&parent.PIRATENRUZIE)window.PIRATENRUZIE=parent.PIRATENRUZIE}catch{}if(window.PIRATENRUZIE)addEventListener('DOMContentLoaded',()=>{for(const e of document.querySelectorAll('[id^=naam]')){const d=e.closest('details'),l=d&&/^namen$/i.test(d.querySelector('summary').textContent.trim())?d:e.closest('label')||e;l.style.display='none'}})</script><title>Piratenruzie ronde 4: Het verboden woord</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../basis/stijl.css?v=39">
+<link rel="stylesheet" href="css/ronde4.css?v=39">
+</head>
+<body class="laadt" data-fase="menu">
+
+<!-- Alleen voor de proefversie: hiermee wissel je op één apparaat tussen de schermen -->
+<nav id="balk" aria-label="Proefversie">
+  <div id="zicht" role="group" aria-label="Welk scherm zie je"><button data-zicht="kaart" aria-pressed="true"><span class="lang">Scherm met woorden</span><span class="kort">Woorden</span></button><button data-zicht="maatje" aria-pressed="false"><span class="lang">Scherm van het maatje</span><span class="kort">Maatje</span></button></div>
+  <span></span>
+  <button id="hostknop" aria-pressed="true"><span class="lang">Host verbergen</span><span class="kort">Host</span></button><button id="geluid" aria-pressed="true"><span class="lang">Geluid aan</span><span class="kort">Geluid</span></button><button id="stop"><span class="lang">Stoppen</span><span class="kort">Stop</span></button>
+</nav>
+
+<main id="scherm">
+  <canvas id="doek" role="img" aria-label="De piraten op hun boot, met een paarse octopus erachter"></canvas>
+  <div class="balken"><i></i><i></i></div>
+  <div id="veld">
+    <header id="stand">
+      <section class="team t0"><h2><img data-pl="s0" alt=""><span>De Krulsnorren</span></h2><div><b class="woorden">0</b><span class="lbl">woorden</span><span class="wie"></span></div></section>
+      <div id="tijd"><div class="klok"></div><b>60</b></div>
+      <section class="team t1"><h2><img data-pl="s1" alt=""><span>De Borstelsnorren</span></h2><div><b class="woorden">0</b><span class="lbl">woorden</span><span class="wie"></span></div></section>
+    </header>
+    <div id="beeld"><div id="vak"></div></div>
+    <div id="zij">
+      <section id="klaar" class="blad"><header><small></small><strong></strong></header><ul><li><img alt=""><span><b></b><em>Ziet de 5 woorden en legt ze uit.</em></span></li><li><img alt=""><span><b></b><em>Ziet de woorden niet. Kijk dus weg!</em></span></li><li class="twee"><img alt=""><img alt=""><span><b></b><em>Kijken mee of het woord zelf valt.</em></span></li></ul><button id="start" class="groot">Start de beurt</button></section>
+      <section id="kaart"><header><small></small></header><ol></ol></section>
+      <section id="dicht" class="blad"><b></b><p></p><button id="verderpauze" class="groot">Verder</button></section>
+      <button id="afdruk"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#ffd9b8" stroke="#1d2150" stroke-width="6"/><circle cx="34" cy="38" r="6" fill="#1d2150"/><circle cx="66" cy="38" r="6" fill="#1d2150"/><path d="M4 74C22 56 62 58 98 60" fill="none" stroke="#1d2150" stroke-width="30" stroke-linecap="round"/><path d="M4 74C22 56 62 58 98 60" fill="none" stroke="#8e4fd0" stroke-width="20" stroke-linecap="round"/><path d="M22 67C40 62 64 63 88 64" fill="none" stroke="#ffc4da" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 11"/></svg><span><b>Afdrukken!</b><small></small></span></button>
+      <section id="op" class="blad"><header><small></small><strong></strong></header><ol></ol><button id="verder" class="groot"></button></section>
+    </div>
+  </div>
+  <div class="beurt" id="beurt" role="status"><b></b><span></span></div>
+  <div id="rondetitel" role="status"><span>Ronde 4</span><b>Het verboden woord</b></div>
+  <section id="einde"><div class="pp"><img alt=""><img alt=""></div><div class="kop"><h2></h2><p></p></div><dl></dl><nav><button id="nogeens" class="groot">Nog een keer</button><button id="metfilm" class="groot licht">Met animatie</button><button id="anders" class="groot licht">Naar het menu</button></nav></section>
+  <button id="sla" class="klein">Animatie overslaan</button>
+</main>
+
+<aside id="host" aria-label="Hostbediening"></aside>
+
+<div id="menu">
+  <div id="links"><h1 class="titel">Het verboden woord</h1>
+    <ul><li>Je krijgt 5 woorden en 30 seconden. Leg ze uit aan je maatje.</li><li>Geraden? Tik het woord aan en ga door met het volgende.</li><li>Zeg je het woord zelf, of een stuk ervan? Dan drukt de tegenstander af en ben je het kwijt.</li></ul>
+    <div><button id="mStart" class="groot">Spelen</button><button id="mDirect" class="groot licht">Zonder animatie</button></div></div>
+  <form class="paneel" onsubmit="return false"><h2>Testinstellingen</h2>
+    <label>Krulsnor 1 <input id="naam0" maxlength="16" autocomplete="off"></label><label>Krulsnor 2 <input id="naam1" maxlength="16" autocomplete="off"></label><label>Borstelsnor 1 <input id="naam2" maxlength="16" autocomplete="off"></label><label>Borstelsnor 2 <input id="naam3" maxlength="16" autocomplete="off"></label>
+    <div><span>Tijd per beurt</span><span class="st"><button type="button" data-tijd="-5" aria-label="5 seconden minder">−</button><output id="uTijd">30 s</output><button type="button" data-tijd="5" aria-label="5 seconden meer">+</button></span></div>
+    <label>Beurten per speler <select id="beurten"><option value="1">1 beurt</option><option value="2">2 beurten</option><option value="3">3 beurten</option></select></label>
+    <label>Tegenstander drukt af <select id="afdrukken"><option value="1">Ja</option><option value="0">Nee</option></select></label>
+    <label>Wie begint <select id="begint"><option value="0">Krulsnorren</option><option value="1">Borstelsnorren</option></select></label>
+    <button type="button" id="herstel">Alles terugzetten</button>
+  </form>
+</div>
+<div id="laad">De octopus wordt wakker…</div>
+<script type="module" src="js/spel.js?v=39"></script>
+</body></html>

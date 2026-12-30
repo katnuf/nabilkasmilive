@@ -73,6 +73,30 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 - Er staat `?v=` achter elk bestand dat een ander bestand laadt, ook in `basis/` en `scenes/`. Hoog dat overal tegelijk op, anders worden bestanden dubbel geladen.
 - De gedeelde stijl, de Blender-bron en de werkwijze staan in het artefact "De Snitch basis" van Anas (LEESMIJ.md).
 
+## Piratenruzie (`games/piratenruzie/`)
+
+4 spelers in 2 teams: De Krulsnorren (rood, plek 1 en 2) tegen De Borstelsnorren (geel, plek 3 en 4). Vijf rondes, en de verdiende kokosnoten zijn de schoten in de finale. Vrolijk, nooit eng, alleen snorren, korte animaties. Bekijken zonder inloggen: `games/piratenruzie/?demo`.
+
+**Vanaf 30 december 2026 is deze map de bron.** De losse pagina's van de rondes op claude.ai zijn alleen nog om te proberen.
+
+- `index.html` is het spel om de rondes heen. `host.js` is de kant van Nabil (plekken, stand, camera's, verbinding), `speler.js` die van een speler, `scherm.js` tekent het telefoonscherm.
+- Elke ronde is een eigen pagina die in een iframe draait: `r1` (Telepathie en de finale), `r2` (Tong Verloren), `r3` (Ooglapjes), `r4` (Het verboden woord), `r5` (Aura farm). De volgorde staat in `RONDES` in `gedeeld.js`.
+- `basis/` is van alle rondes samen: stijl, piraten, boten, zee, geluid, camera's, hostvenster. Een wijziging daar geldt meteen overal. `modellen.js` (6,5 MB), `muziek.js` en `klanken.js` nooit helemaal lezen.
+- Alle knoppen van Nabil staan in een eigen venster, zodat de stream er geen last van heeft. In de html zet je `data-host="Titel"` op wat van de host is, zie bovenaan `basis/hostvenster.js`. Het hostvenster laat de knoppen van de ronde en van het spel eromheen samen zien. Dit geldt voor elk nieuw spel.
+
+### Een ronde en de rest van het spel
+- De ronde leest `window.PIRATENRUZIE`: `namen`, `stand`, `host`, `ronde` en `telefoon` (wie er op zijn eigen telefoon speelt). Zonder dat object werkt een ronde ook los, met zijn eigen testinstellingen.
+- Klaar? De ronde stuurt `piratenruzie:einde` (`einde()` in `basis/ploeg.js`). Winnaar 3 kokosnoten, verliezer 1, gelijkspel allebei 2.
+- `window.RONDE.scherm(plek)` zegt wat speler 0 t/m 3 op zijn telefoon ziet. Zet daar nooit in wat die speler niet mag weten. Wat er allemaal in kan staat bovenaan `scherm.js`. `RONDE.doe(plek, wat, waarde, geleden)` is wat hij terug doet; `geleden` is hoeveel tellen geleden, zodat tegelijk loslaten eerlijk is.
+- `beeld: true` in een scherm stuurt ook het 3D-beeld van het spel mee. De blinde stuurman krijgt dat dus nooit.
+- Microfoons: `cameras.mic([...])` in een ronde bepaalt wie er te horen is, op de stream en bij de andere spelers.
+
+### Piraten gaan nergens doorheen
+Gebruik in een ronde nooit de kale `Boot`, maar `Dek` (met katapult, alleen de finale en Telepathie) of `VrijDek` (alle andere rondes) uit `basis/dek.js`. Die zetten de piraten zo neer dat hoeden, snorren en armen vrij blijven van mast, zeil en elkaar. Verplaats je iets op een boot, kijk dan ook de animatie en het eindscherm na.
+
+### Testen in je eentje
+Vul in het hostvenster de plekken aan met testspelers en klik op "Speel zelf mee". Dan opent het telefoonscherm van die speler in een los venster (`test.js`). Lege plekken en testspelers zonder venster speel je op het spelscherm zelf, of de computer doet het (instellingen van de ronde).
+
 ## Verhalen van kijkers (`verhalen/`)
 
 Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:

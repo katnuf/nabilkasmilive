@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Piratenruzie – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="basis/stijl.css?v=39"><link rel="stylesheet" href="piraat.css?v=39">
+</head>
+<body>
+<main id="open">
+  <h1 class="titel">Piraten<wbr>ruzie</h1>
+  <div class="paneel" id="laden"><p id="ladenT">De boten varen uit…</p><a class="groot" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <!-- speler -->
+  <form class="paneel" id="formS" hidden>
+    <h2>Speel je mee?</h2>
+    <p>Twee teams van twee piraten. Jij speelt op dit scherm, samen met een maatje.</p>
+    <label class="vink"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <label class="vink"><input type="checkbox" id="ok2" required><span>Ik kijk tijdens het spel niet mee met de stream. Daar staan de woorden en antwoorden in beeld.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="groot" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoort niemand zichzelf terug.</p>
+    <button type="button" class="tekstknop" id="nietNu">Nu niet</button>
+  </form>
+
+  <!-- Nabil -->
+  <div class="paneel" id="ipKeus" hidden>
+    <h2>Je IP-adres is nog zichtbaar</h2>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="groot" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="paneel" id="klaarK" hidden>
+    <h2>Alle hens aan dek!</h2>
+    <p>Dit venster is voor je stream. Alle knoppen komen in een eigen venster, het hostvenster. Zet dat op je andere scherm.</p>
+    <button class="groot" id="kOpen">Open het spel</button>
+  </form>
+</main>
+
+<!-- Het spelscherm van Nabil: het bord tussen de rondes door, met daaroverheen de ronde zelf (een iframe) -->
+<div id="schip" hidden>
+  <section id="bord" aria-label="Tussenstand">
+    <h1 class="titel">Piraten<wbr>ruzie</h1>
+    <div class="noten t0"><h2>De Krulsnorren</h2><p><img src="beeld/noot.webp" alt="Kokosnoten"><b>0</b></p></div>
+    <div class="noten t1"><h2>De Borstelsnorren</h2><p><img src="beeld/noot.webp" alt="Kokosnoten"><b>0</b></p></div>
+    <div id="nu" aria-live="polite"><small></small><strong></strong><span></span></div>
+    <ol id="route"></ol>
+    <div id="bank"></div>
+  </section>
+  <div id="ronde"></div>
+  <p id="melding" role="status" hidden></p>
+</div>
+
+<!-- Alles waar Nabil op drukt. Staat in het hostvenster (basis/hostvenster.js leest data-host) en zolang dat dicht is hier. -->
+<aside id="regie" hidden>
+  <section data-host="Het potje" data-host-hoofd><p id="rNu"><small></small><strong></strong><span></span></p><p id="rZeg" hidden></p><div><button type="button" id="rVolgende" class="groot"></button></div><div><button type="button" id="rTerug" hidden>Terug naar de tussenstand</button><button type="button" id="rOver" hidden>Ronde overslaan</button></div></section>
+  <section data-host="Spelers"><div id="rStoelen"></div><h3 id="rWachtT">Wachtkamer</h3><div id="rWacht"></div><p id="rLeeg">Er wacht nog niemand. Accepteer spelers in de lobby, dan verschijnen ze hier.</p><div><button type="button" id="rTest">Vul aan met testspelers</button><button type="button" id="rHussel">Teams husselen</button></div></section>
+  <section data-host="Tussenstand aanpassen">
+    <div><span>Kokosnoten Krulsnorren</span><span class="st"><button type="button" id="n0m" aria-label="Eén minder">−</button><output id="n0">0</output><button type="button" id="n0p" aria-label="Eén meer">+</button></span></div>
+    <div><span>Kokosnoten Borstelsnorren</span><span class="st"><button type="button" id="n1m" aria-label="Eén minder">−</button><output id="n1">0</output><button type="button" id="n1p" aria-label="Eén meer">+</button></span></div>
+    <label>Naar een andere ronde <select id="rKies"></select></label><div><button type="button" id="rOpnieuw">Heel potje opnieuw</button></div></section>
+  <section data-host="Mijn camera en geluid"><label>Camera <select id="cam"><option value="">Standaard camera</option></select></label><label>Microfoon <select id="mic"><option value="">Standaard microfoon</option></select></label><div><button type="button" id="camAan">Camera en microfoon aanzetten</button><button type="button" id="ikStil" aria-pressed="false">Mijzelf dempen</button><button type="button" id="rapport">Verbindingsrapport kopiëren</button></div><p id="stNet">Verbinden…</p><p id="stIp"></p></section>
+</aside>
+
+<!-- Het scherm van een speler -->
+<div id="speel" hidden></div>
+<video id="vIk" autoplay playsinline muted hidden></video><video id="moz" autoplay playsinline muted hidden></video><audio id="aIk" autoplay></audio>
+
+<script src="config.js?v=39"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=39"></script>
+<script type="module">
+const e$ = id => document.getElementById(id), hash = location.hash;
+try {
+  if (hash.startsWith('#host')) await import('./basis/hostvenster.js?v=39');                                        // het hostvenster van Nabil
+  else if (hash.startsWith('#test-')) (await import('./test.js?v=39')).default(+hash.slice(6));                     // het scherm van een testspeler
+  else if (new URLSearchParams(location.search).has('demo')) await (await import('./host.js?v=39')).default(null);  // proberen zonder inloggen
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=39');
+    const spel = await openSpel(), { default: begin } = await import(spel.host ? './host.js' : './speler.js');
+    await begin(spel);
+  }
+} catch (e) {
+  console.error(e);
+  e$('ladenT').textContent = /account|ingelogd/.test(e.message) ? e.message : 'Het spel kon niet laden. Ververs de pagina met Ctrl + F5. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formS', 'klaarK']) e$(x).hidden = true; e$('laden').hidden = false; e$('open').hidden = false; e$('naarLogin').hidden = !/account|ingelogd/.test(e.message);
+}
+</script>
+</body>
+</html>

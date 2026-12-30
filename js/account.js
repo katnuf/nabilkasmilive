@@ -1,5 +1,5 @@
-import { ready, auth, db, isAdmin } from './kasmi.js?v=38';
-import { GAMES } from '../games/games.js?v=38';
+import { ready, auth, db, isAdmin } from './kasmi.js?v=39';
+import { GAMES } from '../games/games.js?v=39';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification,
   sendPasswordResetEmail, updateProfile, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider
@@ -205,7 +205,7 @@ function volgSpelers() {
 function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 
 /* Het spel-iframe blijft staan zolang de sessie loopt, zodat een update van de lijst het spel niet herlaadt. */
-const spelSrc = () => /^games\/[a-z0-9-]+\/$/.test(live?.url || '') ? live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=38' : null;   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+const spelSrc = () => /^games\/[a-z0-9-]+\/$/.test(live?.url || '') ? live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=39' : null;   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
 function frame() {
   const src = live?.status === 'playing' && spelSrc(); if (!src) return null;
   const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; f.onload = () => f.focus(); return f;
@@ -231,7 +231,7 @@ if (LOS) { document.body.classList.add('los'); document.title = 'Lobby – Nabil
 let lobbyVenster = null, wasLive = false;
 function openLobby() {
   if (lobbyVenster && !lobbyVenster.closed) { lobbyVenster.focus(); return true; }
-  lobbyVenster = window.open('account.html?lobby=1&v=38', 'kasmi-lobby', 'popup,width=' + Math.min(560, screen.availWidth) + ',height=' + Math.min(820, screen.availHeight - 60) + ',left=' + ((screen.availLeft || 0) + 20) + ',top=' + ((screen.availTop || 0) + 20));
+  lobbyVenster = window.open('account.html?lobby=1&v=39', 'kasmi-lobby', 'popup,width=' + Math.min(560, screen.availWidth) + ',height=' + Math.min(820, screen.availHeight - 60) + ',left=' + ((screen.availLeft || 0) + 20) + ',top=' + ((screen.availTop || 0) + 20));
   return !!lobbyVenster;
 }
 const POPUP = 'Je browser hield het spelvenster tegen. Sta pop-ups toe voor deze site en klik op Open het spel.';

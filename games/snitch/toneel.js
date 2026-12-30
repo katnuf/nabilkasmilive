@@ -230,7 +230,7 @@ function maakToneel(root, opts = {}) {
     toon(v) { V = v; off = st ? 0 : (v.nu ?? Date.now()) - Date.now(); teken(); }, wis() { V = Z = null; tegelKey = ''; E.veld.replaceChildren(); root.dataset.fase = ''; K.muziek(null); },
     praat(l) { praat = new Set(l); D3?.praat(l); if (V) for (const e of E.veld.children) e.classList.toggle('praat', praat.has(+e.dataset.id)); },
     /* de 3D-studio laden, alleen bij de host */
-    async laad(voortgang) { const { default: Studio } = await import('./basis/studio.js?v=38'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
+    async laad(voortgang) { const { default: Studio } = await import('./basis/studio.js?v=39'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
     zetStand(n) { stand = { ...stand, ...n }; legKey = ''; if (V) teken(); }, effect(n) { D3?.effect(n); }, teken, maten, get V() { return V; }, get stad() { return stad; }, get d3() { return D3; }, veld: E.veld
   };
 }

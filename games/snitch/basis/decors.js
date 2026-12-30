@@ -1,6 +1,6 @@
 // De plekken: de straat voor de bank, het hol en de line-up. Elke plek is een groep met eigen licht en lucht.
-import * as T from './three.js?v=38';
-import { V3, deel, geo, verf, veel, vlak, info, tijd, klem, lerp, rnd, rand, matVerf } from './kern.js?v=38';
+import * as T from './three.js?v=39';
+import { V3, deel, geo, verf, veel, vlak, info, tijd, klem, lerp, rnd, rand, matVerf } from './kern.js?v=39';
 export const LUCHT = { boven: '#0b1c4e', midden: '#2c4fa6', onder: '#ff7f3a' };
 /* nachtlucht: donkerblauw boven, oranje gloed van de stad onderaan, sterren en een grote maan */
 export function lucht(ouder, { maan = [-.3, .3, -1], groot = .115, zak = 0 } = {}) {
