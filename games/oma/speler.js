@@ -1,10 +1,10 @@
-// DE KANT VAN EEN SPELER op de stream. Nabil bepaalt alles: je krijgt de stand en zijn camera, en je telefoon tekent het spel zelf (telefoon.js).
-import { maakTelefoon } from './telefoon.js?v=43';
-import { maakMomenten } from './momenten.js?v=43';
-import { maak } from './delen.js?v=43';
-import * as KLANK from './klank.js?v=43';
-import { kast, openCam, camFout, begrens, speel, camTegel, wakker } from './gedeeld.js?v=43';
-import { VERBINDING } from './verbinding.js?v=43';
+// DE KANT VAN EEN SPELER op de stream. Nabil bepaalt alles: je krijgt de stand en de camera's, en je telefoon tekent het spel zelf (telefoon.js).
+import { maakTelefoon } from './telefoon.js?v=44';
+import { maakMomenten } from './momenten.js?v=44';
+import { maak } from './delen.js?v=44';
+import * as KLANK from './klank.js?v=44';
+import { kast, openCam, camFout, begrens, speel, camTegel, wakker } from './gedeeld.js?v=44';
+import { VERBINDING } from './verbinding.js?v=44';
 const el = id => document.getElementById(id);
 export default function (sessie) {
   let stream = null, peer, conn, call, hostId = null, laatst = 0, mag = true, inSpel = false, tm, maat = VERBINDING.speler, camBezig = false, tel = null, verschil = [];
@@ -14,7 +14,7 @@ export default function (sessie) {
   const scherm = maak('div', 'los'), schermT = maak('b'), schermS = maak('span'); scherm.append(schermT, schermS); const wacht = (t, s = '', klaar = true) => { schermT.textContent = t; schermS.textContent = s; scherm.hidden = false; if (klaar) { inSpel = false; vertel(true); } };
 
   /* ---------- camera ---------- */
-  const B = { host: camTegel('plaatjes/host.webp'), speler: camTegel('plaatjes/speler1.webp', true) }, toonCam = (id, s) => { const v = B[id][1]; speel(v, s); v.hidden = !s; };
+  const B = { host: camTegel('plaatjes/host.webp'), speler: camTegel('plaatjes/speler1.webp', true), speler2: camTegel('plaatjes/speler3.webp') }, toonCam = (id, s) => { const v = B[id][1]; speel(v, s); v.hidden = !s; };
   const bewaak = () => stream.getTracks().forEach(t => t.addEventListener('ended', camWeg));
   function camWeg() {
     send({ t: 'cam', ok: false }); B.speler[1].hidden = true; if (el('camTerug')) return; const b = maak('button', 'knop goud', 'Zet je camera weer aan'); b.type = 'button'; b.id = 'camTerug';
@@ -24,7 +24,7 @@ export default function (sessie) {
     if (camBezig || !stream || !mag) return; camBezig = true;
     try { const s = await openCam(), was = stream; stream = s; bewaak(); toonCam('speler', s); for (const x of call?.peerConnection?.getSenders() || []) { const t = s.getTracks().find(t => t.kind === x.track?.kind); if (t) await x.replaceTrack(t); } was.getTracks().forEach(t => t.stop()); if (call?.peerConnection) begrens(call.peerConnection, maat); el('camTerug')?.remove(); send({ t: 'cam', ok: true, zelfde: true }); } catch (e) { console.warn('Camera:', e); } camBezig = false;
   }
-  const speelAf = () => { KLANK.wek(); for (const a of [el('aIk'), B.host[1], B.speler[1]]) if (a.srcObject && a.paused) a.play().catch(() => { }); };
+  const speelAf = () => { KLANK.wek(); for (const a of [el('aIk'), B.host[1], B.speler[1], B.speler2[1]]) if (a.srcObject && a.paused) a.play().catch(() => { }); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !stream) return; speelAf(); setTimeout(() => { if (stream.getTracks().some(t => t.readyState === 'ended' || t.muted)) camOpnieuw(); }, 1500); if (inSpel && Date.now() - laatst > 7000) { laatst = Date.now(); clearTimeout(tm); if (peer?.open) maakConn(); else opnieuw(); } });
   addEventListener('online', () => { if (stream && mag && Date.now() - laatst > 5000) opnieuw(); }); addEventListener('pointerdown', speelAf);
 
@@ -32,7 +32,7 @@ export default function (sessie) {
   function bouw() {
     const momenten = maakMomenten(); let k = ''; tel = maakTelefoon(el('speel'), { cam: id => B[id], host: 'Nabil', doe: a => send({ t: 'doe', a }), klank: KLANK, wacht: () => 'Nabil begint zo.' }); tel.e.append(scherm); tel.laad().catch(e => { console.error(e); tel.e.classList.add('zonder3d'); }); window.oma = { tel };
     /* de klok van Nabil loopt nooit precies gelijk met die van je telefoon: alle tijden gaan een stukje opzij */
-    tel.geef = v => { verschil.push(Date.now() - v.nu); verschil = verschil.slice(-12); const d = Math.min(...verschil); v.van += d; if (v.tot) v.tot += d; const nk = JSON.stringify([v.fase, v.seq, v.pauze]); if (nk === k) return; k = nk; tel.toon(v); momenten(v); KLANK.muziek(v.pauze ? null : v.muz); };
+    tel.geef = v => { verschil.push(Date.now() - v.nu); verschil = verschil.slice(-12); const d = Math.min(...verschil); v.van += d; if (v.tot) v.tot += d; const nk = JSON.stringify([v.fase, v.seq, v.pauze, v.ik, v.geheim]); if (nk === k) return; k = nk; tel.toon(v); momenten(v); KLANK.muziek(v.pauze ? null : v.muz); };
   }
 
   /* ---------- meedoen. Wie zijn pagina ververst, doet vanzelf weer mee ---------- */
@@ -52,7 +52,7 @@ export default function (sessie) {
     peer.on('call', c => {
       if (c.peer !== hostId) return c.close();      // alleen Nabil mag bellen
       call?.close(); call = c; if (Array.isArray(c.metadata?.maat)) maat = c.metadata.maat; c.answer(stream); const pc = c.peerConnection; pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'connected') begrens(pc, maat); });
-      c.on('stream', s => { if (c !== call) return; speel(el('aIk'), new MediaStream(s.getAudioTracks())); toonCam('host', new MediaStream(s.getVideoTracks())); });
+      c.on('stream', s => { if (c !== call) return; speel(el('aIk'), new MediaStream(s.getAudioTracks())); const w = pc.getTransceivers().map(t => t.receiver.track).filter(t => t.kind === 'video'); ['host', 'speler2'].forEach((id, i) => { if (w[i] && B[id][1].srcObject?.getVideoTracks()[0] !== w[i]) toonCam(id, new MediaStream([w[i]])); else if (!w[i]) B[id][1].hidden = true; }); });      // eerst Nabil, dan de andere speler
     });
   }
   function maakConn() {
@@ -68,7 +68,7 @@ export default function (sessie) {
     if (m.t === 'S') { let v; try { v = JSON.parse(m.v); } catch { return; } scherm.hidden = true; if (!inSpel) { inSpel = true; vertel(false); } return tel.geef(v); }
     if (m.t === 'maat') { maat = m.m; const pc = call?.peerConnection; if (pc?.connectionState === 'connected') begrens(pc, maat); return; }
     if (m.t === 'camhulp') { if (document.visibilityState === 'visible') camOpnieuw(); return; }
-    if (m.t === 'wacht') { call?.close(); call = null; B.host[1].hidden = true; KLANK.muziek(null); return wacht('Blijf hier!', 'Je staat in de wachtkamer. Nabil kan je zo aan de beurt laten.'); }
+    if (m.t === 'wacht') { call?.close(); call = null; B.host[1].hidden = B.speler2[1].hidden = true; KLANK.muziek(null); return wacht('Blijf hier!', 'Je staat in de wachtkamer. Nabil kan je zo aan de beurt laten.'); }
     if (m.t === 'weg') { mag = false; onthoud(false); stream.getTracks().forEach(t => t.stop()); wacht('Je zit deze ronde niet in het spel.', 'Kijk mee op Twitch!'); conn.close(); }
   }
 }

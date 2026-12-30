@@ -1,7 +1,7 @@
 // Geluid. Elk moment heeft een eigen naam. De versies zijn gekozen door Anas (30 december 2026), zie LEESMIJ.md.
 // Bestanden: geluid/<naam>.mp3. Alles is zelf gemaakt, de bron staat in de map bron.
 // lus = muziek die rondgaat, met de lengte in seconden. In het bestand zit voor en na de lus een kwart seconde extra, zo hoor je geen naad.
-import { DEAL } from './config.js?v=43';
+import { DEAL } from './config.js?v=44';
 export const GELUID = {
   wacht: { lus: 24.827596, wat: 'Wachten' }, spel: { lus: 33.103447, wat: 'Koffers openen' }, spanning: { lus: 36.923084, wat: 'De laatste rondes' }, bank: { lus: 34.285714, wat: 'Oma rekent en belt' }, einde: { lus: 34.285714, wat: 'Na afloop' },
   intro: {}, gordijn: {}, kies: {}, klik: {}, opbouw: {}, open: {}, goed: {}, slecht: {}, kat: {}, koekoek: {}, bel: {}, hoorn: {}, koffer: {}, scheur: {}, hamer: {}, win: {}, verlies: {}

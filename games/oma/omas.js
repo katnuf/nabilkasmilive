@@ -1,7 +1,7 @@
 // De oma's waar je uit kunt kiezen. Elke functie bouwt één oma achter het raam en geeft terug wat er kan bewegen.
 // Een nieuwe oma is één functie erbij in OMAS. Het gezicht (ogen, mond, wangen) is voor alle oma's hetzelfde bouwwerk: gezicht().
-import * as T from './three.js?v=43';
-import { V3, lerp, klem, zacht, verf, licht, mesh, blok, sliert, snor, doek } from './kern.js?v=43';
+import * as T from './three.js?v=44';
+import { V3, lerp, klem, zacht, verf, licht, mesh, blok, sliert, snor, doek } from './kern.js?v=44';
 const L2 = l => l.map(q => new T.Vector2(...q)), bol = (r, a = 28, b = 20) => new T.SphereGeometry(r, a, b);
 const glad = (l, n = 36) => new T.SplineCurve(L2(l)).getPoints(n).map(q => new T.Vector2(Math.max(0, q.x), q.y));
 const meng = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();

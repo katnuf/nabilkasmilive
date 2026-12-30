@@ -1,10 +1,10 @@
 // Het 3D-beeld van de stream: oma's huiskamer met een kast vol koffers, haar katten, en oma zelf achter de geraniums.
-import * as T from './three.js?v=43';
-import { Podium, V3, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd, verf, licht, mesh, blok, sliert, doek, snorTekening, schulp, smelt } from './kern.js?v=43';
-import { RIJEN, euro } from './regels.js?v=43';
-import { OMAS } from './omas.js?v=43';
-import { kat, KATTEN } from './katten.js?v=43';
-import { DEAL } from './config.js?v=43';
+import * as T from './three.js?v=44';
+import { Podium, V3, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd, verf, licht, mesh, blok, sliert, doek, snorTekening, schulp, smelt } from './kern.js?v=44';
+import { RIJEN, euro } from './regels.js?v=44';
+import { OMAS } from './omas.js?v=44';
+import { kat, KATTEN } from './katten.js?v=44';
+import { DEAL } from './config.js?v=44';
 
 const KB = 1.62, KH = 1.14, KD = .5;                          // maat van een koffer
 export const KLEUR = { koffer: '#a4683f', hoek: '#6e4127', creme: '#fff3dc', kast: '#f1e6d0', wand: '#a9c4b1', binnen: '#93b3a0', roze: '#e08a92', goud: '#e9b85c', inkt: '#4a2418' };
@@ -63,6 +63,9 @@ export default class Theater {
     if (staand) { const q = this.gast = kat({ ...KATTEN.rooie, houding: 'zit', w: 6 }); q.g.scale.setScalar(1.25); q.g.position.z = 9.2; q.g.visible = false; this.s.add(q.g); }
   }
   doek(open) { this.doekL.position.x = lerp(-5.3, -18, open); this.doekR.position.x = lerp(5.3, 18, open); this.doekL.scale.x = this.doekR.scale.x = lerp(1, .55, open); if (this.staand) { this.doekL.position.x = lerp(-5.3, -16, open); this.doekR.position.x = lerp(5.3, 16, open); } this.doekL.visible = this.doekR.visible = open < .999; }
+
+  /* waar de eigen koffers staan. Met twee spelers staan ze naast elkaar boven op de kast. */
+  eigPlek(i, twee) { if (!twee) return this.EIGEN; const k = i ? 1 : -1, y = this.K.top + 1.86 + KH * .43; return this.staand ? V3(k * .84, y, .42) : V3(k * 3.25, y, .3); }
 
   /* ---------- koffers ---------- */
   gezicht(x, b, h, n) {                                       // alleen een rond wit etiket met het nummer
@@ -147,12 +150,14 @@ const { x, b: w, h } = this.held.kt; x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w
     if (f === 'lobby' || !v.open) { if (was && was.fase !== 'lobby') { this.p.vlieg.stop(); this.regen = this.feest = 0; } this.held.k = 0; this.held.g.visible = false; this.tweede.visible = false; for (let k = 1; k <= 26; k++) this.koffers[k].weg = false; return; }
     if (f !== was?.fase && (f === 'intro' || f === 'eigen')) { this.p.vlieg.stop(); this.regen = 0; this.feest = 0; }
     const nieuw = f === 'hand' || f === 'slot' ? (f === 'hand' ? v.hand.k : v.eigen) : 0, h = this.held;
-    if (nieuw && (h.k !== nieuw || h.soort !== f)) { h.k = nieuw; h.soort = f; h.t0 = this.t; h.open = 0; h.dicht = 0; this.nummer(h.t, nieuw); h.van = f === 'slot' ? this.EIGEN.clone() : V3(...this.PLEK[nieuw]); }
+    if (nieuw && (h.k !== nieuw || h.soort !== f)) { h.k = nieuw; h.soort = f; h.t0 = this.t; h.open = 0; h.dicht = 0; this.nummer(h.t, nieuw); h.van = f === 'slot' ? (this.duo ? this.duo[this.duo[0].k === nieuw ? 0 : 1].p.clone() : this.eigPlek(v.beurt, v.twee).clone()) : v.hand.weg ? this.eigPlek(1 - v.beurt, true).clone() : V3(...this.PLEK[nieuw]); }
     if (f === 'hand' && v.hand.open && !h.open) { h.open = this.t; h.goed = v.hand.goed; h.groot = v.hand.groot; this.bedrag(v.hand.bedrag, h.goed); }
-    if (f === 'einde' && was?.fase !== 'einde') { if (h.k !== v.eigen) { h.k = v.eigen; h.t0 = this.t - 2; h.van = this.EIGEN.clone(); this.nummer(h.t, v.eigen); } h.open = this.t; h.goed = v.win >= v.inEigen; h.groot = true; this.bedrag(v.inEigen, h.goed); this.feest = v.win >= 1000 ? 1 : 0; }
+    if (f === 'einde' && was?.fase !== 'einde') { if (h.k !== v.eigen || h.soort !== 'slot') { h.k = v.eigen; h.soort = 'slot'; h.dicht = 0; h.t0 = this.t - 2; h.van = this.eigPlek(v.beurt, v.twee).clone(); this.nummer(h.t, v.eigen); } h.open = this.t; h.goed = v.win >= v.inEigen; h.groot = true; this.bedrag(v.inEigen, h.goed); this.feest = v.sp.some(p => p.win >= 1000) ? 1 : 0; }
     if (!nieuw && f !== 'einde' && h.k && !h.dicht) h.dicht = this.t;
     if (f === 'wissel' && was?.fase !== 'wissel') { this.w0 = this.t; this.nummer(h.t, v.eigen); this.nummer(this.t2, v.ander); }
     if (f === 'deal' && was?.fase !== 'deal') this.regen = 2.6;
+    // houden of stelen: de laatste twee koffers staan tegenover elkaar, links die van speler 1
+    const duel = ['geheim', 'praat', 'steel'].includes(f); if (duel && !this.duo) { this.duo = v.sp.map(p => ({ k: p.eigen, p: V3() })); if (f === 'steel' && v.gestolen) this.duo.reverse(); this.w0 = this.t; this.nummer(h.t, this.duo[0].k); this.nummer(this.t2, this.duo[1].k); } if (!duel && f !== 'slot') this.duo = null;
   }
   effect(n) { const c = this.p.cam.position, d = V3(0, 0, -1).applyQuaternion(this.p.cam.quaternion), q = c.clone().addScaledVector(d, 11), w = this.p.vlieg; if (n === 'geld') this.regen = 3; if (n === 'confetti') for (const x of [-3.5, 0, 3.5]) w.confetti(q.x + x, q.y - 2.6, q.z, 60); if (n === 'schud') this.p.schok = 1; }
 
@@ -169,8 +174,8 @@ const { x, b: w, h } = this.held.kt; x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w
   /* welk beeld hoort er bij dit moment: plek van de camera en waar hij naar kijkt */
   shot() {
     const f = this.v?.fase, a = this.vorm_ || 'spel'; const w = [0, 4.0, 21.5, 0, 3.32, 0];
-    if (this.staand) { if (f === 'lobby') return this.kader(0, 6, 9, 8.4, 1); if (f === 'bank' || f === 'bel') return this.kader(LOGE.x, LOGE.y + .35, LOGE.z, 5.7, 6.6); if (f === 'bod' || f === 'nee' || f === 'deal') return this.kader(LOGE.x, LOGE.y + .5, LOGE.z, 4.1, 3.6); return this.kastShot(); }
-    if (f === 'bank' || f === 'bel') { const o = a === 'uit' ? 0 : 2.6; return [LOGE.x + o, LOGE.y, 14, LOGE.x + o, LOGE.y, -2]; }
+    if (this.staand) { if (f === 'lobby') return this.kader(0, 6, 9, 8.4, 1); if (f === 'bank' || f === 'bel' || f === 'kijk') return this.kader(LOGE.x, LOGE.y + .35, LOGE.z, 5.7, 6.6); if (f === 'bod' || f === 'nee' || f === 'deal') return this.kader(LOGE.x, LOGE.y + .5, LOGE.z, 4.1, 3.6); return this.kastShot(); }
+    if (f === 'bank' || f === 'bel' || f === 'kijk') { const o = a === 'uit' ? 0 : 2.6; return [LOGE.x + o, LOGE.y, 14, LOGE.x + o, LOGE.y, -2]; }
     if (f === 'bod' || f === 'nee' || f === 'deal') { const o = a === 'uit' ? 0 : 3.7; return [LOGE.x + o, LOGE.y - 1.65, 17, LOGE.x + o, LOGE.y - 1.65, -2]; }
     return w;
   }
@@ -188,12 +193,12 @@ const { x, b: w, h } = this.held.kt; x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w
     // gordijn: dicht in de lobby, open tijdens de intro
     this.doekOpen = f === 'lobby' ? 0 : f === 'intro' ? zacht(stuk(sinds, 2.1, 3.6)) : 1; this.doek(this.doekOpen);
     // de katten kijken mee als er een koffer opengaat, en schrikken als er een groot bedrag weg is
-    const H = this.held, kijkt = ['hand', 'slot', 'einde', 'wissel'].includes(f), au = H.open && !H.goed && t - H.open > .3 && t - H.open < 1.7 ? 1 : 0; this.katten.forEach(q => { const a = q.aai ? t - q.aai : 9; q.g.position.y = q.y0 + (a < .5 ? Math.sin(a * 6.283) ** 2 * .3 * (1 - a) : 0); q.leeft(t, kijkt ? klem(((this.staand ? 0 : -1.4) - q.x) / 5, -1, 1) * q.sp : null, Math.max(kijkt ? au : 0, a < .9 ? 1 : 0)); });
+    const H = this.held, kijkt = ['hand', 'slot', 'einde', 'wissel', 'steel'].includes(f), au = H.open && !H.goed && t - H.open > .3 && t - H.open < 1.7 ? 1 : 0; if (!this.staand) this.katten.slice(0, 2).forEach((q, i) => { q.x = q.g.position.x = lerp(q.x, (i ? 1 : -1) * (v.twee ? 5.95 : 4.6), 1 - Math.exp(-dt * 6)); }); this.katten.forEach(q => { const a = q.aai ? t - q.aai : 9; q.g.position.y = q.y0 + (a < .5 ? Math.sin(a * 6.283) ** 2 * .3 * (1 - a) : 0); q.leeft(t, kijkt ? klem(((this.staand ? 0 : -1.4) - q.x) / 5, -1, 1) * q.sp : null, Math.max(kijkt ? au : 0, a < .9 ? 1 : 0)); });
     // koffers in de kast
     for (let k2 = 1; k2 <= 26; k2++) {
-      const o = this.koffers[k2], g = o.g, eigen = v.eigen === k2, uit = v.open?.includes(k2) || (this.held.k === k2 && this.held.g.visible) || (f === 'wissel' && (k2 === v.ander || eigen)) || f === 'slot' && eigen; let s = 1;
+      const o = this.koffers[k2], g = o.g, wie = v.sp ? v.sp.findIndex(p => p.eigen === k2) : -1, eigen = wie >= 0, uit = v.open?.includes(k2) || (this.held.k === k2 && this.held.g.visible) || (f === 'wissel' && (k2 === v.ander || k2 === v.eigen)) || f === 'slot' && k2 === v.eigen || !!this.duo && f !== 'slot' && eigen; let s = 1;
       if (f === 'intro') s = veer(stuk(sinds, 2.7 + (k2 * 7 % 26) * .045, 3.5 + (k2 * 7 % 26) * .045)); g.visible = !uit && s > .01; o.wijs = lerp(o.wijs, v.wijst === k2 ? 1 : 0, 1 - Math.exp(-dt * 12));
-      const [x, y, z] = this.PLEK[k2], EIGEN = this.EIGEN; if (eigen) { const a = f === 'gekozen' ? zacht(stuk(sinds, 0, 1)) : 1; g.position.set(lerp(x, EIGEN.x, a), lerp(y, EIGEN.y, a) + Math.sin(a * Math.PI) * 1.2, lerp(z, EIGEN.z, a)); g.rotation.set(0, a < 1 ? a * 6.283 : Math.sin(t * .8) * (this.staand ? .04 : .08), 0); g.scale.setScalar(1); }
+      const [x, y, z] = this.PLEK[k2], EIGEN = this.eigPlek(wie, v.twee), es = v.twee ? .86 : 1; if (eigen) { const a = f === 'gekozen' && wie === v.beurt ? zacht(stuk(sinds, 0, 1)) : 1; g.position.set(lerp(x, EIGEN.x, a), lerp(y, EIGEN.y, a) + Math.sin(a * Math.PI) * 1.2, lerp(z, EIGEN.z, a)); g.rotation.set(0, a < 1 ? a * 6.283 : Math.sin(t * .8) * (this.staand ? .04 : .08), 0); g.scale.setScalar(lerp(1, es, a)); }
       else { g.position.set(x, y + o.wijs * .16, z + o.wijs * .55); g.rotation.set(-o.wijs * .06, -x * .012 + Math.sin(t * 9) * .05 * o.wijs, 0); g.scale.setScalar(Math.max(.01, s) * (1 + o.wijs * .13)); }
     }
     this.held_(dt, sinds); this.bank_(dt, sinds);
@@ -203,10 +208,16 @@ const { x, b: w, h } = this.held.kt; x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w
   }
   held_(dt, sinds) {
     const h = this.held, g = h.g, v = this.v, f = v.fase, t = this.t, doel = this.heldPlek(); let sch = 0;
-    const EIGEN = this.EIGEN, PLEK = this.PLEK; if (f === 'wissel') {                                      // twee koffers naast elkaar: houden of wisselen
+    const EIGEN = this.eigPlek(v.beurt, v.twee), PLEK = this.PLEK, vanA = f === 'wissel' && v.wsoort === 'weg' ? this.eigPlek(v.vertrok, true) : V3(...(PLEK[v.ander] || [0, 0, 0]));
+    if (this.duo && f !== 'slot') {                             // de laatste twee koffers. Wordt er gestolen, dan ruilen ze van plek.
+      const a = uitrol(stuk(t, this.w0, this.w0 + .9)), w = f === 'steel' && v.gestolen ? zacht(stuk(sinds, .5, 1.6)) : 0, Q = this.staand ? this.kastShot() : null, r = Q && this.ruimte(Q, 9), dx = r ? .245 * r.b : 1.64, s = r ? Math.min(.4 * r.b / KB, .46 * r.h / KH) : .86, y0 = r ? Q[1] + .02 * r.h : 2.86, z0 = r ? 9 : 12;
+      [g, this.tweede].forEach((o, i) => { const k = i ? 1 : -1, van = this.eigPlek(i, true), q = this.duo[i].p; q.set(lerp(van.x, k * lerp(dx, -dx, w), a), lerp(van.y, y0, a) + Math.sin(t * 1.6 + i * 2) * .04 + (i ? -1 : 1) * Math.sin(w * Math.PI) * .55 * s, lerp(van.z, z0, a) + (i ? -1 : 1) * Math.sin(w * Math.PI) * .5); o.visible = true; o.position.copy(q); o.rotation.set(0, Math.sin(t * .9 + i * 2) * .12, 0); o.scale.setScalar(lerp(.86, s, a)); });
+      h.k = this.duo[0].k; h.soort = 'duel'; h.t0 = t; h.open = 0; h.scharnier.rotation.x = 0; h.kaart.visible = false; h.gloed.material.opacity = h.stralen.material.opacity = 0; sch = .6 * a;
+    } else if (f === 'wissel') {                                      // twee koffers naast elkaar: houden of wisselen
       const a = uitrol(stuk(t, this.w0, this.w0 + .9)), uit = this.vorm_ === 'uit', zet = (o, x, van, n) => { o.visible = true; o.position.set(lerp(van.x, x, a), lerp(van.y, 4.0, a) + Math.sin(t * 1.6 + n) * .04, lerp(van.z, 12, a)); o.rotation.set(0, Math.sin(t * .9 + n) * .12, 0); o.scale.setScalar(lerp(1, .86, a)); };
-      if (this.staand) { const Q = this.kastShot(), r = this.ruimte(Q, 9), s = Math.min(.4 * r.b / KB, .5 * r.h / KH), z2 = (o, x, van, n) => { o.visible = true; o.position.set(lerp(van.x, x, a), lerp(van.y, Q[1], a) + Math.sin(t * 1.6 + n) * .06, lerp(van.z, 9, a)); o.rotation.set(0, Math.sin(t * .9 + n) * .12, 0); o.scale.setScalar(lerp(1, s, a)); }; z2(g, -.245 * r.b, EIGEN, 0); z2(this.tweede, .245 * r.b, V3(...PLEK[v.ander]), 2); }
-      else { zet(g, uit ? -1.1 : -2.3, EIGEN, 0); zet(this.tweede, uit ? 1.1 : -.66, V3(...PLEK[v.ander]), 2); } h.k = v.eigen; h.soort = 'wissel'; h.t0 = t; h.open = 0; h.scharnier.rotation.x = 0; h.kaart.visible = false; h.gloed.material.opacity = h.stralen.material.opacity = 0; sch = .6 * a;
+      const om = v.wsoort === 'weg' && v.beurt === 1 ? -1 : 1;      // elke koffer aan de kant van zijn eigen speler
+      if (this.staand) { const Q = this.kastShot(), r = this.ruimte(Q, 9), s = Math.min(.4 * r.b / KB, .5 * r.h / KH), z2 = (o, x, van, n) => { o.visible = true; o.position.set(lerp(van.x, x, a), lerp(van.y, Q[1], a) + Math.sin(t * 1.6 + n) * .06, lerp(van.z, 9, a)); o.rotation.set(0, Math.sin(t * .9 + n) * .12, 0); o.scale.setScalar(lerp(1, s, a)); }; z2(g, -.245 * r.b * om, EIGEN, 0); z2(this.tweede, .245 * r.b * om, vanA, 2); }
+      else { const l = uit ? [-1.1, 1.1] : [-2.3, -.66]; if (om < 0) l.reverse(); zet(g, l[0], EIGEN, 0); zet(this.tweede, l[1], vanA, 2); } h.k = v.eigen; h.soort = 'wissel'; h.t0 = t; h.open = 0; h.scharnier.rotation.x = 0; h.kaart.visible = false; h.gloed.material.opacity = h.stralen.material.opacity = 0; sch = .6 * a;
     } else {
       this.tweede.visible = false; if (!h.k) { g.visible = false; } else {
         const a = zacht(stuk(t, h.t0, h.t0 + .75)), o = h.open ? t - h.open : 0, weg = h.dicht ? stuk(t, h.dicht, h.dicht + .4) : 0; g.visible = true; h.kaart.visible = !!h.open;
@@ -219,7 +230,7 @@ const { x, b: w, h } = this.held.kt; x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w
     this.scherm.material.opacity = sch; this.scherm.visible = sch > .01;
   }
   bank_(dt, sinds) {
-    const B = this.bank, f = this.v.fase, t = this.t, hier = ['bank', 'bel', 'bod', 'nee', 'deal'].includes(f); B.g.visible = hier || Math.abs(this.pos.x - LOGE.x) < 20; if (!B.g.visible) return; const bel = f === 'bel', G = B.G;
+    const B = this.bank, f = this.v.fase === 'kijk' ? 'bank' : this.v.fase, t = this.t, hier = ['bank', 'bel', 'bod', 'nee', 'deal'].includes(f); B.g.visible = hier || Math.abs(this.pos.x - LOGE.x) < 20; if (!B.g.visible) return; const bel = f === 'bel', G = B.G;
     const ri = bel ? (sinds % 3 < 1.75 ? 1 : 0) : 0, st = stuk(sinds, 0, .5); B.tel.rotation.z = Math.sin(t * 74) * .07 * ri; B.tel.position.y = -1.38 + Math.abs(Math.sin(t * 60)) * .04 * ri;
     // ze neemt op: de hoorn gaat naar haar oor, haar arm gaat mee
     const op = f === 'bod' ? st : f === 'nee' || f === 'deal' ? 1 - stuk(sinds, .3, .9) : 0; B.op = lerp(B.op || 0, op, 1 - Math.exp(-dt * 9)); const a = B.op; B.hoorn.position.set(lerp(0, B.oor.x, a), lerp(.72, B.oor.y, a) + Math.sin(a * Math.PI) * .2, lerp(0, B.oor.z, a)); B.hoorn.rotation.set(0, lerp(0, .5, a), lerp(0, 1.38, a));
