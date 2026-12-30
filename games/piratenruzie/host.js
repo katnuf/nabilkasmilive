@@ -78,7 +78,7 @@ export default async function (spel) {
   /* ---------- het hostvenster ---------- */
   let zegT; const zeg = (t, duur = 9000) => { zegOp(id('rZeg'), t); zie(id('rZeg'), !!t); clearTimeout(zegT); if (t) zegT = setTimeout(() => zeg(''), duur); };
   const stoelen = [0, 1, 2, 3].map(i => { // vaste rijen, zodat de knoppen in het hostvenster blijven staan
-    const e = maak('div', 't' + (i >> 1)), p = maak('p'), n = maak('b'), s = maak('span'), r = maak('div'), k = (t, f) => { const b = maak('button', '', t); b.type = 'button'; b.onclick = () => { if (G.stoel[i]) f(G.stoel[i], i); }; r.append(b); return b; }; p.append(n, s);
+    const e = maak('div', 't' + (i >> 1)), p = maak('h3'), n = maak('span'), s = maak('small'), r = maak('div'), k = (t, f) => { const b = maak('button', '', t); b.type = 'button'; b.onclick = () => { if (G.stoel[i]) f(G.stoel[i], i); }; r.append(b); return b; }; p.append(n, s);
     const q = { e, n, s, wissel: k('Ander team', () => ruil(i)), stil: k('Dempen', p => { p.stil = !p.stil; mengen(); teken(); }), dicht: k('Camera uit', p => { p.dicht = !p.dicht; mengen(); teken(); }), test: k('Speel zelf mee', p => { const w = window.open(`${location.pathname}${location.search}#test-${i}`, 'piratentest' + i, `popup,width=420,height=820,left=${40 + i * 60}`); if (!w) zeg('Je browser hield het venster tegen. Sta pop-ups toe voor deze site.'); }), weg: k('Eruit', () => eruit(i)) };
     e.append(p, r); id('rStoelen').append(e); return q;
   });
