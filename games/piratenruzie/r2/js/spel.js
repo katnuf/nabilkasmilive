@@ -1,13 +1,13 @@
 // Ronde 2, Tong Verloren: beurten, klok, punten, schermen en de hostbediening.
-import { Wereld, V3, tijd } from '../../basis/wereld.js?v=40';
-import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=40';
-import { plaatjes } from '../../basis/plaatjes.js?v=40';
-import * as G from '../../basis/geluid.js?v=40';
-import { cameras } from '../../basis/camera.js?v=40';
-import { Spelers } from '../../basis/spelers.js?v=40';
-import { Toneel } from './film.js?v=40';
-import { WOORDEN } from './woorden.js?v=40';
-import { wek, extra, extraPauze } from './extra.js?v=40';
+import { Wereld, V3, tijd } from '../../basis/wereld.js?v=41';
+import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=41';
+import { plaatjes } from '../../basis/plaatjes.js?v=41';
+import * as G from '../../basis/geluid.js?v=41';
+import { cameras } from '../../basis/camera.js?v=41';
+import { Spelers } from '../../basis/spelers.js?v=41';
+import { Toneel } from './film.js?v=41';
+import { WOORDEN } from './woorden.js?v=41';
+import { wek, extra, extraPauze } from './extra.js?v=41';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, k = '', x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const body = document.body, lagen = $('#lagen'), schud = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

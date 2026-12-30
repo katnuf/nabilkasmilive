@@ -2,7 +2,7 @@
 // start() bij de eerste klik, speel('raak'), speel('blij', .3) voor later, muziek('finale'), muziek(null) voor stilte, zet(false) voor geluid uit, pauze(true).
 let ac, uit, muz, fx, nu = null, wil = null, beurt = 0; const buf = {}, laatst = {}, bron = {};
 export const staat = { aan: true };
-const doos = p => p.then(m => m.default, () => ({})), klanken = doos(import('./klanken.js?v=40')), stukken = doos(import('./muziek.js?v=40'));
+const doos = p => p.then(m => m.default, () => ({})), klanken = doos(import('./klanken.js?v=41')), stukken = doos(import('./muziek.js?v=41'));
 const stil = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
 const lees = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Promise((ja, nee) => { const p = stil.decodeAudioData(a.buffer, ja, nee); p?.catch?.(nee); }); };
 klanken.then(async K => { for (const k in K) { bron[k] = K[k]; try { buf[k] = await lees(K[k].d); } catch { } } const M = await stukken; try { if (M.film) buf['m-film'] ||= await lees(M.film.d); } catch { } });

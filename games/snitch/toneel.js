@@ -1,4 +1,5 @@
-// Tekent De Snitch: het beeld van de stream (1920 x 1080, met 3D) en het scherm van een speler (zonder 3D, dus licht voor een telefoon).
+// Tekent De Snitch: het beeld van de stream (1920 x 1080) en het scherm van een speler. Allebei met 3D.
+// Een speler krijgt de lichte stand op zijn eigen toestel: er gaat geen extra beeld over de verbinding van Nabil. Lukt 3D niet of is het te traag, dan blijft het gewone scherm met de camera's over (spelerPlan).
 // const toneel = maakToneel(element, { soort: 'studio' | 'speler', doe, geluid, cam, naTegels, status, stil });  toneel.toon(v)
 // v komt uit regels.js: beeld() voor de stream (alles wat kijkers mogen weten), voor(id) voor een speler (alleen wat hij mag weten).
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,7 +25,7 @@ function maakToneel(root, opts = {}) {
   let V = null, Z = null, off = 0, W = 1920, H = 1080, staand = false, tegelKey = '', U = {}, uKey = '', oudK = {}, legKey = '', praat = new Set(), stad = {}, D3 = null, stand = { vorm: 'scene', licht: [], host: 'gewoon', namen: true };
   const nu = () => Date.now() + off, K = metGeluid ? KLANK : { snd() { }, stil() { }, muziek() { } };
   root.classList.add('toneel', st ? 'studio' : 'speler');
-  root.innerHTML = `${st ? '<canvas class="drie"></canvas><div class="huds"></div>' : ''}<div class="waas"></div><div class="veld"></div><div class="kop"><div class="bord"><h1></h1><time hidden></time></div><p></p></div><div class="buit" hidden></div><div class="laag"></div><div class="paneel"></div>`;
+  root.innerHTML = `${st ? '<canvas class="drie"></canvas><div class="huds"></div>' : '<div class="scene"><canvas class="drie"></canvas><div class="huds"></div><canvas class="plat" hidden></canvas><div class="wijs"></div><div class="plussen"></div><div class="droomgeld" hidden><b></b><span></span></div></div>'}<div class="waas"></div><div class="veld"></div><div class="kop"><div class="bord"><h1></h1><time hidden></time></div><p></p></div><div class="buit" hidden></div><div class="laag"></div><div class="paneel"></div>`;
   const E = Object.fromEntries(['waas', 'veld', 'kop', 'buit', 'laag', 'paneel'].map(k => [k, $('.' + k, root)])); E.klok = $('time', E.kop);
   const vul = (e, h, k = h) => { if (e._k !== k) { e._k = k; e.innerHTML = h; return true; } return false; };
   const sp = id => (Z || V).spelers.find(p => p.id === id), naam = id => id === 0 ? 'Nabil' : sp(id)?.naam ?? '?';
@@ -37,6 +38,56 @@ function maakToneel(root, opts = {}) {
     root.style.width = W + 'px'; root.style.height = H + 'px'; legKey = ''; if (V) teken();
   }
   if (root.parentElement) new ResizeObserver(maten).observe(root.parentElement);
+
+  /* ---------- 3D bij een speler ----------
+     sceneV: wat de 3D-scène van een speler te zien krijgt. Ook hier geldt: alleen wat hij mag weten. v komt uit regel.voor(id), dus wie slaapt weet niet eens welke beurt het is. */
+  const WACHTERS = [1, 2, 3, 4, 5].map(id => ({ id, naam: '', kleur: KLEUREN[id - 1], staat: 'vrij' }));   // in de wachtkamer hangt alvast wat crew rond
+  function sceneV(v) {
+    if (v.fase === 'lobby' && !v.spelers.length) return { ...v, spelers: WACHTERS }; const w = v.wakker; if (v.fase !== 'nacht' || v.inslaap || !w) return v;
+    return { ...v, stap: w.stap, nep: false, doel: null, wakker: [v.ik.id, ...(w.stap === 'snitch' ? (v.ik.maten || []).filter(i => sp(i)?.staat === 'vrij') : [])], keus: w.keus || {}, check: w.check || null, red: w.red ?? null };
+  }
+  /* Het droomspel: wie slaapt vangt geld met een mand (droomspel.js). Ook wie al uit het spel is, speelt mee. */
+  const droom = st ? null : maakDroom(), droomt = v => !st && v?.fase === 'nacht' && !v.inslaap && !v.wakker && !!v.ik, dG = $('.droomgeld', root), dP = $('.plussen', root), dC = $('.plat', root); let dB = 2.6, platT = 0;
+  function droomStand() {
+    const in3 = D3?.naam === 'droom' && D3.s.droom.binnen?.visible, aan = droomt(V) && (in3 || !D3) && !V.pauze; if (dG.hidden === aan) dG.hidden = !aan; if (!aan) return; const d = droom.d, t = eur(d.geld), r = d.reeks > 2 ? d.reeks + ' op rij' : d.bezig ? '' : 'Schuif met je vinger';
+    if (dG.firstChild.textContent !== t) dG.firstChild.textContent = t; if (dG.lastChild.textContent !== r) dG.lastChild.textContent = r;
+  }
+  if (droom) {
+    droom.opVang = (q, w) => { D3?.s.droom?.raak?.(q, w); K.snd('tel', { g: .2, snelheid: 1 + Math.min(.8, droom.d.reeks * .035) }); const B = D3 ? Math.max(2.5, Math.min(4.6, 3.5 * D3.p.cam.aspect)) : dB, p = document.createElement('b'); p.textContent = '+' + w.toLocaleString('nl-NL'); p.className = w >= 2500 ? 'veel' : ''; p.style.left = (50 + 50 * q.x / B) + '%'; p.onanimationend = () => p.remove(); if (dP.children.length > 7) dP.firstChild.remove(); dP.append(p); };
+    droom.opMis = q => D3?.s.droom?.mis?.(q);
+    const mik = e => { if (!droomt(V)) return; const r = root.parentElement.getBoundingClientRect(), b = r.width * (E.sc?.[2] || W) / W; droom.mik((e.clientX - r.left) / b * 2 - 1); }; root.addEventListener('pointerdown', mik); root.addEventListener('pointermove', mik);
+    const pijl = { ArrowLeft: -1, ArrowRight: 1 }; addEventListener('keydown', e => { if (pijl[e.key] && droomt(V)) { e.preventDefault(); droom.duw(pijl[e.key]); } }); addEventListener('keyup', e => { if (pijl[e.key]) droom.duw(0); });
+  }
+  /* zonder 3D: hetzelfde spelletje, plat getekend */
+  function plat(n) {
+    const aan = droomt(V) && !D3; dC.hidden = !aan; if (!aan) { platT = 0; droomStand(); return; } requestAnimationFrame(plat); const dt = platT ? Math.min(.1, (n - platT) / 1000) : 0; if (dt && dt < .024) return; platT = n; if (document.hidden) return; droom.nacht(V.nacht);
+    const z = root.parentElement.clientWidth / W * Math.min(1.5, devicePixelRatio || 1), b = Math.round(E.sc[2] * z), h = Math.round(E.sc[3] * z); if (dC.width !== b || dC.height !== h) { dC.width = b; dC.height = h; } if (!V.pauze) droom.stap(dt, dB); const x = dC._x ||= dC.getContext('2d', { alpha: false }); PLAAT[V.ik.id] ||= Object.assign(new Image(), { src: PORTRET(V.ik.id) }); dB = tekenDroom(x, b, h, droom, PLAAT[V.ik.id], sp(V.ik.id)?.kleur); droomStand();
+  }
+  /* hoe het scherm verdeeld is: S = deel van de hoogte voor de animatie, C = voor de camera's, de rest is voor de knoppen. In het liggende scherm staan de knoppen rechts. */
+  function driePlan(v, s) {
+    const ids = v.spelers.map(p => p.id), vrijI = v.spelers.filter(p => p.staat === 'vrij').map(p => p.id), ik = v.ik, f = v.fase, w = v.wakker, B = staand ? W : 1250, vak = {}, gap = staand ? 14 : 18; let S, C, L = [0, ...ids], groot = [], los = null, top = 185;
+    if (f === 'lobby') { [S, C] = ids.length ? [.44, .32] : [.64, 0]; top = 120; } else if (f === 'intro') { [S, C] = s.scene === 'c' && staand ? [.52, .28] : [1, 0]; L = s.scene === 'c' && ids[s.mug] ? [ids[s.mug]] : []; top = s.scene === 'c' ? 40 : staand ? H * .12 : 0; }
+    else if (f === 'rol') { [S, C] = [.46, .15]; }
+    else if (f === 'nacht') { if (v.inslaap) [S, C, L] = [.66, 0, []]; else if (!w) { [S, C, L] = [.76, 0, []]; los = ik.id; top = 60; } else if (w.stap === 'snitch') { [S, C] = [.3, .4]; groot = [0, ik.id, ...(ik.maten || []).filter(i => vrijI.includes(i))]; L = w.doelen; } else if (w.stap === 'recherche') { [S, C, L] = [w.doelen.length > 8 ? .33 : .39, 0, []]; los = 'duo'; } else { [S, C] = [.22, .19]; L = [0, ...(w.doelen.includes(ik.id) ? [] : [ik.id]), ...w.doelen]; } }
+    else if (f === 'ochtend') { const wie = v.ochtend.wie; [S, C] = s.o === 1 ? [.58, .2] : [.48, .26]; if (s.o === 1 && wie) L = [wie]; }
+    else if (f === 'verhoor' || f === 'herstem') [S, C] = [.3, .4]; else if (f === 'uitslag') [S, C] = [.36, .42];
+    else if (f === 'sps') { [S, C] = [.44, v.sps.wie.includes(ik.id) ? .17 : .28]; L = v.sps.wie; } else if (f === 'gum') { [S, C] = [.54, .23]; L = [v.weg.id]; }
+    else if (f === 'einde') { [S, C] = [.45, .3]; if (v.winnaars.length) { groot = v.winnaars; L = [0, ...ids.filter(i => !v.winnaars.includes(i))]; } }
+    const sh = Math.round(staand ? H * S : C ? H * S / (S + C) : H), y0 = sh + (staand ? 6 : 0), ch = (staand ? H * C : H - sh - 30) - 6, vm = staand ? 1.25 : 16 / 9, zet = (l, r, k) => l.forEach((id, i) => { if (r[i]) vak[id] = [...r[i], k]; });
+    if (f === 'intro' && s.scene === 'c') zet(L, staand ? [[170, sh - 40, 740, 460]] : [[1010, H * .16, 690, 388]], 'mug');
+    else if (groot.length) { const g1 = ch * (L.length ? .45 : 1); zet(groot, rooster(groot.length, 20, y0, B - 40, g1 - gap, gap, vm), 'gewoon'); zet(L, rooster(L.length, 20, y0 + g1, B - 40, ch - g1, gap, vm), 'gewoon'); }
+    else if (ch > 0 && L.length) { const lv = L.filter(i => i === 0 || vrijI.includes(i) || L.length < 3), lu = L.filter(i => !lv.includes(i)), stk = lu.length && lv.length ? Math.round(ch * .26) : 0; zet(lv, rooster(lv.length, 20, y0, B - 40, ch - stk - (stk ? gap : 0), gap, vm), L.length < 3 ? 'groot' : 'gewoon'); zet(lu, rooster(lu.length, 20, y0 + ch - stk, B - 40, stk || ch, gap, vm), 'klein'); }
+    let pn = staand ? [0, y0 + Math.max(0, ch), W, H - y0 - Math.max(0, ch)] : [1264, 214, 632, H - 234]; if (f === 'intro' && (s.scene !== 'c' || !staand)) pn = [0, H, W, 0];
+    if (los === 'duo') zet([0, ik.id], staand ? [[24, 196, 236, 178], [W - 260, 196, 236, 178]] : [[34, 40, 300, 169], [916, 40, 300, 169]], 'klein');
+    else if (los) { if (staand) { const th = Math.min(300, H - sh - 80); vak[los] = [34, sh + 20, th * 1.25, th, 'gewoon']; pn = [34 + th * 1.25 + 10, sh, W - 44 - th * 1.25, H - sh]; } else { vak[los] = [1264 + 146, H - 250, 340, 200, 'gewoon']; pn = [1264, 214, 632, H - 484]; } }
+    return { vak, sc: [0, 0, f === 'intro' ? W : B, sh], pn, top: staand ? Math.min(.42, top / sh) : 0 };   // liggend staat de titel boven de knoppen, dan is het hele beeld voor de animatie
+  }
+  /* bordjes boven de hoofden in de scène: jij, en wie er praat */
+  function wijzers() {
+    droomStand();
+    const k = D3?.naam === 'kamer' && D3.s.kamer, box = $('.wijs', root); if (!box || !V) return; const ikI = V.ik?.id, L = !k || V.fase === 'lobby' && !V.spelers.length ? [] : [...new Set([ikI, ...praat])].filter(id => id && k.m.get(id)?.f.g.visible && sp(id)).slice(0, 5), sch = E.sc ? E.sc[2] / D3.p.w : 1;
+    while (box.children.length < L.length) box.append(document.createElement('b')); [...box.children].forEach((b, i) => { const id = L[i]; b.hidden = !id; if (!id) return; const F = k.m.get(id).f, p = F.g.position, q = D3.p.naarScherm(p.clone().set(p.x, p.y + 2.62 + Math.max(0, F.n.hoog), p.z)), t = id === ikI ? 'Jij' : naam(id); if (b.textContent !== t) { b.textContent = t; b.classList.toggle('ik', id === ikI); b.style.setProperty('--k', sp(id).kleur); } b.style.transform = `translate(${(q.x * sch).toFixed(1)}px,${Math.max(staand ? 262 : 70, q.y * sch).toFixed(1)}px) translate(-50%,-100%)`; });
+  }
 
   /* ---------- waar zijn we in de animatie? ---------- */
   function stadium(v) {
@@ -83,7 +134,9 @@ function maakToneel(root, opts = {}) {
     const ps = E.paneel.style;[ps.left, ps.top, ps.width, ps.height] = (staand ? [0, H - ph, W, ph] : [1264, 150, 632, H - 174]).map(q => q + 'px'); return { vak };
   }
   function leg(v, s) {
-    const g = st ? studioPlan(v, s) : spelerPlan(v), key = JSON.stringify([g, W, H]); if (key === legKey) return; legKey = key; root.style.setProperty('--top', (g.kop ?? 24) + 'px'); root.classList.toggle('dim', !!g.dim); if (D3) D3.rem = g.dim ? 45 : 0;
+    const g = st ? studioPlan(v, s)   : D3 || droomt(v) ? driePlan(v, s) : spelerPlan(v), key = JSON.stringify([g, W, H]); if (key === legKey) return; legKey = key;
+    if (!st) { const [, , pb, ph] = g.pn || (staand ? [0, 0, W, parseFloat(E.paneel.style.height)] : [0, 0, 632, 0]); root.style.setProperty('--dos', Math.round(staand ? Math.min(pb - 68, Math.max(420, (ph - 420) * 1.333)) : 470) + 'px'); }
+    if (g.sc) { E.sc = g.sc; root.style.setProperty('--lw', Math.round(g.sc[2]) + 'px'); root.style.setProperty('--lh', Math.round(g.sc[3]) + 'px'); const px = (e, r) => { [e.left, e.top, e.width, e.height] = r.map(q => Math.round(q) + 'px'); }, z = root.parentElement.clientWidth / W; px($('.scene', root).style, g.sc); px(E.laag.style, g.sc); px(E.paneel.style, g.pn); D3?.maat(g.sc[2] * z, g.sc[3] * z, g.top); } root.style.setProperty('--top', (g.kop ?? 24) + 'px'); root.classList.toggle('dim', !!g.dim); if (D3 && st) D3.rem = g.dim ? 45 : 0;
     for (const e of E.veld.children) { const r = g.vak[e.dataset.id], c = e.classList; c.toggle('niet', !r); for (const k of ['groot', 'gewoon', 'klein', 'mug']) c.toggle(k, r?.[4] === k); if (r) { const q = e.style;[q.left, q.top, q.width, q.height] = r.slice(0, 4).map(a => Math.round(a) + 'px'); q.setProperty('--u', Math.min(st ? 15.5 : 17, r[2] / (st ? 24 : 21)).toFixed(2) + 'px'); } }
   }
 
@@ -119,7 +172,7 @@ function maakToneel(root, opts = {}) {
     const f = v.fase, ik = v.ik, n = v.spelers.length, vr = v.spelers.filter(p => p.staat === 'vrij').length; let t = 'De Snitch', u = '';
     if (f === 'lobby') u = st ? (n ? `${n} ${n === 1 ? 'boef' : 'boeven'} in de crew` : 'De crew komt bij elkaar') : '';
     if (f === 'rol') { t = st ? 'De rollen zijn verdeeld' : 'Dit ben jij'; u = st ? `${v.klaar.length} van de ${n} kennen hun rol` : 'Laat dit scherm aan niemand zien'; }
-    if (f === 'nacht') { t = 'Nacht ' + v.nacht; if (v.inslaap) u = 'Iedereen gaat slapen'; else if (st) u = v.nep ? (v.stap === 'snitch' ? 'Er is geen snitch meer over' : `De ${v.stap === 'recherche' ? 'rechercheur' : 'advocaat'} is er niet meer bij`) : v.stap === 'snitch' ? (v.doel ? `${naam(v.doel)} is verlinkt` : `${v.wakker?.length === 1 ? 'De snitch is' : 'De snitches zijn'} wakker. Wie wordt verlinkt?`) : v.stap === 'recherche' ? 'De undercover rechercheur zoekt één naam op' : v.red ? `De advocaat verdedigt ${naam(v.red)}` : 'Wie verdedigt de advocaat vannacht?'; else u = v.wakker ? { snitch: 'Jullie zijn wakker. Fluister, en tik op wie je verlinkt.', recherche: 'Jij bent wakker. Vul één naam in.', advocaat: 'Jij bent wakker. Wie verdedig je vannacht?' }[v.wakker.stap] : 'Je slaapt'; }
+    if (f === 'nacht') { t = 'Nacht ' + v.nacht; if (v.inslaap) u = 'Iedereen gaat slapen'; else if (st) u = v.nep ? (v.stap === 'snitch' ? 'Er is geen snitch meer over' : `De ${v.stap === 'recherche' ? 'rechercheur' : 'advocaat'} is er niet meer bij`) : v.stap === 'snitch' ? (v.doel ? `${naam(v.doel)} is verlinkt` : `${v.wakker?.length === 1 ? 'De snitch is' : 'De snitches zijn'} wakker. Wie wordt verlinkt?`) : v.stap === 'recherche' ? 'De undercover rechercheur zoekt één naam op' : v.red ? `De advocaat verdedigt ${naam(v.red)}` : 'Wie verdedigt de advocaat vannacht?'; else u = v.wakker ? { snitch: 'Jullie zijn wakker. Fluister, en tik op wie je verlinkt.', recherche: 'Jij bent wakker. Vul één naam in.', advocaat: 'Jij bent wakker. Wie verdedig je vannacht?' }[v.wakker.stap] : 'Vang het geld in je droom'; }
     if (f === 'ochtend') { const o = v.ochtend; t = 'Ochtend'; u = s.o === 0 ? 'Is er vannacht iemand verlinkt?' : o.wie ? `${naam(o.wie)} is verlinkt bij de politie` : o.gered ? 'Niemand naar de gevangenis' : 'Niemand is verlinkt'; }
     if (f === 'verhoor') { t = 'Verhoor'; u = st ? `${v.gestemd.length} van de ${vr} hebben gestemd` : ik?.staat !== 'vrij' ? 'Je kijkt mee' : ik.stem ? 'Je stem is binnen' : 'Praat, en tik op wie weg moet'; }
     if (f === 'herstem') { t = 'Herstemmen'; u = 'Kies tussen ' + v.kandidaten.map(naam).join(' en '); }
@@ -158,7 +211,7 @@ function maakToneel(root, opts = {}) {
   const splits = v => st && v.fase === 'nacht' && !v.inslaap && !v.nep && ['recherche', 'advocaat'].includes(v.stap);   // links de speler, rechts wat hij doet
   function laag(v, s) {
     const f = v.fase; let h = '', k = f + v.seq + (s.lk ?? s.k); const kreet = (a, b = '', kl = '') => `<div class="uitroep ${kl}">${b ? `<span>${b}</span>` : ''}<b class="kreet">${a}</b></div>`;
-    if (f === 'intro') { if (s.scene === 'c') { const p = v.spelers[s.mug]; h = p ? `<div class="mugbord" style="--k:${p.kleur}"><span>Verdachte ${s.mug + 1}</span><b>${esc(p.naam)}</b></div>` : ''; } if (s.scene === 'd') { h = `<div class="filmlogo"><i></i><img src="logo-rand.webp" alt="De Snitch"></div>`; k = 'logo' + v.intro.van; } if (!st) { h = s.scene === 'd' || s.scene === 'c' ? h : `<div class="filmlogo"><i></i><img src="logo-rand.webp" alt="De Snitch"></div>`; k = s.scene === 'c' ? k : 'logo'; } if (st && 'abf'.includes(s.scene)) k = 'film'; }
+    if (f === 'intro') { if (s.scene === 'c') { const p = v.spelers[s.mug]; h = p ? `<div class="mugbord" style="--k:${p.kleur}"><span>Verdachte ${s.mug + 1}</span><b>${esc(p.naam)}</b></div>` : ''; } if (s.scene === 'd') { h = `<div class="filmlogo"><i></i><img src="logo-rand.webp" alt="De Snitch"></div>`; k = 'logo' + v.intro.van; } if (!st && !D3) { h = s.scene === 'd' || s.scene === 'c' ? h : `<div class="filmlogo"><i></i><img src="logo-rand.webp" alt="De Snitch"></div>`; k = s.scene === 'c' ? k : 'logo'; } if ((st || D3) && 'abf'.includes(s.scene)) k = 'film'; }
     if (splits(v)) { h = `<div class="zij ${v.stap}">${v.stap === 'recherche' ? LAPTOP : BUREAU}</div>`; k = 'zij' + v.stap + v.nacht; }
     if (f === 'nacht' && v.inslaap) h = kreet('Nacht ' + v.nacht, '', 'nacht');
     if (f === 'ochtend') { const o = v.ochtend; if (s.o === 0) h = kreet('Goedemorgen', '', 'dag'); if (s.o === 1 && o.wie && s.dicht) { h = `<div class="uitroep onder"><span class="stempel">Verlinkt</span></div>`; k += 'd'; } if (s.o === 1 && !o.wie && o.gered) h = `<div class="uitroep onder laat"><span class="stempel goed">Vrijgesproken</span></div>`; if (s.o === 1 && !o.wie && !o.gered) h = kreet('Rustige nacht'); }
@@ -171,14 +224,15 @@ function maakToneel(root, opts = {}) {
 
   /* ---------- het paneel van een speler ---------- */
   function paneel(v, s) {
-    if (st) return; const ik = v.ik, f = v.fase; const wacht = `<div class="blok wacht"><img src="logo-rand.webp" alt="De Snitch"><h2>${esc(opts.wachtTekst?.() || 'Even geduld…')}</h2><p>Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p></div>`; if (!ik || f === 'lobby') return vul(E.paneel, wacht);
+    if (st) return; const ik = v.ik, f = v.fase; const wacht = `<div class="blok wacht"><img src="logo-rand.webp" alt="De Snitch"><h2>${esc(opts.wachtTekst?.() || 'Even geduld…')}</h2><p>Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p>${opts.animatie ? `<button type="button" class="anim" data-anim>${D3 ? 'Hapert het? Zet de animaties uit' : 'Zet de animaties aan'}</button>` : ''}</div>`; if (!ik || f === 'lobby') return vul(E.paneel, wacht);
     const R = ROLINFO[ik.rol], w = v.wakker, mat = (ik.maten || []).map(naam), kz = U.kies ? esc(naam(U.kies)) : '', knop = (a, t, uit) => `<button type="button" class="knop" data-a="${a}" ${uit ? 'disabled' : ''}>${t}</button>`, blok = (t, p = '', k = '') => `<div class="blok ${k}"><h2>${t}</h2>${p ? `<p>${p}</p>` : ''}</div>`; let h = '';
-    const strip = f === 'intro' || f === 'rol' ? '' : `<div class="mijnrol" data-rol="${ik.rol}"><img src="plaatjes/rol_${ik.rol}.webp" alt=""><span>Jouw rol<b>${R.naam}</b></span>${mat.length ? `<em>Mede-snitch: ${mat.map(esc).join(', ')}</em>` : ''}</div>`;
-    if (f === 'intro') h = blok('De overval', 'Zo meteen krijg je je rol te zien. Zorg dat niemand meekijkt.');
-    else if (f === 'rol') h = `<div class="rolkaart" data-rol="${ik.rol}"><img src="plaatjes/rol_${ik.rol}.webp" alt=""><div><h2>${R.naam}</h2><p>${R.tekst}</p>${mat.length ? `<p class="maat">Je mede-${mat.length === 1 ? 'snitch is' : 'snitches zijn'} ${mat.map(esc).join(', ')}.</p>` : ''}</div></div>${v.klaar.includes(ik.id) ? '<p class="ok">Begrepen. We wachten op de anderen.</p>' : knop('gezien', 'Ik begrijp mijn rol')}`;
+    const strip = f === 'intro' || f === 'rol' || droomt(v) ? '' : `<div class="mijnrol" data-rol="${ik.rol}"><img src="plaatjes/rol_${ik.rol}.webp" alt=""><span>Jouw rol<b>${R.naam}</b></span>${mat.length ? `<em>Mede-snitch: ${mat.map(esc).join(', ')}</em>` : ''}</div>`;
+    if (f === 'intro' && D3) h = ''; else if (f === 'intro') h = blok('De overval', 'Zo meteen krijg je je rol te zien. Zorg dat niemand meekijkt.');
+    else if (f === 'rol') h = `<div class="rolkaart${v.klaar.includes(ik.id) ? ' al' : ''}" data-rol="${ik.rol}"><img src="plaatjes/rol_${ik.rol}.webp" alt=""><div><h2>${R.naam}</h2><p>${R.tekst}</p>${mat.length ? `<p class="maat">Je mede-${mat.length === 1 ? 'snitch is' : 'snitches zijn'} ${mat.map(esc).join(', ')}.</p>` : ''}</div></div>${v.klaar.includes(ik.id) ? '<p class="ok">Begrepen. We wachten op de anderen.</p>' : knop('gezien', 'Ik begrijp mijn rol')}`;
+    else if (droomt(v)) h = blok(ik.staat === 'vrij' ? 'Je droomt' : ik.staat === 'cel' ? 'Dromen in de cel' : 'Droom lekker door', 'Schuif met je vinger over het scherm en vang al het geld met je mand.', 'droomt');
     else if (ik.staat === 'weg' && f !== 'einde') h = blok('Je bent weggegumd', 'Je doet niet meer mee en krijgt geen geld. Je kunt nog wel meekijken. Je microfoon staat uit.'); else if (ik.staat === 'cel' && f !== 'einde') h = blok('Je zit achter de tralies', 'Je bent verlinkt bij de politie. Je microfoon staat uit en je kunt niet meer stemmen. Je kijkt mee tot het einde.');
     else if (f === 'nacht') {
-      if (v.inslaap) h = blok('Ogen dicht', 'Iedereen gaat slapen.'); else if (!w) h = `<div class="blok slaap"><i>Z<b>z</b><u>z</u></i><h2>Je slaapt</h2><p>Je hoort en ziet nu niemand. Wacht tot het ochtend is.</p></div>`;
+      if (v.inslaap) h = blok('Ogen dicht', 'Iedereen gaat slapen. Houd je vinger klaar: in je droom regent het geld.');
       else if (w.stap === 'snitch') { const mijn = w.keus[ik.id], alle = [ik.id, ...(ik.maten || []).filter(i => sp(i)?.staat === 'vrij')], eens = mijn && alle.every(i => w.keus[i] === mijn); h = blok(eens ? 'Verstuurd naar de politie' : alle.length > 1 ? 'Wie verlinken jullie?' : 'Wie verlink je?', eens ? `${esc(naam(mijn))} wordt vannacht verlinkt.` : alle.length > 1 ? 'Fluister met elkaar en tik op een boef. Jullie moeten het eens zijn, anders wint de meerderheid.' : 'Tik op een boef.') + `<ul class="keuzes">${alle.map(i => `<li><b style="--k:${sp(i).kleur}">${i === ik.id ? 'Jij' : esc(naam(i))}</b>${w.keus[i] ? esc(naam(w.keus[i])) : '…'}</li>`).join('')}</ul>`; }
       else if (w.stap === 'recherche') h = w.check ? '<div class="scherm"><canvas></canvas></div>' : `<div class="scherm kiezen"><div class="sbalk"><b>Snorpol</b><span>Nacht ${v.nacht}</span></div><div class="gezichten" style="--k:${w.doelen.length > 8 ? 4 : 4}">${w.doelen.map(d => `<button type="button" data-kies="${d}" aria-pressed="${U.kies === d}"><img src="${PORTRET(d)}" alt="" style="background:${sp(d).kleur}"><span>${esc(naam(d))}</span></button>`).join('')}</div><p class="prompt">&gt; ${U.kies ? `<b>${kz}</b>` : 'Wie is de verdachte?'}<i></i></p>${(ik.log || []).length ? `<p class="log">${ik.log.slice(-3).map(l => `<span class="${l.snitch ? 'g' : 'r'}">${esc(naam(l.doel))}: ${l.snitch ? 'snitch' : 'geen snitch'}</span>`).join('')}</p>` : ''}</div>${knop('check', U.kies ? 'Zoek ' + kz + ' op' : 'Kies eerst een gezicht', !U.kies)}`;
       else h = `<div class="dos">${BUREAU}</div>` + (w.red ? `<p class="uitleg">Wordt ${esc(naam(w.red))} vannacht verlinkt, dan is hij vrijgesproken.</p>` : `<p class="uitleg">${U.kies ? `Je kiest ${kz}.` : 'Tik op wie je verdedigt. Jezelf mag ook.'}${w.verboden ? ` ${esc(naam(w.verboden))} mag niet, die had je vorige nacht.` : ''}</p>${knop('red', U.kies ? 'Verdedig ' + kz : 'Tik op een speler', !U.kies)}`);
@@ -189,10 +243,11 @@ function maakToneel(root, opts = {}) {
     else if (f === 'sps') { const x = v.sps, mee = x.wie.includes(ik.id); h = mee && !x.uit ? (ik.sps ? `<div class="blok"><h2>Je koos ${ik.sps}</h2><span class="reus">${HAND(ik.sps)}</span><p>Even wachten op de ander…</p></div>` : `<div class="blok"><h2>Kies snel!</h2><div class="handen">${SPS.map(q => `<button type="button" data-sps="${q}">${HAND(q)}<span>${q}</span></button>`).join('')}</div></div>`) : blok('Steen, papier, schaar', mee ? 'Daar gaan we…' : x.wie.map(naam).map(esc).join(' tegen ') + '. Wie verliest, wordt weggegumd.'); }
     else if (f === 'gum') h = blok(v.weg.id === ik.id ? 'Je wordt weggegumd' : esc(naam(v.weg.id)) + ' wordt weggegumd', v.weg.snitch === null ? 'Was het een snitch?' : v.weg.snitch ? 'Het was een snitch!' : 'Het was geen snitch…');
     else if (f === 'einde') { const win = v.winnaars.includes(ik.id); h = blok(win ? 'Je hebt gewonnen!' : v.winnaar === 'snitches' ? 'De snitches zijn ermee vandoor' : 'De boeven hebben gewonnen', win ? `Jouw deel van de buit: ${eur(v.deel)}` : ik.staat === 'vrij' ? 'Jij krijgt deze keer niets.' : 'Alleen wie overblijft, deelt in de buit.', win ? 'win' : ''); }
+    if (droom.d.geld && ik.staat === 'vrij' && f === 'ochtend' && s.o !== 1) h += `<p class="ok">In je droom ving je ${eur(droom.d.geld)}.</p>`; if (droom.d.totaal && f === 'einde') h += `<p class="ok">In je dromen ving je samen ${eur(droom.d.totaal)}.</p>`;
     vul(E.paneel, strip + h); if (f === 'nacht' && w?.stap === 'recherche' && w.check) politie($('.scherm', E.paneel), v, w.check, (ik.log || []).slice(0, -1)); if (f === 'nacht' && w?.stap === 'advocaat') bureau(E.paneel, v, w.red ?? null, w.red == null ? w.verboden : null);
   }
   root.addEventListener('click', e => {
-    const b = e.target.closest('button,[data-id]'); if (!b || !V) return; if (st) { if (b.dataset.id !== undefined) opts.klik?.(+b.dataset.id); return; } const w = V.wakker;
+    const b = e.target.closest('button,[data-id]'); if (!b || !V) return; if (b.dataset.anim !== undefined) return opts.animatie?.(!D3); if (st) { if (b.dataset.id !== undefined) opts.klik?.(+b.dataset.id); return; } const w = V.wakker;
     if (b.dataset.a === 'gezien') return doe({ t: 'gezien' }); if (b.dataset.sps) return doe({ t: 'sps', k: b.dataset.sps }); if (b.dataset.kies) { U.kies = +b.dataset.kies; return teken(); } if (b.dataset.a && U.kies) { doe({ t: b.dataset.a, doel: U.kies }); if (b.dataset.a === 'stem') K.snd('stem'); return; }
     if (b.classList.contains('tegel') && b.classList.contains('kan')) { const id = +b.dataset.id; if (w?.stap === 'snitch') return doe({ t: 'snitch', doel: id }); U.kies = U.kies === id ? null : id; teken(); }
   });
@@ -221,16 +276,24 @@ function maakToneel(root, opts = {}) {
   function zicht(v, s) { if (v.fase !== 'ochtend' || !v.ochtend.wie || s.dicht) return v; const w = v.ochtend.wie; return { ...v, spelers: v.spelers.map(p => p.id === w ? { ...p, staat: 'vrij' } : p), ik: v.ik?.id === w ? { ...v.ik, staat: 'vrij' } : v.ik }; }
   function teken() {
     if (!V) return; const s = stad = stadium(V), v = Z = zicht(V, s), f = v.fase, uk = [f, v.seq, v.wakker?.stap].join(); if (uk !== uKey) { uKey = uk; U = {}; }
-    root.dataset.fase = f; root.dataset.sfeer = f === 'nacht' ? 'nacht' : 'dag'; root.dataset.stap = st ? v.stap || '' : v.wakker?.stap || (f === 'nacht' && !v.inslaap ? 'slaap' : ''); root.classList.toggle('pauze', !!v.pauze); root.classList.toggle('splits', splits(v)); root.classList.toggle('zondernaam', !stand.namen);
-    tegels(v); D3?.toon(v, s); leg(v, s); merken(v, s); kop(v, s); klok(v); laag(v, s); paneel(v, s); klank(v, s);
+    root.dataset.fase = f; root.dataset.scene = s.scene || ''; root.dataset.sfeer = f === 'nacht' ? 'nacht' : 'dag'; root.dataset.stap = st ? v.stap || '' : v.wakker?.stap || (f === 'nacht' && !v.inslaap ? 'slaap' : ''); root.classList.toggle('pauze', !!v.pauze); root.classList.toggle('splits', splits(v)); root.classList.toggle('zondernaam', !stand.namen);
+    if (!st) { const dr = droomt(v); root.classList.toggle('met3d', !!D3 || dr); if (dr && !D3 && !platT) { platT = 1; requestAnimationFrame(n => { platT = 0; plat(n); }); } if (f === 'rol' || f === 'intro') droom.opnieuw(); }
+    tegels(v); if (!st) leg(v, s); D3?.toon(st ? v : sceneV(v), s); leg(v, s); merken(v, s); kop(v, s); klok(v); laag(v, s); paneel(v, s); klank(v, s);
   }
   setInterval(() => { if (!V || document.hidden && !st) return; const k = stadium(V).k; if (k !== stad.k) teken(); else klok(V); if (st || V.fase === 'verhoor') klank(V, stad); }, 60);
   maten();
   return {
     toon(v) { V = v; off = st ? 0 : (v.nu ?? Date.now()) - Date.now(); teken(); }, wis() { V = Z = null; tegelKey = ''; E.veld.replaceChildren(); root.dataset.fase = ''; K.muziek(null); },
     praat(l) { praat = new Set(l); D3?.praat(l); if (V) for (const e of E.veld.children) e.classList.toggle('praat', praat.has(+e.dataset.id)); },
-    /* de 3D-studio laden, alleen bij de host */
-    async laad(voortgang) { const { default: Studio } = await import('./basis/studio.js?v=40'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
+    /* de 3D-studio laden bij de host, in volle kwaliteit */
+    async laad(voortgang) { globalThis.SNITCH_MODEL ||= await import('./basis/modellen.js?v=41'); const { default: Studio } = await import('./basis/studio.js?v=41'); const d = new Studio($('.drie', root), $('.huds', root), { nu }); await d.warm(voortgang); D3 = d; maten(); d.start(); if (V) teken(); },
+    /* 3D bij een speler: de lichte stand. opStop wordt aangeroepen als het toestel het niet aankan */
+    async laadLicht(opStop) {
+      if (D3) return; globalThis.SNITCH_MODEL ||= await import('./basis/modellen_licht.js?v=41'); const { default: Studio } = await import('./basis/studio.js?v=41'); if (D3) return;
+      let c = $('.drie', root); if (c._op) { const n = document.createElement('canvas'); n.className = 'drie'; c.replaceWith(n); c = n; } c._op = 1; $('.huds', root).replaceChildren(); const d = new Studio(c, $('.huds', root), { nu, licht: true, spel: droom, opTraag: () => opStop?.('traag') });
+      c.addEventListener('webglcontextlost', () => { if (D3 === d) opStop?.('weg'); }); d.scene('kamer'); d.naBeeld = wijzers; D3 = d; root.classList.add('met3d'); legKey = ''; d.maat(320, 240); maten(); d.start(); if (V) teken(); d.klaarzetten();
+    },
+    stop3D() { if (!D3 || st) return; const d = D3; D3 = null; d.stop(); dP.replaceChildren(); root.classList.remove('met3d'); E.laag.style.cssText = ''; $('.wijs', root).replaceChildren(); legKey = ''; E.paneel._k = E.laag._k = null; if (V) teken(); },
     zetStand(n) { stand = { ...stand, ...n }; legKey = ''; if (V) teken(); }, effect(n) { D3?.effect(n); }, teken, maten, get V() { return V; }, get stad() { return stad; }, get d3() { return D3; }, veld: E.veld
   };
 }

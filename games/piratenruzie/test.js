@@ -1,5 +1,5 @@
 // Het scherm van een testspeler, in een los venster. Praat met het venster van Nabil via BroadcastChannel, zonder camera en zonder inloggen.
-import { maakScherm } from './scherm.js?v=40';
+import { maakScherm } from './scherm.js?v=41';
 export default function (plek) {
   const k = new BroadcastChannel('piratenruzie-test'), stuur = m => k.postMessage({ ...m, naar: 'host', plek }), root = document.getElementById('speel');
   document.getElementById('open').hidden = true; root.hidden = false; document.body.classList.add('opTelefoon'); document.title = `Testspeler ${plek + 1} – Piratenruzie`;

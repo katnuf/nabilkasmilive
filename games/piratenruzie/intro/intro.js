@@ -1,10 +1,10 @@
 // De intro van het hele spel, ruim 6 tellen: de boten stormen binnen, elk team stelt zich voor met zijn eigen camera's, en dan de titel.
-import { Wereld, V3, tijd, klem, lerp, zacht, uitrol, rnd } from '../basis/wereld.js?v=40';
-import { Dek } from '../basis/dek.js?v=40';
-import { begin } from '../basis/ploeg.js?v=40';
-import { plaatjes } from '../basis/plaatjes.js?v=40';
-import * as G from '../basis/geluid.js?v=40';
-import { cameras } from '../basis/camera.js?v=40';
+import { Wereld, V3, tijd, klem, lerp, zacht, uitrol, rnd } from '../basis/wereld.js?v=41';
+import { Dek } from '../basis/dek.js?v=41';
+import { begin } from '../basis/ploeg.js?v=41';
+import { plaatjes } from '../basis/plaatjes.js?v=41';
+import * as G from '../basis/geluid.js?v=41';
+import { cameras } from '../basis/camera.js?v=41';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body, EIND = 6.3;
 const w = new Wereld($('#doek')), boten = [new Dek(w, 'k', 1, 0), new Dek(w, 'b', -1, 1)]; w.omgeving(); const P = plaatjes(w); cameras.plaatjes(P);

@@ -1,7 +1,7 @@
 // DE CAMERA'S: vijf vakken (host en vier spelers) onder in beeld, in elke ronde hetzelfde.
 // Dit bestand start vanzelf, want ploeg.js laadt het. Een ronde hoeft alleen te zeggen wie wat doet:
 //
-//   import { cameras } from '../basis/camera.js?v=40';
+//   import { cameras } from '../basis/camera.js?v=41';
 //   cameras.namen(['Anas', 'Issam', 'Nabil', 'Dim'], 'nabilkasmilive');     // namen in de vakken; de host is standaard Nabil, met zijn Twitch-tag
 //   cameras.rollen({ 0: 'Omschrijft', 1: 'Raadt' });              // deze spelers worden groot, met dit woordje erbij; {} = niemand
 //   cameras.rollen({ 0: 'Beeldt uit', 1: 'Raadt' }, 0);           // tweede getal: deze speler wordt extra groot (samen met een hogere balk)
@@ -56,4 +56,4 @@ addEventListener('piratenruzie:plaatjes', e => cameras.plaatjes(e.detail));
 hostnaam();
 { const g = globalThis.PIRATENRUZIE; if (g?.namen) cameras.namen(g.namen.map(String), g.host); RIJ.forEach(label); }
 
-const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('camera.css?v=40', import.meta.url).href; css.onload = () => { if (!balk.classList.contains('los') && html.dataset.cams !== 'nooit') { html.append(balk); html.classList.add('metcams'); } }; document.head.append(css);
+const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('camera.css?v=41', import.meta.url).href; css.onload = () => { if (!balk.classList.contains('los') && html.dataset.cams !== 'nooit') { html.append(balk); html.classList.add('metcams'); } }; document.head.append(css);

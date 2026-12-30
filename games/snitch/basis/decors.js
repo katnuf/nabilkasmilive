@@ -1,6 +1,6 @@
 // De plekken: de straat voor de bank, het hol en de line-up. Elke plek is een groep met eigen licht en lucht.
-import * as T from './three.js?v=40';
-import { V3, deel, geo, verf, veel, vlak, info, tijd, klem, lerp, rnd, rand, matVerf } from './kern.js?v=40';
+import * as T from './three.js?v=41';
+import { V3, deel, geo, verf, veel, vlak, info, tijd, klem, lerp, rnd, rand, matVerf } from './kern.js?v=41';
 export const LUCHT = { boven: '#0b1c4e', midden: '#2c4fa6', onder: '#ff7f3a' };
 /* nachtlucht: donkerblauw boven, oranje gloed van de stad onderaan, sterren en een grote maan */
 export function lucht(ouder, { maan = [-.3, .3, -1], groot = .115, zak = 0 } = {}) {
@@ -59,7 +59,7 @@ export class Hol extends Plek {
     this.deur = deel('deur', g); this.deur.position.set(8.4, 0, 1.2); this.deur.rotation.y = -Math.PI / 2; const kl = deel('kluis', g); kl.position.set(-7.1, 0, -3.9); kl.rotation.y = .35; const ra = deel('radio', g); ra.position.set(-7.1, 1.97, -3.9); ra.rotation.y = .4;
     const pl = deel('plank', g); pl.position.set(.2, 3.35, -4.95); veel('goud', [[-.9, 3.48, -4.6, .1], [-.35, 3.48, -4.6, -.1], [-.62, 3.62, -4.6, 0]], g); veel('stapel', [[.5, 3.41, -4.6, .2], [1.1, 3.41, -4.6, -.2]], g);
     veel('zak', [[7.2, 0, -3.8, .3, 1.35], [6.1, 0, -4.2, -.4, 1.1], [7.6, 0, -2.6, 1, 1.1], [-7.5, 0, -1.9, .6, 1.25], [-7.7, 0, -.7, 1.4, 1]], g); veel('krat', [[5.0, 0, -4.35, .1, 1.1], [-5.5, 0, -4.4, -.15, 1.15], [-5.45, .66, -4.4, .25, .95]], g);
-    this.tafel = deel('tafel', g); this.tafel.position.set(0, 0, .5); this.berg = deel('berg', g); this.berg.position.set(0, 1.19, .5); veel('goud', [[-1.95, 1.25, .75, .5], [1.9, 1.25, .2, -.4], [2.15, 1.25, .55, .3]], g);
+    this.tafel = deel('tafel', g); this.tafel.position.set(0, 0, .5); this.berg = deel('berg', g); this.berg.position.set(0, 1.19, .5); const tg = veel('goud', [[-1.95, 1.25, .75, .5], [1.9, 1.25, .2, -.4], [2.15, 1.25, .55, .3]], g); this.tafelspul = [this.tafel, this.berg, tg];
     const los = []; for (let i = 0; i < 26; i++) los.push([rnd(-6.5, 6.5), .045 + rnd(.02), rnd(-2.5, 4.4), rnd(6.28), rnd(.8, 1.05)]); veel('biljet', los, g, verf({ side: T.DoubleSide }), false);
     this.lamp = new T.Group(); this.lamp.position.set(0, 9.6, .5); g.add(this.lamp); this.lampstof = verf({ gloed: 2.2 }); const l = deel('lamp', this.lamp, this.lampstof, false); l.position.y = -3.6; this.kegel = kegel(this.lamp, .9, 4.6, 5, '#ffb870', .22); this.kegel.position.y = -3.55;
     this.licht = new T.SpotLight('#ffd3a0', 150, 16, 1.12, .55, 1.25); this.licht.position.set(0, 7.4, 1.6); this.licht.target.position.set(0, 0, .4); this.licht.castShadow = true; this.licht.shadow.mapSize.set(2048, 2048); this.licht.shadow.bias = -.0004; this.licht.shadow.normalBias = .03; this.licht.shadow.radius = 4; g.add(this.licht, this.licht.target);

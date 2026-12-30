@@ -8,11 +8,16 @@ export default function (spel) {
   const vertel = k => { try { parent.spelKlaar(k); } catch { } };
   KLANK.alsTelefoon(); MZ.eigen = el('vIk'); MZ.bron = el('moz');
   const toneel = maakToneel(el('toneelS'), {
-    soort: 'speler', geluid: true, doe: a => send({ t: 'doe', a }), wachtTekst: () => wachtTekst,
+    soort: 'speler', geluid: true, animatie: aan => aan ? animaties(true) : animatiesUit('zelf'), doe: a => send({ t: 'doe', a }), wachtTekst: () => wachtTekst,
     cam: id => `<canvas data-mz="${id}"></canvas>`,
     status: id => { const p = V?.spelers.find(q => q.id === id); return !p ? '' : p.dicht ? 'Even verborgen' : p.los && id !== (V.ik?.id || V.stoel) ? 'Even weg…' : p.camUit ? 'Camera uit' : ''; },
     stil: id => id ? !!V?.spelers.find(q => q.id === id)?.stil : !!V?.nabilStil
   });
+  // De animaties draaien op het toestel van de speler zelf. Viel de pagina de vorige keer om terwijl ze liepen, of heb je ze uitgezet, dan blijven ze uit.
+  const S3 = 'snitch.3d', merk3 = w => { try { sessionStorage.setItem(S3, w); } catch { } }; let was3 = null; try { was3 = sessionStorage.getItem(S3); } catch { }
+  async function animaties(zelf) { if (!zelf && (was3 === 'bezig' || was3 === 'uit')) { merk3('uit'); return; } merk3('bezig'); try { await toneel.laadLicht(animatiesUit); toneel.teken(); } catch (e) { console.warn('3D:', e); merk3('uit'); if (zelf) meld('De animaties werken niet op dit toestel. Het spel zelf wel.'); } }
+  function animatiesUit(reden) { merk3('uit'); toneel.stop3D(); toneel.teken(); if (reden !== 'zelf') meld('De animaties zijn uitgezet, je toestel heeft het zwaar. Het spel gaat gewoon door.'); }
+  const slaap3 = weg => { try { const s = sessionStorage.getItem(S3); if (toneel.d3 && s !== 'uit') merk3(weg ? 'ok' : 'bezig'); } catch { } }; addEventListener('pagehide', () => slaap3(true)); document.addEventListener('visibilitychange', () => slaap3(document.visibilityState === 'hidden'));
   // De camera's bijtekenen uit het verzamelbeeld. Wie slaapt, ziet alleen zichzelf: dan hoeft het maar af en toe.
   let laatstB = 0; const beeldje = () => { const t = performance.now(), traag = V?.fase === 'nacht' && !V.wakker; if (el('speel').hidden || document.hidden || t - laatstB < (traag ? 110 : 55)) return; laatstB = t; tekenMoz(); };
   if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) { const f = () => { beeldje(); MZ.bron.requestVideoFrameCallback(f); }; MZ.bron.requestVideoFrameCallback(f); }
@@ -24,7 +29,7 @@ export default function (spel) {
     el('speel').hidden = false; toneel.toon(v); tekenMoz();
   }
   function wacht(t, klaar = true) { wachtTekst = t; if (klaar) { inSpel = false; vertel(true); V = null; toneel.wis(); toneel.toon({ fase: 'lobby', seq: 0, spelers: [], ik: null, nu: Date.now() }); } else if (V) toneel.teken(); }
-  el('laden').hidden = true; el('formS').hidden = false;
+  el('laden').hidden = true; el('formS').hidden = false; setTimeout(() => animaties(false), 200);
   document.querySelectorAll('[data-lobby]').forEach(b => { b.onclick = () => { try { parent.naarLobby(); } catch { } }; });
 
   // Alleen Nabil kan de stand schrijven, dus dit adres is echt van hem.

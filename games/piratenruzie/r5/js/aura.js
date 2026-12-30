@@ -1,6 +1,6 @@
 // De aura: gloed, vlammen, stralen en glinsteringen om een duo, plus wat er gebeurt als de aura weg is.
-import * as T from '../../basis/three.js?v=40';
-import { V3, deel, geo, matVerf, tijd, klem, lerp, zacht, uitrol, rnd } from '../../basis/wereld.js?v=40';
+import * as T from '../../basis/three.js?v=41';
+import { V3, deel, geo, matVerf, tijd, klem, lerp, zacht, uitrol, rnd } from '../../basis/wereld.js?v=41';
 
 // Hoe hoger het bod, hoe meer aura (0 tot 1).
 export const niveau = bod => bod ? klem(.24 + .76 * (1 - Math.exp(-(bod - 1) / 13))) : 0;

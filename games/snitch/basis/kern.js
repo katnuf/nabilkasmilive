@@ -1,6 +1,7 @@
 // De kern: rekenhulpjes, 3D-modellen, verf, beeld met gloed, en alles wat rondvliegt.
-import * as T from './three.js?v=40';
-import { lijst, data } from './modellen.js?v=40';
+import * as T from './three.js?v=41';
+/* De modellen staan al klaar voordat dit bestand laadt: modellen.js bij de host, modellen_licht.js bij een speler. */
+const { lijst, data } = globalThis.SNITCH_MODEL;
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -14,7 +15,7 @@ export const tijd = { nu: 0 };
 
 /* ---------- modellen uit Blender ---------- */
 const geos = {}, uit = {};
-/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=40'; erbij(lijst, data); */
+/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=41'; erbij(lijst, data); */
 export function erbij(l, d) { const bin = Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer; for (const n in l) { uit[n] = bin; lijst[n] = l[n]; } }
 erbij(lijst, data);
 export const info = n => lijst[n];
@@ -57,12 +58,13 @@ export function vlak(b, h, mat) { return new T.Mesh(new T.PlaneGeometry(b, h), m
 
 /* ---------- het podium: tekenen met gloed ---------- */
 export class Podium {
-  constructor(canvas, { gloed = .55 } = {}) {
-    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; this.pr = Math.min(devicePixelRatio || 1, 1.75);
+  /* licht = de zuinige stand voor het scherm van een speler: geen gloed, geen schaduwberekening (wel een vlek onder elk figuur) */
+  constructor(canvas, { gloed = .55, licht = false } = {}) {
+    this.licht = licht; const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: licht ? 'default' : 'high-performance' });
+    r.shadowMap.enabled = !licht; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; this.pr = Math.min(devicePixelRatio || 1, 1.75);
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(32, 1.78, .3, 400); this.schok = 0;
-    this.cmp = new T.EffectComposer(r, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 })); this.pas = new T.RenderPass(this.scene, this.cam); this.cmp.addPass(this.pas);
-    this.gloed = new T.UnrealBloomPass(new T.Vector2(4, 4), gloed, .55, 1.18); this.cmp.addPass(this.gloed);
+    this.cmp = new T.EffectComposer(r, new T.WebGLRenderTarget(4, 4, licht ? { type: T.UnsignedByteType, colorSpace: T.SRGBColorSpace, samples: 4 } : { type: T.HalfFloatType, samples: 4 })); if (licht) this.cmp.renderTarget2.samples = 0; this.pas = new T.RenderPass(this.scene, this.cam); this.cmp.addPass(this.pas);
+    if (!licht) { this.gloed = new T.UnrealBloomPass(new T.Vector2(4, 4), gloed, .55, 1.18); this.cmp.addPass(this.gloed); }
     this.eind = new T.ShaderPass({
       uniforms: { tDiffuse: { value: null }, t: { value: 0 }, vig: { value: .5 }, dicht: { value: 1 }, flits: { value: 0 }, iris: { value: new T.Vector3(.5, .5, 2) }, vorm: { value: 1.78 } },
       vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -76,7 +78,8 @@ export class Podium {
     const p = new T.PMREMGenerator(this.r), s = new T.Scene(), b = (k, x, y, z, w, h, st) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k).multiplyScalar(st), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
     s.background = new T.Color('#1b2c5c'); b('#ff8a3c', 9, 3, 3, 7, 9, 3); b('#5b9dff', -9, 3, 3, 7, 9, 2.6); b('#fff0d8', 1, 9, 5, 9, 5, 2.6); b('#ffffff', -2, 4, 11, 3, 2, 3); this.scene.environment = p.fromScene(s, .03).texture; p.dispose();
   }
-  maat(w, h) { this.w = w; this.h = h; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cmp.setPixelRatio(this.pr); this.cmp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.eind.uniforms.vorm.value = w / h; }
+  /* top = deel van het beeld bovenaan dat vrij moet blijven voor de titel (alleen bij een speler): de scène zakt dan mee naar beneden */
+  maat(w, h, top = this.top || 0) { this.w = w; this.h = h; this.top = top; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cmp.setPixelRatio(this.pr); this.cmp.setSize(w, h); const v = h * (1 - top); this.cam.aspect = w / v; if (top) this.cam.setViewOffset(w, v, 0, v - h, w, h); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.eind.uniforms.vorm.value = w / h; }
   kijk(van, naar, fov) { this.cam.position.copy(van); this.cam.lookAt(naar); if (fov && fov !== this.cam.fov) { this.cam.fov = fov; this.cam.updateProjectionMatrix(); } }
   naarScherm(v) { const p = v.clone().project(this.cam); return { x: (p.x * .5 + .5) * this.w, y: (-p.y * .5 + .5) * this.h, z: p.z }; }
   teken(dt) {

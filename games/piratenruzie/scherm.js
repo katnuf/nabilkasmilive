@@ -12,7 +12,7 @@
 //   beeld                laat het spel zelf zien, precies zoals op de stream (beeld.js); film = een filmpje: het spel op volle breedte, zonder tekst eronder
 //   zelf = je eigen camera groot; stil = je mic staat uit; fel, feest = kleur
 // Los daarvan: roep(tekst, mis) laat een kreet over de camera's heen springen, zoals op de stream.
-import { $, $$, maak, klem, TEAM } from './gedeeld.js?v=40';
+import { $, $$, maak, klem, TEAM } from './gedeeld.js?v=41';
 
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/><path d="M3 3 21 21" stroke="#e0352b" stroke-width="4"/></svg>';
 const WIEL = () => `<svg viewBox="-54 -54 108 108" aria-hidden="true"><circle r="34" fill="none" stroke="#1d2150" stroke-width="15"/>${Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><rect x="-3.200" y="-34" width="6.400" height="28" rx="2" fill="#a9683a" stroke="#1d2150" stroke-width="1.600"/><rect x="-4" y="-50" width="8" height="16" rx="4" fill="${i ? '#c98a52' : '#ff7d1a'}" stroke="#1d2150" stroke-width="1.600"/></g>`).join('')}<circle r="34" fill="none" stroke="#a9683a" stroke-width="10"/><circle r="34" fill="none" stroke="#ffc53a" stroke-width="2.500"/><circle r="10" fill="#ffc53a" stroke="#1d2150" stroke-width="2"/></svg>`;

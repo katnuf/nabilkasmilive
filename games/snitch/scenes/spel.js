@@ -1,19 +1,19 @@
 // De scènes van het echte spel. Alles volgt uit v = spel.beeld() van regels.js: elke speler kan elke rol zijn.
-import * as T from '../basis/three.js?v=40';
-import { Ronde } from '../basis/ronde.js?v=40';
-import { Hol, Straat, Lineup, lucht, kegel, plas, auto } from '../basis/decors.js?v=40';
-import { V3, geo, deel, verf, matVerf, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=40';
-import { Figuur, CREW, ROLLEN } from '../basis/figuur.js?v=40';
-import { Zzz, Schermlicht } from './nacht.js?v=40';
+import * as T from '../basis/three.js?v=41';
+import { Ronde } from '../basis/ronde.js?v=41';
+import { Hol, Straat, Lineup, lucht, kegel, plas, auto } from '../basis/decors.js?v=41';
+import { V3, geo, deel, verf, matVerf, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=41';
+import { Figuur, CREW, ROLLEN } from '../basis/figuur.js?v=41';
+import { Zzz, Schermlicht } from './nacht.js?v=41';
 /* hoe lang de zoekactie op de laptop duurt, zie ZOEK in regels.js */
 const zoekUit = n => n * .09 + 4.48;
 export const uiterlijk = (id, kleur) => ({ ...CREW[(id - 1) % 12], ...(id > 12 ? { hoed: undefined, snor: ['krul', 'walrus', 'borstel', 'logo'][id % 4] } : {}), ...(kleur ? { kleur } : {}) });
 const vrij = v => v.spelers.filter(p => p.staat === 'vrij');
 const ring = (g, kleur) => { const m = new T.Mesh(new T.RingGeometry(.72, .92, 40), new T.MeshBasicMaterial({ color: kleur, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .06; m.renderOrder = 6; g.add(m); return m; };
 const straallicht = (g, kl, kr, van, naar, hoek = .5) => { const l = new T.SpotLight(kl, kr, 30, hoek, .6, 1.1); l.position.set(...van); l.target.position.set(...naar); g.add(l, l.target); return l; };
-const zon = (g, kl, kr, van, vak = 8) => { const z = new T.DirectionalLight(kl, kr); z.position.set(...van); z.castShadow = true; z.shadow.mapSize.set(2048, 2048); Object.assign(z.shadow.camera, { left: -vak, right: vak, top: vak, bottom: -vak, near: 1, far: 50 }); z.shadow.bias = -.0004; z.shadow.normalBias = .035; z.shadow.radius = 4; g.add(z, z.target); return z; };
+export const zon = (g, kl, kr, van, vak = 8) => { const z = new T.DirectionalLight(kl, kr); z.position.set(...van); z.castShadow = true; z.shadow.mapSize.set(2048, 2048); Object.assign(z.shadow.camera, { left: -vak, right: vak, top: vak, bottom: -vak, near: 1, far: 50 }); z.shadow.bias = -.0004; z.shadow.normalBias = .035; z.shadow.radius = 4; g.add(z, z.target); return z; };
 /* stralen zoals achter het logo */
-function stralen(g, z, a = '#1a3475', b = '#12265a') { const m = new T.Mesh(new T.PlaneGeometry(60, 34), new T.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: 0 }, a: { value: new T.Color(a) }, b: { value: new T.Color(b) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; uniform vec3 a,b; void main(){ float q=atan(u.y-1.,u.x)/6.2832*18.+t*.12; float s=smoothstep(.48,.5,abs(fract(q)-.5)*2.); s=step(.5,fract(q)); gl_FragColor=vec4(mix(a,b,s)*(1.15-.02*length(u)),1.); }' })); m.position.set(0, 3, z); g.add(m); return m; }
+export function stralen(g, z, a = '#1a3475', b = '#12265a') { const m = new T.Mesh(new T.PlaneGeometry(60, 34), new T.ShaderMaterial({ depthWrite: false, uniforms: { t: { value: 0 }, a: { value: new T.Color(a) }, b: { value: new T.Color(b) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float t; uniform vec3 a,b; void main(){ float q=atan(u.y-1.,u.x)/6.2832*18.+t*.12; float s=smoothstep(.48,.5,abs(fract(q)-.5)*2.); s=step(.5,fract(q)); gl_FragColor=vec4(mix(a,b,s)*(1.15-.02*length(u)),1.); }' })); m.position.set(0, 3, z); g.add(m); return m; }
 
 /* ---------- 1. de schuilplaats: lobby, rollen, nacht, verhoor, stemmen, uitslag ---------- */
 export class Kamer extends Ronde {
@@ -55,10 +55,20 @@ export class Kamer extends Ronde {
     // ringen op de grond: rood voor een doelwit of kandidaat, blauw voor wie verdedigd wordt
     const R = f === 'nacht' ? [...new Set([v.doel, ...(v.stap === 'snitch' ? Object.values(v.keus || {}) : [])].filter(Boolean))].map(i => [i, '#ff3b2c']).concat(v.red && v.stap === 'advocaat' ? [[v.red, '#4a8dff']] : []) : f === 'herstem' ? v.kandidaten.map(i => [i, '#ff5e14']) : f === 'uitslag' && this.s.klaar ? v.uitslag.top.map(i => [i, '#ff3b2c']) : [];
     this.ringen.forEach((r, i) => { const d = R[i], P = d && pos(d[0]); r.material.opacity = lerp(r.material.opacity, P ? .95 : 0, .15); if (P) { r.material.color.set(d[1]); r.position.set(P.x, P.y + .05, P.z); r.scale.setScalar(1 + .07 * Math.sin(tijd.nu * 6)); } });
+    if (this.p.licht) return this.kijkMee(dt, t, pos, sprekers);
     const sw = Math.sin(tijd.nu * .14), top = f === 'uitslag' && this.s.klaar && v.uitslag.top.length === 1 && pos(v.uitslag.top[0]), z = this.zoom = lerp(this.zoom || 0, top ? 1 : 0, 1 - Math.exp(-2 * dt)); if (top) this.zx = top.x; const x = (this.zx || 0) * z;
     // de rechercheur en de advocaat van dichtbij, links in beeld. Rechts staat zijn laptop of zijn dossier.
     const w = f === 'nacht' && !v.nep && !v.inslaap && v.stap !== 'snitch' && pos(v.wakker?.[0]), o = this.op = lerp(this.op || 0, w ? 1 : 0, 1 - Math.exp(-3.2 * dt)); if (w) this.wx = [w.x, w.y, w.z]; const [wx, wy, wz] = this.wx || [0, 0, 0], O = zacht(o), van = [sw * 1.3 * (1 - z) + x * .8, lerp(3.7, 3, z), lerp(14.6, 10.5, z)], naar = [sw * .3 * (1 - z) + x, lerp(2.35, 1.9, z), -.6];
     this.camera(0, [[0, van.map((a, i) => lerp(a, [wx + 2.05 + sw * .25, wy + 2.95, wz + 7.7][i], O)), naar.map((a, i) => lerp(a, [wx + 2.05, wy + 2.52, wz][i], O)), 33]]);
+  }
+  /* op het scherm van een speler staan de camera's niet in het beeld maar eronder. Daarom kijken we hier dichterbij, naar wie er toe doet. */
+  kijkMee(dt, t, pos, sprekers) {
+    const v = this.v, f = v.fase, n = Math.max(1, this.L.length), w = v.uitslag; let x = 0, y = n > 8 ? 1.95 : 1.55, z = -.9, b = 2 * Math.min(4.9, .72 * n) + 2.7, h = n > 8 ? 5.2 : 4.3;
+    const bij = (ids, ruim = 3.4) => { const P = ids.map(pos).filter(Boolean); if (!P.length) return; const xs = P.map(p => p.x), a = Math.min(...xs), c = Math.max(...xs); x = (a + c) / 2; y = Math.max(...P.map(p => p.y)) + (f === 'nacht' ? 1.56 : 1.6); z = P[0].z; b = Math.max(3.4, c - a + ruim); h = f === 'nacht' ? 3.4 : 3.7; };
+    if (f === 'nacht' && v.wakker?.length) bij(v.wakker); else if (f === 'uitslag') { if (this.s.klaar && w.top.length) bij(w.top); else if (this.s.n) bij([w.stemmen[this.s.n - 1][1]], 5.6); } else if (f === 'herstem') bij(v.kandidaten, 4.6);
+    else if (f === 'verhoor' || f === 'lobby') { if ((this.focT = (this.focT || 0) - dt) < 0) { this.focT = rnd(3.5, 6); this.foc = this.foc || !sprekers.length ? null : kies(sprekers); } if (this.foc && this.praten.has(this.foc)) bij([this.foc], 5.4); }   // steeds even dichter bij wie er praat
+    const zonder = f === 'nacht' && !!v.wakker?.length; if (zonder !== this.zonder) { this.zonder = zonder; this.oog = null; this.plek.tafelspul.forEach(m => { m.visible = !zonder; }); }   // wie wakker is, staat niet verstopt achter de tafel
+    const D = [x, y, z, b, h], k = this.oog && this.t > .1 ? 1 - Math.exp(-2.6 * dt) : 1; this.oog = D.map((q, i) => lerp(this.oog?.[i] ?? q, q, k)); const [X, Y, Z, B, H_] = this.oog, sw = Math.sin(tijd.nu * .2); this.op = 1; this.kader([X * .75 + sw * .8, Y + 1.5, Z + 14.5], [X, Y, Z], B, H_);
   }
 }
 
@@ -66,13 +76,14 @@ export class Kamer extends Ronde {
 export class Mugshots extends Ronde {
   maak() { this.plek = new Lineup(this.p); this.m = {}; }
   toon(v, s) { this.v = v; for (const p of v.spelers) if (!this.m[p.id] || this.m[p.id].o.kleur !== p.kleur) { if (this.m[p.id]) this.m[p.id].g.removeFromParent(); const f = this.m[p.id] = this.figuur(uiterlijk(p.id, p.kleur), -2.1, 0, 1, .12); f.hoe = ['boos', 'schrik', 'sip', 'juich', 'kijkom', 'sst', 'rust', 'denk'][p.id % 8]; } if (s.mug !== this.mug) { this.mug = s.mug; this.fl = 1; this.t2 = this.t; } }
-  loop(dt) { this.fl = Math.max(0, (this.fl || 0) - dt * 4.5); this.p.eind.uniforms.flits.value = this.fl * this.fl * .9; this.v?.spelers.forEach((p, i) => { const f = this.m[p.id]; if (!f) return; const aan = i === this.mug; if (aan && !f.g.visible) f.vers = 1; f.g.visible = aan; f.doe(f.hoe); }); const a = this.t - (this.t2 || 0); this.camera(0, [[0, [-1.2, 1.95, 7.7 - a * .5], [-.55, 1.75, 0], 32]]); }
+  loop(dt) { this.fl = Math.max(0, (this.fl || 0) - dt * 4.5); this.p.eind.uniforms.flits.value = this.fl * this.fl * .9; this.v?.spelers.forEach((p, i) => { const f = this.m[p.id]; if (!f) return; const aan = i === this.mug; if (aan && !f.g.visible) f.vers = 1; f.g.visible = aan; f.doe(f.hoe); }); const a = this.t - (this.t2 || 0); if (this.p.licht && this.p.cam.aspect < 1.5) return this.kader([-1.5, 1.95, 7.7 - a * .5], [-2.1, 1.5, 0], 3.5, 3.6); this.camera(0, [[0, [-1.2, 1.95, 7.7 - a * .5], [-.55, 1.75, 0], 32]]); }
   bijStop() { this.p.eind.uniforms.flits.value = 0; }
 }
 
 /* ---------- 3. achter de tralies ---------- */
 export class Cel extends Ronde {
   maak() {
+    this.breed = .95;
     const g = this.g; { const m = deel('cel_muur', g, matVerf, false); m.position.z = -2.6; m.scale.set(1.75, 1.25, 1); } const vl = new T.Mesh(new T.PlaneGeometry(40, 22), new T.MeshStandardMaterial({ color: '#3d4f8c', roughness: .9 })); vl.rotation.x = -Math.PI / 2; vl.position.z = 6; vl.receiveShadow = true; g.add(vl); const br = deel('brits', g); br.position.set(2.5, 0, -1.6); this.tr = deel('tralies', g); this.tr.position.set(0, 0, 1.75); this.tr.scale.set(1.25, 1.12, 1);
     zon(g, '#dfe9ff', 1.7, [-4, 10, 9]); g.add(new T.HemisphereLight('#9db8ff', '#c98a78', 1)); this.straal = kegel(g, .75, 2.4, 7.4, '#9fc4ff', .34); this.straal.position.set(0, 5, -2.4); this.straal.quaternion.setFromUnitVectors(V3(0, -1, 0), V3(.12, -.78, .62).normalize()); plas(g, .4, .03, .9, 2.4, '#7fb0ff', .5); this.bl = new T.PointLight('#2f7bff', 0, 16, 1.5); this.bl.position.set(-6, 4, 5); this.rd = new T.PointLight('#ff3b2c', 0, 16, 1.5); this.rd.position.set(6, 4, 5); g.add(this.bl, this.rd);
     this.ag = [-1, 1].map(s => this.figuur({ ...ROLLEN.agent, ...(s > 0 ? { snor: 'krul', haar: '#c65a1e', huid: '#8a5230' } : {}) }, 0, 0, 0)); this.wie = null;
@@ -92,12 +103,13 @@ export class Cel extends Ronde {
 const SLAG = [2.95, 3.65, 4.41];
 export class Rechtbank extends Ronde {
   maak() {
+    this.breed = .9;
     const g = this.g; deel('lambris', g, matVerf, false).position.z = -2.6; const s = deel('schild', g); s.position.set(0, 5.05, -2.45); this.b = deel('balie', g); this.b.position.set(0, .5, .9); const vl = new T.Mesh(new T.PlaneGeometry(40, 20), new T.MeshStandardMaterial({ color: '#7a3f2a', roughness: .8 })); vl.rotation.x = -Math.PI / 2; vl.position.z = 6; vl.receiveShadow = true; g.add(vl);
     zon(g, '#fff0d8', 2, [3, 9, 9]); g.add(new T.HemisphereLight('#ffe9cc', '#8a5a7a', 1)); straallicht(g, '#ffd9a0', 24, [0, 8, 4], [0, 3, -2], .5); kegel(g, .3, 2.2, 6, '#ffd9a0', .1).position.set(0, 8, .8); this.r = this.figuur({ ...ROLLEN.advocaat }, 0, 1.15, -.35, 0, 'hamer'); this.h = this.r.draagt('hamer'); const bl = deel('blok', g); bl.position.set(-.78, 1.9, .95); bl.scale.setScalar(.85);
     this.r.extra = (w) => { const d = this.klok(); if (d > 4.75) return; const v = SLAG.find(x => x > d - .02) ?? 9, a = v - d, h = a > .34 ? 1 : a > 0 ? (a / .34) ** .6 : 0; w.hR = [.42, .98 + .72 * h, .62 - .22 * h]; w.pR = [1, -.5, -.3]; w.uR = [0, -.75 + 1.35 * h, .65 + .1 * h, -1, 0, 0]; w.leun = .16 * (1 - h) - .06; w.snel = 34; w.mond = h < .3 ? .9 : .15; };
   }
   bijStart() { this.n = 0; this.feest = 0; this.p.scene.background = new T.Color('#3a1c14'); } toon(v, s) { this.v = v; this.s = s; }
-  loop(dt) { const d = this.klok(), v = this.p.vlieg, o = this.o2 = lerp(this.o2 || 0, this.s?.o === 2 ? 1 : 0, 1 - Math.exp(-3 * dt)); SLAG.forEach((x, i) => { if (d > x && this.n === i) { this.n = i + 1; if (d < x + .5) { this.p.schok = .35 + i * .12; v.sterren(-.78, 2.05, 1.5, 9, 3.4); v.wolk(-.78, 2, 1.3, 3, .16, '#ffe9c8'); } } }); this.r.doe(d < 4.7 ? 'rust' : 'juich'); this.h.visible = d < 4.75; if (d > 4.62 && !this.feest) { this.feest = 1; if (d < 6) { v.confetti(-3, 2, 1.5, 60); v.confetti(3, 2, 1.5, 60); } } this.camera(d, [[2.5, [1.2, 2.9, 9.4], [0, 2.8, 0], 34], [4.4, [.2, 2.7, 7.2], [-.1, 2.7, 0], 34], [5.2, [0, 2.8, 9], [0, 2.9, 0], 34], [8, [0, 2.8, 8.4], [0, 2.9, 0], 34]].map(([t, a, b, c]) => [t, [a[0], a[1] + o * .4, a[2] + o * 1.6], [b[0], b[1] + o * .85, 0], c])); }   // staan de camera's in beeld, dan zakt de rechter onder de titel
+  loop(dt) { const d = this.klok(), v = this.p.vlieg, o = this.o2 = lerp(this.o2 || 0, this.s?.o === 2 && !this.p.licht ? 1 : 0, 1 - Math.exp(-3 * dt)); SLAG.forEach((x, i) => { if (d > x && this.n === i) { this.n = i + 1; if (d < x + .5) { this.p.schok = .35 + i * .12; v.sterren(-.78, 2.05, 1.5, 9, 3.4); v.wolk(-.78, 2, 1.3, 3, .16, '#ffe9c8'); } } }); this.r.doe(d < 4.7 ? 'rust' : 'juich'); this.h.visible = d < 4.75; if (d > 4.62 && !this.feest) { this.feest = 1; if (d < 6) { v.confetti(-3, 2, 1.5, 60); v.confetti(3, 2, 1.5, 60); } } this.camera(d, [[2.5, [1.2, 2.9, 9.4], [0, 2.8, 0], 34], [4.4, [.2, 2.7, 7.2], [-.1, 2.7, 0], 34], [5.2, [0, 2.8, 9], [0, 2.9, 0], 34], [8, [0, 2.8, 8.4], [0, 2.9, 0], 34]].map(([t, a, b, c]) => [t, [a[0], a[1] + o * .4, a[2] + o * 1.6], [b[0], b[1] + o * .85, 0], c])); }   // staan de camera's in beeld, dan zakt de rechter onder de titel
 }
 
 /* ---------- 5. steen, papier, schaar: ieder met een reuzenhand boven zijn hoofd ---------- */
@@ -111,13 +123,14 @@ export class Duel extends Ronde {
   loop(dt, t) {
     const x = this.v?.sps; if (!x) return; this.st.material.uniforms.t.value = t; const u = x.uit, s = this.s.s || 0, ms = u ? this.nuMs() - u.van : 0;
     this.w.forEach(q => { const koos = x.gekozen.includes(q.id), vorm = u && s > 1 ? u.keus[q.id] : 'steen', verl = u && s > 2 && u.verliezers.includes(q.id) || x.klaar === q.id, wint = u && s > 2 && u.verliezers.length && !verl; for (const k in q.d) q.d[k].visible = (u || koos) && k === vorm; const bob = u && s < 2 ? Math.abs(Math.sin(ms / 800 * Math.PI)) : 0; q.h.position.set(q.x, 3.0 + bob * .75 - (verl ? .3 : 0), .2); q.sch = lerp(q.sch || 0, u || koos ? 1 : 0, .2); q.h.scale.setScalar(.01 + q.sch * (s === 2 ? 1.12 : wint ? 1.1 : verl ? .8 : 1)); q.h.rotation.z = verl ? .5 : .05 * Math.sin(t * 2 + q.x); q.f.doe(verl ? 'sip' : wint ? 'juich' : u && s < 2 ? 'klop' : u ? 'schrik' : koos ? 'kijkom' : 'denk'); });
-    if (s !== this.os) { this.os = s; if (s === 2 && ms < 3400) { this.p.schok = .4; this.w.forEach(q => this.p.vlieg.sterren(q.x, 3.6, 1.2, 8, 5)); } } this.camera(0, [[0, [Math.sin(t * .3) * .5, 2.6, 13], [0, 2.95, 0], 34]]);
+    if (s !== this.os) { this.os = s; if (s === 2 && ms < 3400) { this.p.schok = .4; this.w.forEach(q => this.p.vlieg.sterren(q.x, 3.6, 1.2, 8, 5)); } } if (this.p.licht) return this.kader([Math.sin(t * .3) * .5, 2.6, 13], [0, 2.35, 0], this.w.length * 2.9 + 1.4, 5.7); this.camera(0, [[0, [Math.sin(t * .3) * .5, 2.6, 13], [0, 2.95, 0], 34]]);
   }
 }
 
 /* ---------- 6. weggegumd ---------- */
 export class Gum extends Ronde {
   maak() {
+    this.breed = 1;
     const g = this.g, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 512; x.fillStyle = '#fff6e4'; x.fillRect(0, 0, 512, 512); x.strokeStyle = '#a9c4ef'; x.lineWidth = 3; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, 512); x.moveTo(0, i * 64); x.lineTo(512, i * 64); x.stroke(); } const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(12, 7); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
     const m = new T.MeshStandardMaterial({ map: tx, roughness: 1 }); this.muur = new T.Mesh(new T.PlaneGeometry(48, 28), m); this.muur.position.set(0, 10, -1.6); this.muur.receiveShadow = true; g.add(this.muur); const vl = new T.Mesh(new T.PlaneGeometry(48, 28), m); vl.rotation.x = -Math.PI / 2; vl.position.set(0, 0, 12.4); vl.receiveShadow = true; g.add(vl);
     zon(g, '#fff4e4', 1.25, [4, 10, 9]); g.add(new T.HemisphereLight('#ffffff', '#ffe0c0', .95)); this.gum = deel('gum', g); this.gum.scale.setScalar(1.55); this.crew = [];
@@ -143,7 +156,7 @@ export class Feest extends Ronde {
   bijStart() { this.plek.open = 1; this.plek.loeit = 0; this.kw = 0; this.eerst = 1; }
   toon(v) { this.v = v; const k = v.seq + v.winnaars.join() + v.winnaar; if (k === this.k) return; this.k = k; this.f.slice().forEach(f => f.g.removeFromParent()); this.f.length = 0; const W = v.winnaars.map(id => v.spelers.find(p => p.id === id)), n = W.length, br = Math.min(1.75, 9.6 / Math.max(1, n)); this.w = W.map((p, i) => { const x = (i - (n - 1) / 2) * br, f = this.figuur(uiterlijk(p.id, p.kleur), x, .16, 1.7 - (i % 2) * .7 * (n > 5), -x * .05, 'dans'); f.buit(['stapel', 'zak', 'goudberg'][i % 3]); if (i % 2) f.rugzak(); return f; });
     v.spelers.filter(p => !v.winnaars.includes(p.id) && p.staat !== 'weg').slice(0, 6).forEach((p, i) => { const s = i % 2 ? 1 : -1; this.figuur(uiterlijk(p.id, p.kleur), s * (6.2 + Math.floor(i / 2) * 1.5), .16, .4, -s * .5, 'sip'); }); }
-  loop(dt, t) { const v = this.p.vlieg; if (this.eerst) { this.eerst = 0; for (const s of [-4, 0, 4]) v.geld(s, 1.5, .6, 40, 9, .16); v.confetti(0, 3, 2, 90); } if ((this.kw += dt) > .12) { this.kw = 0; v.regen(0, 9.5, 1.4, 8, 2.6, 1, .16); } this.w.forEach((f, i) => { const q = Math.floor((t + i * 1.7) / 4) % 3; if (q === 2 && f.draag) f.doe('juich'); else f.doe('dans'); }); const s = Math.sin(t * .22); this.camera(0, [[0, [s * 2.6, 2.2, 13.4], [0, 2.6, 0], 35]]); }
+  loop(dt, t) { const v = this.p.vlieg; if (this.eerst) { this.eerst = 0; for (const s of [-4, 0, 4]) v.geld(s, 1.5, .6, 40, 9, .16); v.confetti(0, 3, 2, 90); } if ((this.kw += dt) > .12) { this.kw = 0; v.regen(0, 9.5, 1.4, 8, 2.6, 1, .16); } this.w.forEach((f, i) => { const q = Math.floor((t + i * 1.7) / 4) % 3; if (q === 2 && f.draag) f.doe('juich'); else f.doe('dans'); }); const s = Math.sin(t * .22); if (this.p.licht) return this.kader([s * 2.2, 2.2, 13.4], [0, 2, 0], Math.max(5.4, Math.min(1.75, 9.6 / Math.max(1, this.w.length)) * this.w.length + 2.4), 4.9); this.camera(0, [[0, [s * 2.6, 2.2, 13.4], [0, 2.6, 0], 35]]); }
 }
 export { Overval_ as Overval };
-import Overval_ from './overval.js?v=40';
+import Overval_ from './overval.js?v=41';

@@ -183,7 +183,7 @@ export default async function (spel) {
   setInterval(() => {
     if (!G.stoel.length) return; const nu = Date.now(), l = regel.S.pauze ? [] : [...nepPraat()], g = regel.geluid();
     [[0, !ikStil && micOor], ...G.stoel.map((p, i) => [i + 1, hoorbaar(i + 1) && R[p.uid]?.oor])].forEach(([id, a]) => { if (hardop(a)) praatT[id] = nu; if (nu - (praatT[id] || 0) < 420) l.push(id); });
-    const s = l.join(); if (s === praatS) return; praatS = s; toneel.praat(l); G.stoel.forEach((p, i) => zend(R[p.uid]?.conn, { t: 'pr', l: g.kring && !g.kring.includes(i + 1) ? [] : l }));
+    const s = l.join(); if (s === praatS) return; praatS = s; toneel.praat(l); proef?.praat(l); G.stoel.forEach((p, i) => zend(R[p.uid]?.conn, { t: 'pr', l: g.kring && !g.kring.includes(i + 1) ? [] : l }));
   }, 130);
   // de camera's in de tegels van de studio. Het geluid van de stream komt hier vandaan: wie nu niet te horen mag zijn, staat stil.
   function cams() {
@@ -370,7 +370,8 @@ export default async function (spel) {
   const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK']) el(x).hidden = x !== id; };
   if (DEMO) {
     document.body.classList.add('demo'); el('hoek').hidden = true; rg('camInst').hidden = true; el('proef').hidden = false;
-    proef = maakToneel(el('toneelP'), { soort: 'speler', doe: a => { KLANK.wek(); regel.doe(proefId, a); }, wachtTekst: () => 'Je doet mee! Nabil begint zo.' });
+    // het voorbeeldscherm draait in een eigen venstertje (meekijk.html), met dezelfde lichte 3D als bij een echte speler
+    const pw = () => el('toneelP').contentWindow?.meekijk; proef = { toon: v => pw()?.toon(v), wis: () => pw()?.wis(), praat: l => pw()?.praat(l), maten() { } }; window.meekijkDoe = a => { KLANK.wek(); regel.doe(proefId, a); }; window.meekijkKlaar = () => toonProef(); el('toneelP').src = 'meekijk.html?v=41';
     el('wie').onchange = e => { proefId = +e.target.value; bij(); }; zelfE.onchange = bij;
     await laad3D(); el('start').hidden = true; el('studio').hidden = false; toneel.maten(); proef.maten(); testers(8); toneel.zetStand(B); bij(); window.snitchDemo = { regel, toneel, zetBeeld, testers, opstaan, begin, get G() { return G; } };
     addEventListener('pointerdown', () => KLANK.wek(), { once: true });

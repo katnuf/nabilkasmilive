@@ -1,8 +1,8 @@
 // De korte animatie: een piraat krijgt twee ooglapjes en mag meteen aan het stuur.
-import { V3, tijd, lerp, zacht, uitrol, veer, klem, rnd } from '../../basis/wereld.js?v=40';
-import { KLEUR } from '../../basis/boot.js?v=40';
-import { speel } from '../../basis/geluid.js?v=40';
-import { lapje, lapjesAf, zetNeer, houVast } from './dingen.js?v=40';
+import { V3, tijd, lerp, zacht, uitrol, veer, klem, rnd } from '../../basis/wereld.js?v=41';
+import { KLEUR } from '../../basis/boot.js?v=41';
+import { speel } from '../../basis/geluid.js?v=41';
+import { lapje, lapjesAf, zetNeer, houVast } from './dingen.js?v=41';
 
 const VAART = 1.9, KLAP = 2.4;        // vanaf hier vaart de boot, en dan ligt hij tegen de rots
 export class Film {

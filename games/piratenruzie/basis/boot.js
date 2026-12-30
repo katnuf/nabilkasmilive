@@ -1,6 +1,6 @@
 // Boten en piraten: opbouw, bewegen, raken, stukgaan, zinken.
-import * as T from './three.js?v=40';
-import { V3, deel, info, golf, tijd, klem, lerp, zacht, uitrol, rnd, geo, matVerf } from './wereld.js?v=40';
+import * as T from './three.js?v=41';
+import { V3, deel, info, golf, tijd, klem, lerp, zacht, uitrol, rnd, geo, matVerf } from './wereld.js?v=41';
 
 const DRAAI = -.8;
 const DELEN = ['romp', 'plankA', 'plankB', 'reling', 'ton', 'dak', 'zeil', 'mast', 'nest', 'vlag', 'voet', 'vork', 'mand'];
