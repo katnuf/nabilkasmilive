@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex">
 <title>Scherm van een speler – De Snitch</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="basis/stijl.css?v=41"><link rel="stylesheet" href="snitch.css?v=41">
+<link rel="stylesheet" href="basis/stijl.css?v=42"><link rel="stylesheet" href="snitch.css?v=42">
 <style>body{overflow:hidden}#speel{overflow:hidden}</style>
 </head>
 <body>
 <!-- Alleen voor de proefversie (index.html?demo): die zet hierin wat een speler op zijn telefoon ziet. ?zonder3d = het scherm zonder animaties. -->
 <div id="speel"><div id="toneelS"></div></div>
-<script src="config.js?v=41"></script><script src="regels.js?v=41"></script><script src="klank.js?v=41"></script><script src="politie.js?v=41"></script><script src="droomspel.js?v=41"></script><script src="toneel.js?v=41"></script>
+<script src="config.js?v=42"></script><script src="regels.js?v=42"></script><script src="klank.js?v=42"></script><script src="politie.js?v=42"></script><script src="droomspel.js?v=42"></script><script src="toneel.js?v=42"></script>
 <script>
 KLANK.zwijg(); const q3 = new URLSearchParams(location.search), T = maakToneel(document.getElementById('toneelS'), { soort: 'speler', doe: a => parent.meekijkDoe?.(a), animatie: aan => { aan ? T.laadLicht(() => T.stop3D()).then(() => T.teken()) : T.stop3D(); T.teken(); }, wachtTekst: () => 'Je doet mee! Nabil begint zo.' });
 window.meekijk = { toon: v => T.toon(v), wis: () => T.wis(), praat: l => T.praat(l), T }; T.maten(); if (parent !== window) parent.meekijkKlaar?.(); if (!q3.has('zonder3d')) T.laadLicht(() => T.stop3D()).catch(e => console.warn('3D:', e));

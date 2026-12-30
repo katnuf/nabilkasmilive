@@ -1,6 +1,6 @@
 // De wereld: beeld, lucht, zee, licht, spetters en rook.
-import * as T from './three.js?v=41';
-import { lijst, data } from './modellen.js?v=41';
+import * as T from './three.js?v=42';
+import { lijst, data } from './modellen.js?v=42';
 
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));

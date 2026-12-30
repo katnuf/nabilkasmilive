@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>De Letterkapper – proefversie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="stylesheet" href="stijl.css?v=42"><link rel="stylesheet" href="proef.css?v=42">
+</head>
+<body>
+<div id="zaal" class="tel_">
+  <div id="tabs" role="tablist"><button type="button" role="tab" id="tabT" aria-controls="mobiel" aria-selected="true">Telefoon</button><button type="button" role="tab" id="tabR" aria-controls="regie" aria-selected="false">Stream en regie</button></div>
+  <section id="beeld" aria-label="Het beeld van de stream"><div class="box" id="box"></div>
+    <p>Dit ziet de kijker op de stream. De poppetjes staan op de plek van de echte camera's. Tik op een camera om je eigen camera daar te proberen.</p></section>
+  <div id="mobiel" role="tabpanel" aria-labelledby="tabT"></div>
+    <!-- Dit blok verhuist op de echte site naar een los venster, net als bij de andere spellen -->
+    <aside id="regie" role="tabpanel" aria-labelledby="tabR" hidden>
+      <section class="hoofd"><h2 id="regT">Regie</h2><p id="regU"></p><button type="button" class="groot" id="gouden">Start het spel</button><div class="tegels"><button type="button" class="klein" id="pauzeK">Pauze</button><button type="button" class="klein" id="lobbyK">Naar het begin</button></div></section>
+      <section id="woordv" hidden><h3>Het woord (alleen jij ziet dit)</h3><b id="hetwoord"></b><label for="hwoord">Typ voor de speler</label><div class="naast"><input type="text" id="hwoord" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="klein" id="hknip">Knip!</button></div><p id="meld" role="status"></p>
+        <div class="tegels"><button type="button" class="klein" id="tijdK">10 seconden erbij</button><button type="button" class="klein" id="letterK">Extra letter</button><button type="button" class="klein" id="kwijtK">Beurt kwijt</button><button type="button" class="klein" id="anderK">Ander woord</button></div></section>
+      <section><h3>Zelf testen</h3><p class="tip">Alleen in deze proefversie. Kies wat er in het volgende laatje zit en tik daarna op een laatje.</p><div class="tegels" id="testladen"></div><button type="button" class="klein" id="naarfinale">Laat een team afvallen (finale)</button><b class="tip">Wie speelt de computer?</b><label class="check" for="bot0"><input type="checkbox" id="bot0"><span id="botn0"></span></label><label class="check" for="bot1"><input type="checkbox" id="bot1"><span id="botn1"></span></label><label class="check" for="bot2"><input type="checkbox" id="bot2"><span id="botn2"></span></label><label class="check" for="bot3"><input type="checkbox" id="bot3"><span id="botn3"></span></label></section>
+      <section><h3>Camera's op de stream</h3><div class="keuze" role="group" aria-label="Grootte van de spelers"><button type="button" data-vorm="gewoon">Spelers gewoon</button><button type="button" data-vorm="groot">Spelers groot</button></div><div class="keuze" role="group" aria-label="Camera van de host"><button type="button" data-host="gewoon">Host gewoon</button><button type="button" data-host="groot">Host groot</button><button type="button" data-host="weg">Host weg</button></div></section>
+      <section><h3>Punten bijstellen</h3><div class="punt"><span id="hpn0"></span><button type="button" data-punt="0,-50" aria-label="50 eraf">−</button><output id="hp0">0</output><button type="button" data-punt="0,50" aria-label="50 erbij">+</button></div><div class="punt"><span id="hpn1"></span><button type="button" data-punt="1,-50" aria-label="50 eraf">−</button><output id="hp1">0</output><button type="button" data-punt="1,50" aria-label="50 erbij">+</button></div><p class="tip">Nog in de ladekast: <span id="nogin"></span></p></section>
+      <section><h3>Zo loopt het spel</h3><label class="check" for="zelf"><input type="checkbox" id="zelf"><span>Ik druk zelf op verder, dan bepaal ik het tempo</span></label><label class="check" for="introb"><input type="checkbox" id="introb"><span>Begin met de openingsanimatie</span></label><label for="sec">Tijd per poging</label><select id="sec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="20">20 seconden</option><option value="30">30 seconden</option><option value="45">45 seconden</option></select><label for="woordenK">Woorden per ronde</label><select id="woordenK"><option value="2">2 (kort)</option><option value="4">4</option><option value="6">6 (lang)</option></select></section>
+      <section><h3>Namen</h3><div class="namen"><label for="t0">Team blauw</label><input id="t0" maxlength="14"><label for="n0">Speler 1</label><input id="n0" maxlength="12"><label for="n1">Speler 2</label><input id="n1" maxlength="12"><label for="t1">Team rood</label><input id="t1" maxlength="14"><label for="n2">Speler 3</label><input id="n2" maxlength="12"><label for="n3">Speler 4</label><input id="n3" maxlength="12"><label for="hn">Host</label><input id="hn" maxlength="14"></div></section>
+      <section><h3>Muziek en geluid</h3><label for="vol">Hoe hard de geluiden staan</label><input type="range" id="vol" min="0" max="100"><label for="mvol">Hoe hard de muziek staat</label><input type="range" id="mvol" min="0" max="100"></section>
+      <section><p class="tip">Woorden: OpenTaal (CC BY 3.0). Een ij telt als twee letters.</p></section>
+    </aside>
+</div>
+<div id="laadt" role="status">De zaak gaat open…</div>
+<div id="melding" role="status"></div>
+<script type="module" src="proef.js?v=42"></script>
+</body>
+</html>

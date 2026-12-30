@@ -1,7 +1,7 @@
 // Alles in 3D wat alleen bij Tong Verloren hoort: het podium, de rekbare tong, de meeuw en de piraten die toneelspelen.
-import * as T from '../../basis/three.js?v=41';
-import { V3, deel, geo, matVerf, golf, tijd, klem, lerp, zacht, veer, rnd } from '../../basis/wereld.js?v=41';
-import { Piraat } from '../../basis/boot.js?v=41';
+import * as T from '../../basis/three.js?v=42';
+import { V3, deel, geo, matVerf, golf, tijd, klem, lerp, zacht, veer, rnd } from '../../basis/wereld.js?v=42';
+import { Piraat } from '../../basis/boot.js?v=42';
 
 export const VLOER = 1.05, VOOR = -Math.PI / 2;               // hoogte van het podium; zo draait een piraat naar de camera
 export const PLEK = { spel: V3(-1.75, VLOER, 4.5), maat: V3(1.85, VLOER, 4.5), kist: V3(0, VLOER, 3.15), meeuw: V3(.05, VLOER + 1.43, 3.2) };

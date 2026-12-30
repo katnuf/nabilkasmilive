@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>De Letterkapper – NabilKasmiLive</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stijl.css?v=42"><link rel="stylesheet" href="site.css?v=42">
+</head>
+<body>
+<main id="open">
+  <h1 class="logo"><span>De Letter</span><span>kapper</span></h1>
+  <div class="kaart" id="laden"><p id="ladenT" role="status">De zaak gaat open…</p><a class="groot" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
+
+  <!-- zonder host: een kamer met vrienden -->
+  <form class="kaart" id="formK" hidden novalidate>
+    <p>Twee teams raden om de beurt het woord. Goed geraden? Dan mag je een laatje openen: punten, verrassingen of de tondeuze.</p>
+    <div id="legendaK"></div>
+    <label for="naamK">Jouw naam</label><input type="text" id="naamK" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false">
+    <p class="fout" id="foutK" role="alert" hidden></p>
+    <div id="nieuwV"><button type="button" class="groot" id="nieuwK">Nieuw potje</button><p class="tip">Speel alleen tegen de computer, of nodig vrienden uit met een link.</p></div>
+    <div id="codeV"><label for="codeK">Heb je een kamercode?</label><div class="naast"><input type="text" id="codeK" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="klein" id="meeK">Meedoen</button></div></div>
+    <p class="tip">Speel met mensen die je kent. Jullie telefoons maken rechtstreeks verbinding met elkaar. Woorden: OpenTaal, CC BY 3.0.</p>
+    <button hidden></button>
+  </form>
+
+  <!-- speler op de stream -->
+  <form class="kaart" id="formS" hidden>
+    <p>Twee teams raden om de beurt het woord. Goed geraden? Dan mag je een laatje openen. Je speelt op dit scherm.</p>
+    <div id="legendaS"></div>
+    <label class="vink"><input type="checkbox" id="ok1" required><span>Ik weet dat ik met beeld en geluid live op Twitch te zien kan zijn. Ben ik jonger dan 18, dan mag dit van mijn ouders.</span></label>
+    <label class="vink"><input type="checkbox" id="ok2" required><span>Ik zoek de woorden niet op en laat niemand voorzeggen.</span></label>
+    <p class="fout" id="foutS" role="alert" hidden></p>
+    <button class="groot" id="meeS">Camera en microfoon aan</button>
+    <p class="tip">Allebei verplicht. Gebruik oortjes, dan hoort niemand zichzelf terug.</p>
+    <button type="button" class="tekstknop" id="nietNu">Nu niet</button>
+  </form>
+
+  <!-- Nabil -->
+  <div class="kaart" id="ipKeus" hidden>
+    <h2>Je IP-adres is nog zichtbaar</h2>
+    <p>Spelers verbinden rechtstreeks met jouw computer. Een handige speler kan dan je IP-adres zien. Daarmee kan iemand je ongeveer lokaliseren of je internet platleggen.</p>
+    <p>Wil je het verbergen? Start dan eerst één keer Wie wil een Millie en kies daar voor “Mijn IP-adres verbergen”. Dat geldt daarna ook voor dit spel.</p>
+    <button type="button" class="groot" id="ipZo">Toch zo starten</button>
+  </div>
+  <form class="kaart" id="klaarK" hidden>
+    <h2>De zaak is open!</h2>
+    <p>Dit venster is voor je stream. Alle knoppen komen in een eigen venster. Zet dat op je andere scherm.</p>
+    <p>Je klikt één keer op Start het spel. Daarna loopt het vanzelf door, tot en met de finale.</p>
+    <button class="groot" id="kOpen">Open het spel</button>
+  </form>
+</main>
+
+<!-- het beeld voor de stream -->
+<div id="studio" hidden><div class="box" id="box"></div><div id="hoek"><button type="button" class="klein" id="openRegie">Open de knoppen</button><button type="button" class="klein" id="volS">Volledig scherm</button></div></div>
+
+<!-- Alles waar Nabil op drukt. Dit blok verhuist naar het losse venster (regie.html). -->
+<aside id="regie" hidden>
+  <section class="hoofd"><h2 id="regT">Regie</h2><p id="regU"></p><button type="button" class="groot" id="gouden">Start het spel</button><div class="tegels"><button type="button" class="klein" id="pauzeK">Pauze</button><button type="button" class="klein" id="lobbyK">Naar het begin</button><button type="button" class="klein" id="ikStil" aria-pressed="false">Mijzelf dempen</button></div><p id="rZeg" role="status" hidden></p></section>
+  <section class="spelersv"><h3>Spelers</h3><p class="tip">Wie je accepteert, komt vanzelf op een vrije plek. Lege plekken speelt de computer.</p><div id="stoelen"></div><div id="wachtV" hidden><h3>Wachtkamer</h3><div id="wacht"></div></div></section>
+  <section id="woordv" hidden><h3>Het woord (alleen jij ziet dit)</h3><b id="hetwoord"></b><label for="hwoord">Typ voor de speler</label><div class="naast"><input type="text" id="hwoord" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="klein" id="hknip">Knip!</button></div><p id="meld" role="status"></p>
+    <div class="tegels"><button type="button" class="klein" id="tijdK">10 seconden erbij</button><button type="button" class="klein" id="letterK">Extra letter</button><button type="button" class="klein" id="kwijtK">Beurt kwijt</button><button type="button" class="klein" id="anderK">Ander woord</button></div></section>
+  <section><h3>Camera's op de stream</h3><div class="keuze" role="group" aria-label="Grootte van de spelers"><button type="button" data-vorm="gewoon">Spelers gewoon</button><button type="button" data-vorm="groot">Spelers groot</button></div><div class="keuze" role="group" aria-label="Mijn camera"><button type="button" data-host="gewoon">Ik gewoon</button><button type="button" data-host="groot">Ik groot</button><button type="button" data-host="weg">Ik weg</button></div></section>
+  <section><h3>Punten bijstellen</h3><div class="punt"><span id="hpn0"></span><button type="button" data-punt="0,-50" aria-label="50 eraf">−</button><output id="hp0">0</output><button type="button" data-punt="0,50" aria-label="50 erbij">+</button></div><div class="punt"><span id="hpn1"></span><button type="button" data-punt="1,-50" aria-label="50 eraf">−</button><output id="hp1">0</output><button type="button" data-punt="1,50" aria-label="50 erbij">+</button></div><p class="tip">Nog in de ladekast: <span id="nogin"></span></p></section>
+  <section><h3>Zo loopt het spel</h3><label class="check" for="zelf"><input type="checkbox" id="zelf"><span>Ik druk zelf op verder, dan bepaal ik het tempo</span></label><label class="check" for="introb"><input type="checkbox" id="introb"><span>Begin met de openingsanimatie</span></label><label for="sec">Tijd per poging</label><select id="sec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="20">20 seconden</option><option value="30">30 seconden</option><option value="45">45 seconden</option></select><label for="woordenK">Woorden per ronde</label><select id="woordenK"><option value="2">2 (kort)</option><option value="4">4</option><option value="6">6 (lang)</option></select></section>
+  <section><h3>Namen van de teams</h3><div class="namen"><label for="t0">Team blauw</label><input id="t0" maxlength="14"><label for="t1">Team rood</label><input id="t1" maxlength="14"></div></section>
+  <section><h3>Muziek en geluid</h3><label for="vol">Hoe hard de geluiden staan</label><input type="range" id="vol" min="0" max="100"><label for="mvol">Hoe hard de muziek staat</label><input type="range" id="mvol" min="0" max="100"></section>
+  <section><h3>Mijn camera en verbinding</h3><label for="cam">Camera</label><select id="cam"><option value="">Standaard camera</option></select><label for="mic">Microfoon</label><select id="mic"><option value="">Standaard microfoon</option></select><button type="button" class="klein" id="camAan">Zet camera en microfoon aan</button><button type="button" class="klein" id="rapport">Verbindingsrapport kopiëren</button><p class="tip" id="stNet">Verbinden…</p><p class="tip" id="stIp"></p></section>
+</aside>
+
+<!-- het scherm van een speler -->
+<div id="speel" hidden></div>
+<video id="vIk" autoplay playsinline muted hidden></video><video id="moz" autoplay playsinline muted hidden></video><audio id="aIk" autoplay></audio>
+
+<script src="config.js?v=42"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=42"></script>
+<script type="module">
+// Drie manieren: ?sid=... is een spel van Nabil (host of speler), ?demo is de proefversie, en anders speel je zonder host in een kamer.
+const e$ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+try {
+  if (q.has('demo')) location.replace('proef.html');
+  else if (!q.has('sid')) (await import('./kamer.js?v=42')).default();
+  else {
+    const { openSpel } = await import('../../js/kasmi.js?v=42'), sessie = await openSpel();
+    await (await import(sessie.host ? './host.js?v=42' : './speler.js?v=42')).default(sessie);
+  }
+} catch (e) {
+  console.error(e); const login = /account|ingelogd/.test(e.message);
+  e$('ladenT').textContent = login ? e.message : 'Het spel kon niet laden. Ververs de pagina. (' + e.message + ')';
+  for (const x of ['ipKeus', 'formS', 'klaarK', 'formK']) e$(x).hidden = true; e$('laden').hidden = false; e$('open').hidden = false; e$('naarLogin').hidden = !login;
+}
+</script>
+</body>
+</html>

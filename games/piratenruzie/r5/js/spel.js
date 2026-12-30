@@ -1,18 +1,18 @@
 // Ronde 5, Aura farm: opbieden, "Bewijs het!" en waarmaken.
-import { Wereld, V3, tijd, klem, rnd } from '../../basis/wereld.js?v=41';
-import { VrijDek } from '../../basis/dek.js?v=41';
-import { plaatjes } from '../../basis/plaatjes.js?v=41';
-import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=41';
-import { speel, muziek, start as startGeluid, zet as zetGeluid, pauze as pauzeGeluid, staat as geluid } from '../../basis/geluid.js?v=41';
-import { Gloed, Vluchter, niveau } from './aura.js?v=41';
-import { Reuzengolf } from './golfslag.js?v=41';
-import { Camera } from './camera.js?v=41';
-import { maakFilm } from './film.js?v=41';
-import { maakHost } from './host.js?v=41';
-import { cameras } from '../../basis/camera.js?v=41';
-import { Spelers } from '../../basis/spelers.js?v=41';
-import { startExtra, pauzeExtra, extra } from './geluid-extra.js?v=41';
-import { ONDERWERPEN } from './onderwerpen.js?v=41';
+import { Wereld, V3, tijd, klem, rnd } from '../../basis/wereld.js?v=42';
+import { VrijDek } from '../../basis/dek.js?v=42';
+import { plaatjes } from '../../basis/plaatjes.js?v=42';
+import { TEAMS, begin, einde } from '../../basis/ploeg.js?v=42';
+import { speel, muziek, start as startGeluid, zet as zetGeluid, pauze as pauzeGeluid, staat as geluid } from '../../basis/geluid.js?v=42';
+import { Gloed, Vluchter, niveau } from './aura.js?v=42';
+import { Reuzengolf } from './golfslag.js?v=42';
+import { Camera } from './camera.js?v=42';
+import { maakFilm } from './film.js?v=42';
+import { maakHost } from './host.js?v=42';
+import { cameras } from '../../basis/camera.js?v=42';
+import { Spelers } from '../../basis/spelers.js?v=42';
+import { startExtra, pauzeExtra, extra } from './geluid-extra.js?v=42';
+import { ONDERWERPEN } from './onderwerpen.js?v=42';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], body = document.body.classList;
 const MAX = 50, NATIJD = 1.6;       // hoogste bod, en hoe lang de host na de klok nog "goed" kan geven (het laatste woord viel nog net op tijd)

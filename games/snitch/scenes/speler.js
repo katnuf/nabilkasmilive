@@ -1,13 +1,13 @@
 // Twee scènes die alleen een speler op zijn eigen scherm ziet: de onthulling van zijn rol, en een droom terwijl hij slaapt.
 // De droom wordt gekozen op het nummer van de nacht en van de speler. Hij zegt dus nooit iets over wat er die nacht echt gebeurt.
-import * as T from '../basis/three.js?v=41';
-import { Ronde } from '../basis/ronde.js?v=41';
-import { lucht, kegel } from '../basis/decors.js?v=41';
-import { V3, erbij, deel, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=41';
-import { ROLLEN } from '../basis/figuur.js?v=41';
-import { uiterlijk, stralen, zon } from './spel.js?v=41';
-import { Zzz } from './nacht.js?v=41';
-import { lijst as mandL, data as mandD } from '../basis/mand.js?v=41';
+import * as T from '../basis/three.js?v=42';
+import { Ronde } from '../basis/ronde.js?v=42';
+import { lucht, kegel } from '../basis/decors.js?v=42';
+import { V3, erbij, deel, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=42';
+import { ROLLEN } from '../basis/figuur.js?v=42';
+import { uiterlijk, stralen, zon } from './spel.js?v=42';
+import { Zzz } from './nacht.js?v=42';
+import { lijst as mandL, data as mandD } from '../basis/mand.js?v=42';
 erbij(mandL, mandD);
 const weg = (r, f) => { if (!f) return; f.g.removeFromParent(); const i = r.f.indexOf(f); if (i >= 0) r.f.splice(i, 1); };
 

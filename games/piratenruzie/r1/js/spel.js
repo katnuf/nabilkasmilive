@@ -1,17 +1,17 @@
 // Het spel zelf: menu, instellingen en de finale (samen richten, trekken en loslaten).
-import { hostvenster } from '../../basis/hostvenster.js?v=41';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
-import * as T from '../../basis/three.js?v=41';
-import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=41';
-import { Piraat, KLEUR } from '../../basis/boot.js?v=41';
-import { Dek } from '../../basis/dek.js?v=41';
-import { Film } from './film.js?v=41';
-import { Tele } from './telepathie.js?v=41';
-import { Vijf } from './vijf.js?v=41';
-import { Verrassing, VONDST } from './verrassing.js?v=41';
-import { maakHostkaart } from './host.js?v=41';
-import { cameras } from '../../basis/camera.js?v=41';      // zelfde bestand als basis/camera.js
-import { Spelers } from '../../basis/spelers.js?v=41';           // zelfde bestand als basis/spelers.js
-import * as G from '../../basis/geluid.js?v=41';
+import { hostvenster } from '../../basis/hostvenster.js?v=42';      // zelfde bestand als basis/hostvenster.js; staat bovenaan, want in het hostvenster start het spel zelf niet
+import * as T from '../../basis/three.js?v=42';
+import { Wereld, V3, tijd, golf, deel, geo, matVerf, klem, lerp, zacht, rnd, info } from '../../basis/wereld.js?v=42';
+import { Piraat, KLEUR } from '../../basis/boot.js?v=42';
+import { Dek } from '../../basis/dek.js?v=42';
+import { Film } from './film.js?v=42';
+import { Tele } from './telepathie.js?v=42';
+import { Vijf } from './vijf.js?v=42';
+import { Verrassing, VONDST } from './verrassing.js?v=42';
+import { maakHostkaart } from './host.js?v=42';
+import { cameras } from '../../basis/camera.js?v=42';      // zelfde bestand als basis/camera.js
+import { Spelers } from '../../basis/spelers.js?v=42';           // zelfde bestand als basis/spelers.js
+import * as G from '../../basis/geluid.js?v=42';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const GR = 11, VMIN = 5, VMAX = 33, HMIN = 30, HMAX = 80, TIJD = 20;       // tijd per schot in tellen

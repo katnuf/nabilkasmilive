@@ -102,6 +102,25 @@ Gebruik in een ronde nooit de kale `Boot`, maar `Dek` (met katapult, alleen de f
 ### Testen in je eentje
 Vul in het hostvenster de plekken aan met testspelers en klik op "Speel zelf mee". Dan opent het telefoonscherm van die speler in een los venster (`test.js`). Lege plekken en testspelers zonder venster speel je op het spelscherm zelf, of de computer doet het (instellingen van de ronde).
 
+## De Letterkapper (`games/letterkapper/`)
+
+4 spelers in 2 teams: De Kammen (blauw, plek 1 en 2) tegen De Scharen (rood, plek 3 en 4). Een eigen woordduel in een kapperszaak: raad het woord, open een laatje, en de besten spelen de finale. Een potje duurt ongeveer 6 minuten, een kort potje 4.
+
+Drie manieren om te openen:
+- `?sid=...`: een stream met Nabil, zoals de andere spellen. Wie geaccepteerd is, komt vanzelf op een vrije plek (blauw, rood, blauw, rood). Nabil klikt één keer op Start het spel.
+- zonder iets erachter: **zonder host**. Iemand opent een kamer en deelt de link (`?kamer=CODE`). Geen account en geen camera's, wel dezelfde animaties. Op de telefoon van wie de kamer opent draaien de regels (`kamer.js`). Er is nog nergens op de site een link naartoe.
+- `?demo`: de proefversie (`proef.html`), met telefoon, stream en regie op één pagina.
+
+Goed om te weten:
+- `regels.js`: alle regels en getallen, zonder beeld. `S` weet het woord en wat er in de laatjes zit: stuur naar spelers alleen `beeld()`. Een zet van een telefoon gaat altijd door `zet(i, a)`, die kijkt of hij aan de beurt is.
+- `toneel.js`: al het beeld en alle animaties, liggend voor de stream (`PLAN`) en rechtop voor een telefoon (`PLAN_STAAND`). Een telefoon krijgt alleen de stand en tekent het spel zelf. Nieuwe animaties werken dus vanzelf op allebei, maar kijk ze ook rechtop na.
+- `telefoon.js`: het scherm van een speler. Onderin staat alleen wat hij nu nodig heeft: toetsenbord, laatje openen of één zin.
+- Lege plekken speelt de computer. Valt een speler weg, dan neemt de computer het na 9 tellen over tot hij terug is. Ververst Nabil, dan staat het potje op pauze.
+- Zwakke telefoons: `soepel` in `toneel.js` verlaagt de scherpte, en viel de pagina twee keer om (`sessionStorage letterkapper.3d`), dan komt er een platte ladekast.
+- `drie/modellen.js` (2,3 MB), `drie/three.js` en `woorden.js` nooit helemaal lezen. `config.js` is voor de camera's en de verbinding.
+- Geluid op de telefoon staat tijdens een stream eerst uit, anders komt het via de microfoon dubbel op de stream.
+- Woordenlijst: OpenTaal (CC BY 3.0).
+
 ## Verhalen van kijkers (`verhalen/`)
 
 Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:

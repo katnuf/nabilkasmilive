@@ -1,6 +1,6 @@
 // De openingsanimatie van ronde 4: een piraat wil iets verklappen en krijgt een tentakel voor zijn mond.
-import { V3, tijd, rnd } from '../../basis/wereld.js?v=41';
-import { speel, muziek } from '../../basis/geluid.js?v=41';
+import { V3, tijd, rnd } from '../../basis/wereld.js?v=42';
+import { speel, muziek } from '../../basis/geluid.js?v=42';
 
 // scherm: { ballon(tekst, wie, duur, soort), titel(aan) }. wie: 0 t/m 3 = piraat, 'o' = octopus.
 export function film(toneel, scherm, klaar) {

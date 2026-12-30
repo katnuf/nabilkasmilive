@@ -1,10 +1,10 @@
 // De scènes van het echte spel. Alles volgt uit v = spel.beeld() van regels.js: elke speler kan elke rol zijn.
-import * as T from '../basis/three.js?v=41';
-import { Ronde } from '../basis/ronde.js?v=41';
-import { Hol, Straat, Lineup, lucht, kegel, plas, auto } from '../basis/decors.js?v=41';
-import { V3, geo, deel, verf, matVerf, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=41';
-import { Figuur, CREW, ROLLEN } from '../basis/figuur.js?v=41';
-import { Zzz, Schermlicht } from './nacht.js?v=41';
+import * as T from '../basis/three.js?v=42';
+import { Ronde } from '../basis/ronde.js?v=42';
+import { Hol, Straat, Lineup, lucht, kegel, plas, auto } from '../basis/decors.js?v=42';
+import { V3, geo, deel, verf, matVerf, lerp, klem, stuk, zacht, veer, uitrol, rnd, kies, tijd } from '../basis/kern.js?v=42';
+import { Figuur, CREW, ROLLEN } from '../basis/figuur.js?v=42';
+import { Zzz, Schermlicht } from './nacht.js?v=42';
 /* hoe lang de zoekactie op de laptop duurt, zie ZOEK in regels.js */
 const zoekUit = n => n * .09 + 4.48;
 export const uiterlijk = (id, kleur) => ({ ...CREW[(id - 1) % 12], ...(id > 12 ? { hoed: undefined, snor: ['krul', 'walrus', 'borstel', 'logo'][id % 4] } : {}), ...(kleur ? { kleur } : {}) });
@@ -159,4 +159,4 @@ export class Feest extends Ronde {
   loop(dt, t) { const v = this.p.vlieg; if (this.eerst) { this.eerst = 0; for (const s of [-4, 0, 4]) v.geld(s, 1.5, .6, 40, 9, .16); v.confetti(0, 3, 2, 90); } if ((this.kw += dt) > .12) { this.kw = 0; v.regen(0, 9.5, 1.4, 8, 2.6, 1, .16); } this.w.forEach((f, i) => { const q = Math.floor((t + i * 1.7) / 4) % 3; if (q === 2 && f.draag) f.doe('juich'); else f.doe('dans'); }); const s = Math.sin(t * .22); if (this.p.licht) return this.kader([s * 2.2, 2.2, 13.4], [0, 2, 0], Math.max(5.4, Math.min(1.75, 9.6 / Math.max(1, this.w.length)) * this.w.length + 2.4), 4.9); this.camera(0, [[0, [s * 2.6, 2.2, 13.4], [0, 2.6, 0], 35]]); }
 }
 export { Overval_ as Overval };
-import Overval_ from './overval.js?v=41';
+import Overval_ from './overval.js?v=42';

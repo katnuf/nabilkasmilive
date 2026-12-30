@@ -1,5 +1,5 @@
 // De kern: rekenhulpjes, 3D-modellen, verf, beeld met gloed, en alles wat rondvliegt.
-import * as T from './three.js?v=41';
+import * as T from './three.js?v=42';
 /* De modellen staan al klaar voordat dit bestand laadt: modellen.js bij de host, modellen_licht.js bij een speler. */
 const { lijst, data } = globalThis.SNITCH_MODEL;
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -15,7 +15,7 @@ export const tijd = { nu: 0 };
 
 /* ---------- modellen uit Blender ---------- */
 const geos = {}, uit = {};
-/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=41'; erbij(lijst, data); */
+/* een ronde kan eigen modellen toevoegen: import { lijst, data } from './js/extra.js?v=42'; erbij(lijst, data); */
 export function erbij(l, d) { const bin = Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer; for (const n in l) { uit[n] = bin; lijst[n] = l[n]; } }
 erbij(lijst, data);
 export const info = n => lijst[n];

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Piratenruzie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="basis/stijl.css?v=41"><link rel="stylesheet" href="piraat.css?v=41">
+<link rel="stylesheet" href="basis/stijl.css?v=42"><link rel="stylesheet" href="piraat.css?v=42">
 </head>
 <body>
 <main id="open">
@@ -69,15 +69,15 @@
 <div id="speel" hidden></div>
 <video id="vIk" autoplay playsinline muted hidden></video><video id="moz" autoplay playsinline muted hidden></video><audio id="aIk" autoplay></audio>
 
-<script src="config.js?v=41"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=41"></script>
+<script src="config.js?v=42"></script><script src="../milli/peerjs.min.js"></script><script src="mozaiek.js?v=42"></script>
 <script type="module">
 const e$ = id => document.getElementById(id), hash = location.hash;
 try {
-  if (hash.startsWith('#host')) await import('./basis/hostvenster.js?v=41');                                        // het hostvenster van Nabil
-  else if (hash.startsWith('#test-')) (await import('./test.js?v=41')).default(+hash.slice(6));                     // het scherm van een testspeler
-  else if (new URLSearchParams(location.search).has('demo')) await (await import('./host.js?v=41')).default(null);  // proberen zonder inloggen
+  if (hash.startsWith('#host')) await import('./basis/hostvenster.js?v=42');                                        // het hostvenster van Nabil
+  else if (hash.startsWith('#test-')) (await import('./test.js?v=42')).default(+hash.slice(6));                     // het scherm van een testspeler
+  else if (new URLSearchParams(location.search).has('demo')) await (await import('./host.js?v=42')).default(null);  // proberen zonder inloggen
   else {
-    const { openSpel } = await import('../../js/kasmi.js?v=41');
+    const { openSpel } = await import('../../js/kasmi.js?v=42');
     const spel = await openSpel(), { default: begin } = await import(spel.host ? './host.js' : './speler.js');
     await begin(spel);
   }

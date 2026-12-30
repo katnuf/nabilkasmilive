@@ -1,0 +1,9 @@
+// De poppetjes op de plek van de camera's: ze praten, knipperen, juichen en kijken sip. Op de site komt hier het echte beeld van de camera (zet(video)).
+const STAND = ['rust', 'praat', 'knip', 'blij', 'sip', 'kaal'], alle = [], rnd = (a, b) => a + Math.random() * (b - a);
+export function maakPop(id) {
+  const e = document.createElement('div'); e.className = 'pop'; const i = {}; const alles = id === 'h' ? STAND : [...STAND, 'rust_g', 'praat_g', 'knip_g', 'blij_g', 'sip_g']; for (const s of alles) { const m = i[s] = new Image(); m.src = new URL(`beeld/${id}_${s}.webp`, import.meta.url).href; m.alt = ''; e.append(m); } e.style.setProperty('--d', rnd(3.2, 4.8) + 's'); e.style.setProperty('--z', rnd(-4, 0) + 's');
+  const p = { id, e, basis: 'rust', praat: false, goud: false, nu: '', knip: rnd(1, 4), mond: 0, open: false, zin: 1 }; const toon = s => { if (p.goud && i[s + '_g']) s += '_g'; if (s === p.nu) return; p.nu = s; for (const k of alles) i[k].classList.toggle('aan', k === s); }; p.toon = toon; toon('rust'); alle.push(p); return p;
+}
+/* goud = deze speler draagt de gouden snor */
+export const stem = (id, basis, praat = false, goud) => alle.forEach(p => { if (p.id !== id) return; if (goud !== undefined) p.goud = goud; if (p.basis !== basis && basis === 'blij') { p.e.classList.remove('spring'); void p.e.offsetWidth; p.e.classList.add('spring'); } p.basis = basis; p.praat = praat; p.e.classList.toggle('praat', praat); });
+setInterval(() => { for (const p of alle) { p.knip -= .09; if (p.knip < -.14) p.knip = rnd(1.6, 5); const dicht = p.knip < 0; if (p.basis === 'rust') { if (p.praat) { p.zin -= .09; if (p.zin < -.5) p.zin = rnd(.9, 2.4); p.open = p.zin > 0 && Math.random() < .62 ? !p.open : p.zin > 0 && p.open; } else p.open = false; p.toon(dicht ? 'knip' : p.open ? 'praat' : 'rust'); } else p.toon(p.basis); } }, 90);
