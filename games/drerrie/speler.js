@@ -6,7 +6,11 @@ export default function (spel) {
   const send = m => { if (conn?.open) conn.send(m); };
   const nabil = t => { $('pNabil').textContent = t || ''; $('pNabil').hidden = !t; };
   const vertel = k => { try { parent.spelKlaar(k); } catch { } };
-  $('laden').hidden = true; $('formS').hidden = false;
+  if (spel.demo) {   // proefversie: dit scherm zit in een kader en praat met de pagina eromheen
+    $('start').hidden = true; $('zaal').hidden = false; $('stage').classList.add('spl'); $('popH').hidden = false; conn = { open: true, send: m => parent.drerrieDoe?.(m) }; DRERRIE.geluid = []; DRERRIE.muziek = {};
+    haalFilms(); window.proefOntvang = m => ontvang(m); parent.drerrieKlaar?.();
+  }
+  $('laden').hidden = true; $('formS').hidden = !!spel.demo;
 
   // Alleen Nabil kan de stand schrijven, dus dit adres is echt van hem.
   spel.stand(s => { const id = typeof s?.peer === 'string' ? s.peer : null; if (id === hostId) return; hostId = id; if (peer?.open) maakConn(); });
@@ -21,12 +25,12 @@ export default function (spel) {
   $('formS').addEventListener('submit', async e => {
     e.preventDefault(); fout(''); wakeAudio(); volScherm(); $('meeS').disabled = true;
     try { stream = await openCam(); } catch (err) { $('meeS').disabled = false; return fout(camFout(err)); }
-    bewaak(); $('start').hidden = true; $('zaal').hidden = false; $('stage').classList.add('spl'); wacht('Nabil zet de studio klaar…'); verbind();
+    bewaak(); $('start').hidden = true; $('zaal').hidden = false; $('stage').classList.add('spl'); wacht('Nabil zet de denkzaal klaar…'); verbind(); haalFilms();
   });
   // Je eigen beeld: op je eigen stoel, of in de wachtkamer op de middelste
   function mijzelf() { const i = ik >= 0 ? ik : 1; [0, 1, 2].forEach(j => { const v = $('v' + j); v.classList.toggle('spiegel', j === i); if (j === i) { v.muted = true; film(v, stream); } else { v.muted = false; if (ik < 0) film(v, null); } }); }
   function wacht(t, stil) {
-    muziek(stil ? null : 'intro'); introUit();
+    muziek(stil ? null : 'intro'); filmUit();
     ik = -1; sel = []; call?.close(); call = null; film($('vNabil'), null); nabil('Nabil is zo bij je'); vertel(true);
     zetS({ fase: 'wacht', tekst: t, cfg: {}, beurt: -1, klaar: true, klok: {}, sp: [null, { naam, t: DRERRIE.start }, null] }); fxN = null; mijzelf(); drawStudio(); $('ctrl').hidden = true;
   }
@@ -57,7 +61,7 @@ export default function (spel) {
     c.on('data', m => { if (c === conn) ontvang(m); }); c.on('close', () => { if (c === conn) opnieuw(); });
   }
   function opnieuw() { if (!mag) return; if (ik >= 0) nabil('Verbinding weg, we proberen het opnieuw…'); clearTimeout(tm); tm = setTimeout(() => { if (peer.open) maakConn(); else opnieuw(); }, 3000); }
-  setInterval(() => { if (!conn?.open) return; send({ t: 'hi' }); if (Date.now() - laatst > 20000) { laatst = Date.now(); opnieuw(); } }, 4000);
+  if (!spel.demo) setInterval(() => { if (!conn?.open) return; send({ t: 'hi' }); if (Date.now() - laatst > 20000) { laatst = Date.now(); opnieuw(); } }, 4000);
   addEventListener('pagehide', () => { try { conn?.close(); } catch { } });
 
   function ontvang(m) {
@@ -66,7 +70,7 @@ export default function (spel) {
     if (m.t === 'queue') return wacht(m.dag ? 'Bedankt voor het spelen! Kijk de finale op Twitch.' : m.bezig ? 'Er is een spel bezig. Blijf hier voor het volgende!' : 'Blijf hier, Nabil kiest wie er mee mag doen!', m.bezig);
     if (m.t === 'klaar') { if (m.prijs) { vertel(true); vergroot(false); try { parent.naarLobby(); } catch { } } return; }
     if (m.t !== 'S') return;
-    const oud = S, nieuw = ik < 0; ik = m.S.ik; zetS(m.S); if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); if (nieuw) { vertel(false); nabil('Nabil komt in beeld…'); $('ctrl').hidden = false; }
+    const oud = S, nieuw = ik < 0; ik = m.S.ik; zetS(m.S); if (S.vol && (S.vol.m !== volume.m || S.vol.e !== volume.e)) zetVolume(S.vol.m, S.vol.e); if (nieuw) { vertel(false); nabil(spel.demo ? '' : 'Nabil komt in beeld…'); $('ctrl').hidden = false; }
     // eigen selectie blijft staan tot de host iets anders zegt
     if (S.nr !== oud?.nr || S.beurt !== ik || S.fx?.n !== oud?.fx?.n) sel = []; S.sel = S.beurt === ik ? sel : S.sel;
     drawStudio(ik); beelden(); effecten(); bediening();
@@ -75,7 +79,7 @@ export default function (spel) {
     const mijn = S.beurt === ik && !S.klaar, r2 = S.fase === 'r2', p = S.sp[ik], k = [S.nr, mijn, S.fase].join(), ronde = ['r1', 'r2', 'r3'].includes(S.fase);
     $('ctrl').classList.toggle('mijn', mijn); $('inp').hidden = $('stuur').hidden = !mijn || r2; $('pas').hidden = !mijn; $('pas').textContent = S.fase === 'r3' ? 'Stop' : 'Pas';
     $('pas').disabled = $('stuur').disabled = S.pauze;
-    $('ctrlT').textContent = ['zoek', 'uit'].includes(S.fase) ? 'Spannend…' : S.fase === 'dag' || S.fase === 'weg' ? S.eruit === ik ? 'Neem afscheid van Nabil' : 'Jij zit in de finale!' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4). Nog ${S.hart} ${S.hart === 1 ? 'hartje' : 'hartjes'}` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : S.volgt === ik ? `De volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'} is voor jou!` : S.volgt >= 0 ? `Volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'}: ` + S.sp[S.volgt].naam : 'Luister naar Nabil';
+    $('ctrlT').textContent = ['zoek', 'uit'].includes(S.fase) ? 'Spannend…' : S.fase === 'open' ? 'Daar gaan we!' : S.fase === 'dag' || S.fase === 'weg' ? S.eruit === ik ? 'Neem afscheid van Nabil' : 'Jij zit in de finale!' : S.fase === 'einde' ? S.win === ik ? 'Jij bent de slimste drerrie!' : 'Goed gespeeld!' : mijn && r2 ? `Tik 4 woorden aan die bij elkaar horen (${sel.length} van 4). Nog ${S.hart} ${S.hart === 1 ? 'hartje' : 'hartjes'}` : S.pauze ? 'De klok staat stil' : ronde && !S.klaar && S.beurt >= 0 ? S.sp[S.beurt].naam + ' is aan de beurt' : S.volgt === ik ? `De volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'} is voor jou!` : S.volgt >= 0 ? `Volgende ${S.fase.startsWith('r2') ? 'puzzel' : 'vraag'}: ` + S.sp[S.volgt].naam : 'Luister naar Nabil';
     if (mijn && !r2 && !S.pauze) $('ctrlT').textContent = 'Jij bent aan de beurt!'; if (p?.stil) $('ctrlT').textContent += ' (Nabil heeft je even gedempt)';
     if (k !== kern) { kern = k; $('inp').value = ''; if (mijn && !r2) $('inp').focus({ preventScroll: true }); else $('inp').blur(); }
   }

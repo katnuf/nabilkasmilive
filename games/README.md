@@ -59,6 +59,21 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 - "Camera's" (toets C) zet het spel stil: `pauze()` in `regels.js` schuift alle tijden op. "Demp mij" is toets J.
 - `samenvatting()` telt per test wie op 1 stond. Hij gaat pas naar spelers na de onthulling, want er staat in wie de snor is.
 
+## De Slimste Drerrie (`games/drerrie/`)
+
+3 spelers, 3 rondes, met de camera van Nabil erbij. Sinds 31 december 2026 in dezelfde 3D-kleistijl als de andere spellen: een bibliotheek (de denkzaal) met professor Drerrie. Bekijken zonder inloggen: `games/drerrie/?demo`, met testspelers en de telefoon van speler 1 ernaast.
+
+- `host.js` is de kant van Nabil (spelregels, klok, verbindingen), `speler.js` die van de speler, `telefoon.js` het staande venster voor TikTok. `shared.js` tekent alles aan de hand van `S`, het beeld dat de host stuurt. Het goede antwoord gaat pas mee als de vraag voorbij is.
+- `regie.html` is het losse venster met de bediening. Het is zelf leeg: `host.js` zet het blok `#regie` erin en haalt het terug als het venster dichtgaat. Gebruik in `host.js` de eigen `$`, die zoekt in allebei de vensters. Meldingen voor Nabil gaan naar de regie, nooit in beeld.
+- `wereld/`: het 3D-beeld (three.js en `kern.js` van De Snitch, modellen uit Blender). `zaal.js` bevat het decor en elk filmpje als functie van de tijd. `three.js` en `modellen.js` (6 MB) nooit helemaal lezen. Alleen het beeldvenster van Nabil draait dit live. Lukt 3D niet, dan blijft een vaste achtergrond over en spelen de opgenomen filmpjes.
+- `film/`: dezelfde filmpjes, opgenomen voor spelers en TikTok, liggend (`-l`) en staand (`-s`). De teksten (ronde, naam, logo) komen er los overheen, tijden in `FILM` in `shared.js`. Iets veranderd in `wereld/`? Neem ze opnieuw op met `scripts/drerrie/neem.py`. De losse poppetjes komen uit `plaatjes.py`.
+- Modellen opnieuw maken: `pip install bpy`, dan `python3 scripts/drerrie/drerrie.py games/drerrie/wereld/modellen.js 32`.
+- De klappen in de filmpjes vallen gelijk met de geluiden in `geluid/`. De geluiden en muziek zijn door Anas gekozen: niet vervangen.
+- Plekken op de stream staan in `drerrie.css` als `--x --y --w --h` in procenten van de breedte, per moment (`data-f`) en per beeldkeuze (`data-m`). Bovenaan blijft tussen 48.7 en 77.2 een strook van 6.6 hoog vrij voor de dono goal.
+- Namen staan los op de onderrand van de camera, zonder balk erachter. Zo wil Anas het.
+- Vragen: `vragen.js` is versleuteld, want deze repo is openbaar. Zet nooit leesbare vragen of de regiecode in de repo. Een nieuwe lijst maak je met `scripts/drerrie-vragen.mjs`, en daarna gaat `VERSIE` in `host.js` omhoog. De vragen in `demo.js` zijn alleen voor de proefversie.
+- Er staat `?v=` achter elk bestand dat een ander bestand laadt, ook in `wereld/`. Hoog dat overal tegelijk op.
+
 ## De Snitch (`games/snitch/`)
 
 6 tot 12 spelers. Opgezet zoals Wie is de Snor: `host.js` is de kant van Nabil, `speler.js` die van de speler, `mozaiek.js` stuurt alle camera's in één beeld. Bekijken zonder inloggen: `games/snitch/?demo`, met testspelers en het scherm van één speler ernaast.

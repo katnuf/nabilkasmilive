@@ -1,7 +1,10 @@
 // Kant van Nabil: zet spelers op een stoel, is de baas over het spel en stuurt ieders beeld en geluid door.
 // Alles loopt via Nabil: spelers zien en horen elkaar, maar krijgen nooit elkaars IP-adres of het goede antwoord.
+// Het blok #regie (alle knoppen) verhuist naar een los venster (regie.html), zodat de kijkers alleen het spel zien.
 export default async function (spel) {
-  const C = DRERRIE, SK = 'drerrie.game.' + spel.sid;
+  const C = DRERRIE, DEMO = !!spel.demo, SK = 'drerrie.game.' + spel.sid, Rg = document.getElementById('regie');
+  const $ = id => id === 'regie' ? Rg : document.getElementById(id) || Rg.querySelector('#' + id);   // ook als de knoppen in het andere venster staan
+  let zegT; const meld = t => { const e = $('zeg'); e.textContent = t; e.hidden = false; clearTimeout(zegT); zegT = setTimeout(() => { e.hidden = true; }, 8000); };
   const kast = o => ({ get: k => { try { return JSON.parse(o.getItem(k)); } catch { return null; } }, set: (k, v) => { try { o.setItem(k, JSON.stringify(v)); } catch { } } });
   const ss = kast(sessionStorage), ls = kast(localStorage);
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
@@ -19,7 +22,7 @@ export default async function (spel) {
   const maakBank = t => { const b = { r1: LEES.r1(t.r1 || ''), r2: LEES.r2(t.r2 || ''), r3: LEES.r3(t.r3 || '') }; return b.r1.length && b.r2.length && b.r3.length ? b : null; };
   // vragen.js is versleuteld. Openen kan met de regiecode, of vanzelf met de lijst die al in de database staat.
   async function open(sleutels) {
-    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=43'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=46'; s.onload = ok; s.onerror = nee; document.head.append(s); });
     const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let K = null;
     for (const [soort, w] of sleutels) { const D = B.k[soort]; try {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']);
@@ -46,7 +49,7 @@ export default async function (spel) {
     if (l.length < n) { bank[r].forEach(x => used.delete(code(x.q))); l = [...l, ...schud(bank[r].filter(x => !l.includes(x))).slice(0, n - l.length)]; meld('Alle vragen van ' + ({ r1: 'ronde 1', r2: 'ronde 2', r3: 'de finale' })[r] + ' zijn geweest. Ze worden opnieuw gebruikt.'); }
     return l;
   }
-  function geweest(x) { used.add(code(x.q)); ls.set('drerrie.geweest', [...used]); clearTimeout(gebT); gebT = setTimeout(() => spel.zetInstelling('drerrieGebruikt', { h: [...used].join(' ') }).catch(console.error), 1500); }
+  function geweest(x) { used.add(code(x.q)); if (DEMO) return; ls.set('drerrie.geweest', [...used]); clearTimeout(gebT); gebT = setTimeout(() => spel.zetInstelling('drerrieGebruikt', { h: [...used].join(' ') }).catch(console.error), 1500); }
 
   // Nakijken: hoofdletters, accenten, lidwoorden en kleine typfouten maken niet uit
   const CIJF = 'nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig'.split(' ');
@@ -107,7 +110,10 @@ export default async function (spel) {
   let afT;
   function valAf(i) { G.eruit = i; G.afval = { uid: sp(i).uid, naam: sp(i).naam, test: sp(i).test }; G.fase = 'zoek'; fx('afvallen'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'zoek') doe(bekend); }, C.onthulling * 1000); }
   function bekend() { G.fase = 'dag'; fx('eruit', G.eruit, 'ERUIT'); }
-  function uitzwaaien() { G.fase = 'weg'; fx('zwaai'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'weg') vertrek(); }, 2300); }
+  function uitzwaaien() { G.fase = 'weg'; fx('zwaai'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'weg') vertrek(); }, 4250); }
+  // De opening: het filmpje speelt, daarna komt ronde 1 vanzelf
+  function opening() { G.fase = 'open'; G.stoel.forEach(p => { if (p) p.t = C.start; }); fx('open'); clearTimeout(afT); const g = G; afT = setTimeout(() => { if (G === g && G.fase === 'open') doe(ronde1); }, 5850); }
+  function ronde1() { clearTimeout(afT); G.fase = 'r1i'; fx('intro'); }
   function vertrek() { const p = sp(G.eruit); G.stoel[G.eruit] = null; naarRij(p); sporen(); doe(() => { G.fase = 'r3i'; fx('intro'); }); rij(); }
 
   // Wat een speler stuurt. Alleen wie aan de beurt is telt, en alleen voor de vraag die nu in beeld staat.
@@ -246,15 +252,34 @@ export default async function (spel) {
   document.querySelectorAll('.stoel .mic').forEach(b => { b.onclick = () => { b.blur(); const p = sp(+b.dataset.i); if (p && !p.test) demp([p], !p.stil); }; });
   function verberg(i) { const p = sp(i); if (!p || p.test) return; p.dicht = !p.dicht; sporen(); bij(); }
   function rekenGoed() { if (!bezig()) return; doe(() => { if (G.fase === 'r1') return goed1(G.beurt); const al = G.gevonden.map(g => g[0]), k = [0, 1, 2, 3, 4].find(k => !al.includes(k)); goedN(k); }); }
-  $('groot').onclick = e => { wakeAudio(); vergroot(); e.currentTarget.blur(); };
+  $('dempAl').onclick = e => { e.currentTarget.blur(); dempAlle(); };
   addEventListener('pointerdown', () => { wakeAudio(); [0, 1, 2].forEach(i => { const v = $('v' + i); if (v.srcObject && v.paused) v.play().catch(() => { }); }); });
-  addEventListener('keydown', e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || $('vrD').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return; wakeAudio();
-    if (e.code === 'Space') { e.preventDefault(); document.activeElement?.blur(); document.querySelector('#knoppen .knop:not(.licht)')?.click(); }
-    if (e.code === 'KeyP') document.querySelector('#knoppen [data-k=pauze]')?.click(); if (e.code === 'KeyG') document.querySelector('#knoppen [data-k=goed]')?.click();
+  const toets = e => {
+    const a = e.target.ownerDocument?.activeElement; if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('vrD').open || /INPUT|SELECT|TEXTAREA/.test(a?.tagName) && a.type !== 'checkbox') return; wakeAudio();
+    if (e.code === 'Space') { e.preventDefault(); a?.blur?.(); Rg.querySelector('#knoppen .knop:not(.licht)')?.click(); }
+    if (e.code === 'KeyP') Rg.querySelector('#knoppen [data-k=pauze]')?.click(); if (e.code === 'KeyG') Rg.querySelector('#knoppen [data-k=goed]')?.click();
     if (e.code === 'KeyM') dempAlle();
     if (/^Digit[1-3]$/.test(e.code)) verberg(+e.code.at(-1) - 1);
-  });
+  };
+  addEventListener('keydown', toets);
+
+  /* ---------- de knoppen in een los venster ---------- */
+  let venster = null;
+  const terugHalen = () => { if (Rg.ownerDocument !== document) $('zaal').append(Rg); venster = null; $('openRegie').hidden = false; };
+  window.drerrieRegie = w => {
+    if (venster && venster !== w && !venster.closed) return; venster = w; w.document.body.append(Rg); $('openRegie').hidden = true;
+    w.addEventListener('keydown', toets); w.addEventListener('pointerdown', wakeAudio); w.addEventListener('pagehide', () => { if (venster === w) terugHalen(); });
+  };
+  setInterval(() => { if (venster?.closed) terugHalen(); }, 1000);
+  function openRegie() {
+    if (venster && !venster.closed) return venster.focus(); const p = ls.get('drerrie.venster') || {}, b = p.w > 300 ? p.w : Math.min(960, screen.availWidth), h = p.h > 300 ? p.h : Math.min(900, screen.availHeight - 60);
+    let w = null; try { w = window.open('regie.html', 'drerrie-regie', `popup,width=${b},height=${h},left=${p.x ?? (screen.availLeft || 0) + 20},top=${p.y ?? (screen.availTop || 0) + 20}`); } catch { }
+    if (!w) meld('Je browser hield het regievenster tegen. Sta pop-ups toe voor deze site en klik rechtsonder in beeld op Open het regievenster.');
+  }
+  $('openRegie').onclick = e => { e.currentTarget.blur(); openRegie(); };
+  $('volledig').onclick = e => { e.currentTarget.blur(); volScherm(true); };
+  document.addEventListener('fullscreenchange', () => { $('volledig').textContent = document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm'; });
+
   const MODI = [['spel', 'Spel'], ['cams', "Camera's"], ['host', 'Alleen ik']]; let modus = 'spel';
   function zetModus(m) { modus = m; $('stage').dataset.m = m; for (const b of $('modi').children) b.setAttribute('aria-pressed', b.dataset.m === m); }
   $('modi').replaceChildren(...MODI.map(([m, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.textContent = t; b.onclick = () => { zetModus(m); b.blur(); }; return b; })); zetModus('spel');
@@ -263,7 +288,8 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=43', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    const van = stil ? window : Rg.ownerDocument.defaultView || window;   // een pop-up mag alleen vanuit het venster waarin geklikt is
+    tel = van.open(new URL('?tel=1&v=46', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.'); return !!tel;
   }
   $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };
@@ -290,7 +316,7 @@ export default async function (spel) {
   function teken() {
     if (!S) zetS(beeld()); drawStudio();
     G.stoel.forEach((p, i) => { const v = $('v' + i); film(v, p && R[p.uid]?.stream || null); v.muted = !!(p?.dicht || p?.stil); });
-    const a = alleStil(); $('micAlle').hidden = !echte().length; $('micAlle').classList.toggle('uit', a); $('micAlle').ariaLabel = a ? 'Iedereen weer laten praten' : 'Iedereen dempen';
+    const a = alleStil(); $('micAlle').hidden = !echte().length; $('micAlle').classList.toggle('uit', a); $('micAlle').ariaLabel = $('dempAl').textContent = a ? 'Iedereen weer laten praten' : 'Iedereen dempen'; $('dempAl').hidden = !echte().length;
     $('stVr').textContent = `${bank.r1.length} vragen, ${bank.r2.length} puzzels en ${bank.r3.length} finalevragen. Nieuwe spellen over: ${Math.min(Math.floor(vrij('r1').length / C.vragen), Math.floor(vrij('r2').length / C.puzzels), Math.floor(vrij('r3').length / 6))}`;
     knoppen(); tekenSp();
   }
@@ -298,7 +324,8 @@ export default async function (spel) {
   function knoppen() {
     const L = [], b = (...a) => L.push(a), n = G.stoel.filter(Boolean).length, f = G.fase, w = i => sp(i)?.naam;
     let t = 'Regie', uitleg = '';
-    if (f === 'intro') { if (n >= 2) b(n === 3 ? 'Start het spel' : 'Start met 2 spelers', () => doe(() => { G.fase = 'r1i'; G.stoel.forEach(p => { if (p) p.t = C.start; }); fx('intro'); rij(); }), n === 3 ? '' : 'licht'); else uitleg = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : 'Wachten tot spelers hun camera aanzetten…'; if (n < 3) b('Testspeler erbij', () => zitten({ uid: 'test' + Date.now(), naam: 'Testspeler ' + (n + 1), test: true }), 'licht'); }
+    if (f === 'intro') { if (n >= 2) b(n === 3 ? 'Start het spel' : 'Start met 2 spelers', () => { doe(opening); rij(); }, n === 3 ? '' : 'licht'); else uitleg = queue.length ? 'Zet spelers in het spel. Jullie kunnen dan meteen praten.' : 'Wachten tot spelers hun camera aanzetten…'; if (n < 3) b('Testspeler erbij', () => zitten({ uid: 'test' + Date.now(), naam: 'Testspeler ' + (n + 1), test: true }), 'licht'); }
+    if (f === 'open') { t = 'De opening'; uitleg = 'Daarna begint ronde 1 vanzelf.'; b('Sla de opening over', () => doe(ronde1), 'licht'); }
     if (/^r\di$/.test(f)) { t = f === 'r1i' ? 'Ronde 1' : f === 'r2i' ? 'Ronde 2' : 'Finale'; b(f === 'r3i' ? 'Begin de finale' : 'Begin ' + t.toLowerCase(), () => doe(() => begin(f.slice(0, 2)))); }
     if (ronde()) {
       t = f === 'r1' ? `Vraag ${G.qi + 1} van ${G.lijst.length}` : f === 'r2' ? `Puzzel ${G.qi + 1} van ${G.lijst.length}` : 'Finale';
@@ -319,7 +346,7 @@ export default async function (spel) {
   let sK = '';
   function tekenSp() {
     const k = JSON.stringify([G.stoel.map(p => p && [p.uid, p.dicht]), G.fase === 'intro']); if (k === sK) return; sK = k;
-    $('spLijst').replaceChildren(...G.stoel.flatMap((p, i) => { if (!p) return []; const d = document.createElement('div'), n = document.createElement('b'); n.textContent = (i + 1) + '. ' + p.naam; d.append(n);
+    $('spLijst').replaceChildren(...G.stoel.flatMap((p, i) => { if (!p) return []; const d = document.createElement('div'), n = document.createElement('b'); n.textContent = (i + 1) + '. ' + p.naam; d.append(n); d.style.setProperty('--k', KLEUR[i]);
       if (G.fase === 'intro') d.append(knop('Eruit', () => opstaan(i), 'licht')); else if (G.fase !== 'einde') d.append(knop('-10', () => doe(() => { sp(i).t = Math.max(1, sp(i).t - 10); }), 'licht'), knop('+10', () => doe(() => { sp(i).t += 10; }), 'licht'));
       if (!p.test) d.append(knop(p.dicht ? 'Toon' : 'Verberg', () => verberg(i), p.dicht ? 'rood' : 'licht')); return [d]; }));
   }
@@ -357,6 +384,41 @@ export default async function (spel) {
     try { await spel.zetInstelling('drerrie', t); tekst = t; bank = b; teken(); $('vrD').close(); meld('De vragenlijst is opgeslagen.'); } catch (e) { console.error(e); f('Opslaan lukte niet. Probeer het opnieuw.'); }
   };
 
+  /* ---------- het 3D-beeld achter alles ---------- */
+  async function bouwZaal() {
+    try {
+      $('laadBalk').hidden = false; const stap = q => { $('laadBalk').value = q; return new Promise(r => setTimeout(r, 16)); }; await stap(.1);
+      const [{ Zaal }, { tijd }] = await Promise.all([import('./wereld/zaal.js?v=46'), import('./wereld/kern.js?v=46')]); await stap(.45);
+      const doek = $('beeld3d'), z = new Zaal(doek), p = z.p; let scherp = 1; p.pr = 1; z.maat(480, 270); await stap(.6);
+      // alles één keer klein tekenen, dan hapert er straks geen filmpje
+      const L = ['open', 'r1i', 'r2i', 'r3i', 'weg', 'einde']; for (let i = 0; i < L.length; i++) { z.speel(L[i], { i: i % 3, wie: [0, 1, 2] }); for (const d of [.3, 1.4, 1]) { tijd.nu += d; z.update(d); } await stap(.6 + .06 * (i + 1)); } z.rust('spel');
+      const maat = () => { const r = $('stage').getBoundingClientRect(); if (r.width < 40) return; p.pr = Math.min(devicePixelRatio || 1, 1920 / r.width, 2) * scherp; z.maat(Math.round(r.width), Math.round(r.height)); }; new ResizeObserver(maat).observe($('stage'));
+      let vorig = performance.now(), n = 0, som = 0;
+      const lus = nu => {
+        requestAnimationFrame(lus); const d = nu - vorig, snel = z.film && z.f0 < 6; if (!snel && d < 31 || d < 12) return; vorig = nu;   // rustig beeld: 30 keer per seconde is genoeg, dan blijft er kracht over voor de camera's
+        const dt = Math.min(snel ? 1 : .06, d / 1000); tijd.nu += dt; z.update(dt);
+        if (d < 400) { som += d; if (++n >= 45) { if (som / n > 48 && scherp > .5) { scherp *= .75; maat(); } n = som = 0; } }
+      };
+      requestAnimationFrame(lus); ZAAL = z; doek.hidden = false; await stap(1); window.drerrieZaal = z;
+    } catch (e) { console.error('3D:', e); $('beeld3d').hidden = true; ZAAL = null; haalFilms(); meld('Het 3D-beeld kon niet laden. Het spel werkt gewoon, met een vaste achtergrond.'); }
+  }
+
+  /* ---------- proefversie (?demo): speler 1 speel je zelf in het kader, de andere twee speelt de computer ---------- */
+  function proef() {
+    document.body.classList.add('demo'); $('proef').hidden = false; $('popH').hidden = false; for (const id of ['telKnop', 'camInst', 'vrInst', 'openRegie']) $(id).hidden = true; $('chatAan').closest('label').hidden = true; $('plekChat').hidden = true; document.querySelector('.sts').hidden = true;
+    ['Appie', 'Samira', 'Moes'].forEach((naam, i) => zitten({ uid: 'test' + i, naam, test: true })); const F = $('proefF');
+    window.drerrieDoe = m => zet(0, m); window.drerrieKlaar = () => { F._klaar = true; naarKader(); }; F.src = '?demo&speler'; let oud = '', wacht = 0, nr = '';
+    const naarKader = () => { try { F.contentWindow?.proefOntvang?.({ t: 'S', S: beeld(0) }); } catch (e) { console.warn(e); } };
+    setInterval(() => {
+      const b = beeld(0), k = JSON.stringify([b.fase, b.beurt, b.klaar, b.pauze, b.nr, b.v, b.sel, b.gepast, b.pog, b.hart, b.fx?.n, b.volgt, b.prijs, b.klok.run, b.vol, b.sp.map((p, i) => p && [p.naam, b.klok.run && b.beurt === i ? 0 : p.t])]); if (k !== oud) { oud = k; naarKader(); }
+      if (!bezig() || G.beurt < 1 || G.pauze || !G.vanaf) return; const nu = [G.nr, G.beurt, G.gevonden.length, G.pogingen?.length].join(); if (nu !== nr) { nr = nu; wacht = Date.now() + 1800 + rnd(3200); } if (Date.now() < wacht) return; nr = '';
+      const i = G.beurt, x = G.lijst[G.qi], q = G.nr, goed = rnd(100) < 62; if (!goed) return zet(i, rnd(2) && G.fase !== 'r2' ? { t: 'antw', v: ['Geen idee', 'Een snor?', 'Banaan', 'Mijn oma'][rnd(4)], q } : { t: 'pas', q });
+      if (G.fase === 'r1') return zet(i, { t: 'antw', v: x.a[0], q }); const al = G.gevonden.map(g => g[0]), vrij = (G.fase === 'r2' ? [0, 1, 2] : [0, 1, 2, 3, 4]).filter(k => !al.includes(k)), g = vrij[rnd(vrij.length)];
+      zet(i, G.fase === 'r2' ? { t: 'sel', w: G.groep.map((y, j) => y === g ? j : -1).filter(j => j >= 0), q } : { t: 'antw', v: x.a[g][0], q });
+    }, 250);
+    addEventListener('pointerdown', wakeAudio, { once: true }); bij();
+  }
+
   /* ---------- openen ---------- */
   const toon = id => { for (const x of ['laden', 'ipKeus', 'klaarK', 'formH']) $(x).hidden = x !== id; };
   const [vr, geb, inst] = await Promise.all([spel.leesInstelling('drerrie'), spel.leesInstelling('drerrieGebruikt').catch(() => null), spel.leesInstelling('turn').catch(() => null)]);
@@ -375,17 +437,20 @@ export default async function (spel) {
       $('meeH').disabled = false;
     }; });
   }
-  const turns = inst?.lijst || (inst?.tn && inst.tu ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu }] : []);
-  if (!turns.length && !ls.get('milli.zonderIp')) { toon('ipKeus'); await new Promise(ok => { $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); }; }); }
+  const turns = DEMO ? [] : inst?.lijst || (inst?.tn && inst.tu ? [{ naam: 'Metered', krap: true, tn: inst.tn, tw: inst.tw, tu: inst.tu }] : []);
+  if (!DEMO && !turns.length && !ls.get('milli.zonderIp')) { toon('ipKeus'); await new Promise(ok => { $('ipZo').onclick = () => { ls.set('milli.zonderIp', true); ok(); }; }); }
   const mobiel = matchMedia('(pointer:coarse)').matches; $('telOok').closest('label').hidden = $('telKnop').hidden = mobiel; $('telOok').checked = !mobiel && ls.get('milli.telOok') !== false;
-  G = ss.get(SK) || G;
-  if (G.fase !== 'intro' || !(mobiel || !$('telOok').checked || openTel(true))) await new Promise(ok => { toon('klaarK'); $('kOpen').focus(); $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!mobiel) { ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(); } ok(); }; });
-  G.vanaf = null; if (G.fase === 'zoek') G.fase = 'dag'; if (bezig()) G.pauze = true;   // na verversen staat de klok stil tot Nabil hem weer aanzet
-  $('vNabil').muted = true; $('vNabil').classList.add('spiegel'); $('start').hidden = true; $('zaal').hidden = $('regie').hidden = false; wakeAudio();
-  $('stage').classList.add('hst'); $('plekChat').hidden = $('modi').hidden = false;
+  if (!DEMO) G = ss.get(SK) || G;
+  // Deze klik is ook nodig om het geluid van de spelers te mogen doorgeven en om de losse vensters te mogen openen
+  if (!DEMO) await new Promise(ok => { toon('klaarK'); $('kOpen').focus(); $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!mobiel) { openRegie(); ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(true); } ok(); }; });
+  toon('laden'); $('ladenT').textContent = 'De denkzaal wordt opgebouwd…'; await bouwZaal();
+  G.vanaf = null; if (G.fase === 'open') G.fase = 'r1i'; if (G.fase === 'zoek') G.fase = 'dag'; if (bezig()) G.pauze = true;   // na verversen staat de klok stil tot Nabil hem weer aanzet
+  $('vNabil').muted = true; $('vNabil').classList.add('spiegel'); $('start').hidden = true; $('zaal').hidden = $('regie').hidden = $('hoek').hidden = false; wakeAudio();
+  $('stage').classList.add('hst'); zetStaand(); $('plekChat').hidden = false;
   $('chatAan').checked = ls.get('milli.chat') !== false; const cz = () => { $('plekChat').classList.toggle('leeg', !$('chatAan').checked); ls.set('milli.chat', $('chatAan').checked); }; $('chatAan').onchange = cz; cz();
   $('volM').value = volume.m; $('volE').value = volume.e; $('volM').oninput = $('volE').oninput = () => { zetVolume(+$('volM').value, +$('volE').value); bij(); }; $('volM').onchange = $('volE').onchange = e => e.target.blur();
-  bij(); if (G.fase === 'weg') vertrek(); spel.spelers(l => { spelers = l; koppel(); rij(); }); spel.zetten(l => { zetten = l; koppel(); rij(); }); chat(); pakCam().catch(camStuk);
+  if (DEMO) return proef();
+  bij(); if (G.fase === 'weg') vertrek(); if (!mobiel && $('telOok').checked && !tel) meld('Je browser hield de telefoonversie tegen. Klik op Telefoonversie voor TikTok openen.'); spel.spelers(l => { spelers = l; koppel(); rij(); }); spel.zetten(l => { zetten = l; koppel(); rij(); }); chat(); pakCam().catch(camStuk);
 
   // Tussenserver die Nabils IP-adres verbergt: dezelfde instellingen als Wie wil een Millie
   const ijs = t => ({ iceServers: [{ urls: t.tu.split(' '), username: t.tn, credential: t.tw }], iceTransportPolicy: 'relay' });
