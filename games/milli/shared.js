@@ -39,7 +39,7 @@ function drawBoard(S, role) {
 
   $('stage').classList.toggle('vraagt', !!q && S.phase !== 'end');   // tijdens een vraag blijft die ook bij Camera 1, Camera 2 en Camera's in beeld
   // Vraag Nabil: grote letters, voor Nabil en op de telefoonversie. De speler ziet ze niet.
-  const nk = $('nabilKies'); nk.hidden = !(!speler && S.nabil && S.nabil.pick == null);
+  const nk = $('nabilKies'); nk.hidden = !(!speler && S.nabil && S.nabil.pick == null && !S.vote?.open);
   if (!nk.hidden) { const h = LET.map((l, i) => q.opts[i] === null ? '' : `<button type="button" data-i="${i}" aria-label="${l}">${l}</button>`).join(''); if (nk.dataset.k !== S.nr + h) { nk.dataset.k = S.nr + h; nk.innerHTML = h; } }
 
   // Vraagbalk: vraag, of de uitslag aan het eind
@@ -69,7 +69,7 @@ function drawBoard(S, role) {
   // Scherm in het midden: chatstemming en Nabils gok
   const v = S.vote; let html = '';
   if (v) html += `<div class="box${v.open ? '' : ' klaar'}"><h2>${v.open ? 'De chat stemt <span id="tik"></span>' : 'De chat zegt'}</h2><p>${v.open ? 'Typ A, B, C of D. ' : ''}<span style="white-space:nowrap">${v.total} ${v.total === 1 ? 'stem' : 'stemmen'}</span></p><div class="bars">` +
-    LET.map((l, i) => { if (q && q.opts[i] === null) return ''; const p = v.total ? Math.round(v.n[i] / v.total * 100) : 0; return `<div>${p}%<span><i style="height:${p}%"></i></span><b>${l}</b></div>`; }).join('') + '</div></div>';
+    LET.map((l, i) => { if (q && q.opts[i] === null) return ''; const p = v.total ? Math.round(v.n[i] / v.total * 100) : 0; return `<div data-i="${i}">${p}%<span><i style="height:${p}%"></i></span><b>${l}</b></div>`; }).join('') + '</div></div>';
   if (S.nabil) html += `<div class="box praat"><h2>Nabil ${S.nabil.pick == null ? 'denkt na…' : 'zegt ' + LET[S.nabil.pick]}</h2><p>${S.nabil.pick == null ? 'Hij weet het antwoord zelf ook niet.' : esc(q?.opts[S.nabil.pick] ?? '')}</p></div>`;
   $('hulp').innerHTML = html; $('hulp').hidden = !html || S.phase !== 'q';
 
@@ -116,7 +116,7 @@ let filmNu = '', filmS = null; function film(S = filmS) {
 async function start3d() {
   if (W3 || start3d.bezig) return; start3d.bezig = true; const doek = $('drie');
   try {
-    const m = await import('./drie/wereld.js?v=48'), licht = document.body.classList.contains('tel') || matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('licht'); if (new URLSearchParams(location.search).has('geen3d')) throw Error('uitgezet');
+    const m = await import('./drie/wereld.js?v=49'), licht = document.body.classList.contains('tel') || matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('licht'); if (new URLSearchParams(location.search).has('geen3d')) throw Error('uitgezet');
     const w = new m.Wereld(doek, { licht }); let vorig = 0, traag = 0, tel = 0; const rustig = 1000 / 31, snel = licht ? rustig : 1000 / 62, meet = () => { const b = $('stage').getBoundingClientRect(), q = $('plek3d').getBoundingClientRect(); if (!b.width) return; w.maat(b.width, b.height); if (q.height > 20) w.plek = { x: (q.left + q.width / 2 - b.left) / b.width, y: (q.top + q.height / 2 - b.top) / b.height, w: q.width / b.width, h: q.height / b.height }; };
     w.meet = meet; new ResizeObserver(meet).observe($('stage')); new ResizeObserver(meet).observe($('plek3d')); W3 = w; if (w3Wacht) { const [S, mo, t] = w3Wacht, na = (performance.now() - t) / 1000; w.zet(wStand(S)); if (mo && mo[1] + na < 6) { w.speel(mo[0] === 'stop1' ? 'stop' : mo[0], mo[1] + na, mo[2]); w.begin = performance.now() - (mo[1] + na) * 1000; } } meet();
     const lus = nu => {

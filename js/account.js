@@ -205,7 +205,7 @@ function volgSpelers() {
 function teken() { admin && !alsKijker ? tekenAdmin() : tekenKijker(); }
 
 /* Het spel-iframe blijft staan zolang de sessie loopt, zodat een update van de lijst het spel niet herlaadt. */
-const spelSrc = () => /^games\/[a-z0-9-]+\/$/.test(live?.url || '') ? live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=48' : null;   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
+const spelSrc = () => /^games\/[a-z0-9-]+\/$/.test(live?.url || '') ? live.url + '?sid=' + encodeURIComponent(live.sid) + '&v=49' : null;   /* v ophogen bij elke wijziging, anders gebruikt de browser oude bestanden */
 function frame() {
   const src = live?.status === 'playing' && spelSrc(); if (!src) return null;
   const f = el('iframe', { title: live.title, allow: 'autoplay; fullscreen; camera; microphone' }); f.src = src; f.dataset.src = src; f.className = 'heel'; f.onload = () => f.focus(); return f;

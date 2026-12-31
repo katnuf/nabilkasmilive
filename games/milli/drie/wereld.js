@@ -1,7 +1,7 @@
 // DE STUDIO VAN WIE WIL EEN MILLIE in 3D: de toren van reuzenmunten, het publiek, de lampen en alle animaties. Bewust geen poppetje voor de speler: de camera's zijn de spelers.
 // zet(stand) = hoe het nu is. speel(naam, sinds) = een animatie. plek = waar de toren in beeld staat (deel van het beeld, 0 tot 1).
-import * as T from './three.js?v=48';
-import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=48';
+import * as T from './three.js?v=49';
+import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=49';
 export const DUUR = { start: 6.4, laatste: 6.4, ff: 3.6, chat: 3.6, nabil: 3.6, pas: 3.6, goed: 1.7, fout: 3.0, stop: 3.4, win: 8 };
 const H = .46, FEEST = [3, 7], S = Math.sin, C = Math.cos, PI = Math.PI;
 const kl = new T.Color();

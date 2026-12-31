@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=48'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=49'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -79,7 +79,7 @@ export default async function (spel) {
   function openRegie(stil) {
     if (paneel && !paneel.closed) { paneel.focus(); return true; }
     const p = ls.get('milli.venster') || {}, b = p.w > 300 ? p.w : Math.min(980, screen.availWidth), h = p.h > 300 ? p.h : Math.min(860, screen.availHeight - 60);
-    let w = null; try { w = paneel = window.open('regie.html?v=48', 'milli-regie', `popup,width=${b},height=${h},left=${p.x ?? (screen.availLeft || 0) + 20},top=${p.y ?? (screen.availTop || 0) + 20}`); } catch { }
+    let w = null; try { w = paneel = window.open('regie.html?v=49', 'milli-regie', `popup,width=${b},height=${h},left=${p.x ?? (screen.availLeft || 0) + 20},top=${p.y ?? (screen.availTop || 0) + 20}`); } catch { }
     if (!w && !stil) meld('Je browser hield het venster tegen. Sta pop-ups toe voor deze site en klik op Hostpaneel openen.'); return !!w;
   }
   $('losKnop').onclick = () => openRegie();
@@ -188,7 +188,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=48', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=49', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }
@@ -212,22 +212,25 @@ export default async function (spel) {
     const gehad = G.soorten || (G.soorten = []), anders = vrij.filter(q => !gehad.includes(soort(q[0]))); if (anders.length) vrij = anders;
     const q = vrij[rnd(vrij.length)]; gehad.push(soort(q[0])); used.add(code(q[0])); bewaarGebruikt();
     const o = schud([1, 2, 3, 4]);
-    Object.assign(G, { tLeft: MILLI.seconds * 1000, tEnd: null, op: false, phase: 'q', nr: (G.nr || 0) + 1, sel: null, vote: null, nabil: null, q: { text: q[0], opts: o.map(i => q[i]), good: o.indexOf(1) } });
+    Object.assign(G, { tLeft: MILLI.seconds * 1000, tEnd: null, op: false, phase: 'q', nr: (G.nr || 0) + 1, sel: null, vote: null, nabil: null, half: false, q: { text: q[0], opts: o.map(i => q[i]), good: o.indexOf(1) } });
   }
+  // 50-50: welke twee vallen weg. Dat is al bekend bij het begin, want de animatie laat het zien
+  const kiesHalve = () => { G.halve = schud([0, 1, 2, 3].filter(i => i !== G.q.good)).slice(0, 2).sort(); };
+  function halveer() { for (const i of G.halve) G.q.opts[i] = null; G.half = true; if (G.q.opts[G.sel] === null) G.sel = null; G.nabil = G.nabil?.pick != null && G.q.opts[G.nabil.pick] === null ? null : G.nabil; }
+  function startStem() { G.vote = { open: true, by: {}, n: [0, 0, 0, 0], total: 0, end: Date.now() + MILLI.voteSeconds * 1000 }; clearTimeout(voteT); voteT = setTimeout(() => sluitStem(), MILLI.voteSeconds * 1000); }
   // Eerst groot in beeld "Hulplijn ingeschakeld", daarna pas de hulplijn zelf
   function hulp(k) {
     if (k === 'chat' && (chatWs?.readyState !== 1 || !chatWs.klaar)) return meld('De Twitch-chat is niet verbonden. De hulplijn is niet verbruikt.');
-    if (k === 'ff') G.halve = schud([0, 1, 2, 3].filter(i => i !== G.q.good)).slice(0, 2).sort();   // al bekend bij het begin, want de animatie laat zien welke twee vallen
+    if (k === 'ff') kiesHalve();
     G.lives[k] = false; G.flits = k; bij(); const g = G; setTimeout(() => { if (G === g && G.flits === k) zetHulp(k); }, MILLI.flitsSeconds * 1000);
   }
   function zetHulp(k) {
     G.flits = null;
-    if (k === 'pas') trek();
-    if (k === 'ff') { for (const i of G.halve) G.q.opts[i] = null; if (G.q.opts[G.sel] === null) G.sel = null; G.nabil = G.nabil?.pick != null && G.q.opts[G.nabil.pick] === null ? null : G.nabil; }
+    // Pas: hulplijnen die al waren ingezet, gaan mee naar de nieuwe vraag. De chat en Nabil denken dan opnieuw mee
+    if (k === 'pas') { const half = G.half, chat = !!G.vote, nabil = !!G.nabil; trek(); if (half) { kiesHalve(); halveer(); } if (nabil) G.nabil = { pick: null }; if (chat && chatWs?.klaar) startStem(); }
+    if (k === 'ff') halveer();
     if (k === 'nabil') G.nabil = { pick: null };
-    if (k === 'chat') {
-      { G.vote = { open: true, by: {}, n: [0, 0, 0, 0], total: 0, end: Date.now() + MILLI.voteSeconds * 1000 }; clearTimeout(voteT); voteT = setTimeout(() => sluitStem(), MILLI.voteSeconds * 1000); }
-    }
+    if (k === 'chat') startStem();
     bij();
   }
   function sluitStem(stil) { clearTimeout(voteT); if (!G?.vote?.open) return; G.vote.open = false; if (!stil) bij(); }
