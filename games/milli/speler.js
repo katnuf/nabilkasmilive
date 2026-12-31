@@ -26,7 +26,7 @@ export default function (spel) {
     e.preventDefault(); fout(''); wakeAudio(); volScherm(); $('meeS').disabled = true;
     try { stream = await openCam(); } catch (err) { $('meeS').disabled = false; return fout(camFout(err)); }
     bewaak(); $('start').hidden = true; $('zaal').hidden = false; $('vSpeler').srcObject = stream; $('nSpeler').textContent = naam;
-    wacht('Nabil zet de studio klaar…', ''); verbind();
+    wacht('Nabil zet de studio klaar…', ''); start3d(); verbind();
   });
 
   function wacht(t, links) {

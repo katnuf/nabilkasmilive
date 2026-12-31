@@ -6,18 +6,15 @@
 <meta name="robots" content="noindex">
 <title>Wie wil een millie – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="milli.css?v=43">
+<link rel="stylesheet" href="milli.css?v=47">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="half" d="M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z"/>
-<linearGradient id="zilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8f0"/><stop offset=".33" stop-color="#c9a48c"/><stop offset=".67" stop-color="#fff"/><stop offset="1" stop-color="#a8785a"/></linearGradient>
-<linearGradient id="tijdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset=".5" stop-color="#ee6400"/><stop offset="1" stop-color="#c24a00"/></linearGradient>
-<linearGradient id="haastG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".5" stop-color="#d81c0c"/><stop offset="1" stop-color="#a30d05"/></linearGradient>
 <g id="stache"><use href="#half"/><use href="#half" transform="scale(-1,1)"/></g></defs></svg>
 
 <main id="start" class="start">
-  <img src="logo.webp" alt="Wie wil een millie" width="640" height="640">
+  <img src="logo-nieuw.webp" alt="Wie wil een millie" width="1000" height="772">
   <div class="glas" id="laden"><h1 id="ladenT">De studio gaat open…</h1><a class="knop" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
 
   <form class="glas" id="formS" hidden>
@@ -39,7 +36,7 @@
   </div>
   <form class="glas" id="klaarK" hidden>
     <h1>Klaar voor de show?</h1>
-    <p>Zet dit venster op het scherm dat je streamt. De lobby blijft open in je andere venster.</p>
+    <p id="kUitleg">Zet dit venster op het scherm dat je streamt. Je hostpaneel gaat open in een apart venster: daarop bedien je alles, en kijkers zien het niet.</p>
     <label class="check" for="telOok"><input type="checkbox" id="telOok" checked><span>Open ook de verticale versie voor TikTok</span></label>
     <button class="knop" id="kOpen">Open de studio</button>
     <p class="tip">Deze klik is alleen nodig als je browser pop-ups tegenhoudt. Klik in het venster van de lobby links van het webadres op het icoontje, dan op Site-instellingen, en zet Pop-ups en omleidingen op Toestaan. Dan opent alles voortaan vanzelf.</p>
@@ -65,15 +62,14 @@
 
 <div class="zaal" id="zaal" hidden>
   <section class="stage" id="stage">
-    <img id="logoM" src="logo.webp" alt="" width="640" height="640">
+    <canvas id="drie" aria-hidden="true"></canvas><div id="plek3d" aria-hidden="true"></div>
+    <img id="logoM" src="logo-nieuw.webp" alt="">
     <div class="cam links" id="camS"><video id="vSpeler" autoplay playsinline></video><p id="pSpeler" hidden></p><b id="nSpeler">Speler</b></div>
     <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline></video><p id="pNabil" hidden></p><b class="tag"><img src="nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
     <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
     <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
-    <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
     <div id="keuze" hidden></div>
     <div id="nabilKies" role="group" aria-label="Jouw gok" hidden></div>
-    <div id="flits" role="status" hidden></div>
     <div id="show" role="status" hidden></div>
     <div id="hulp" hidden></div>
     <aside class="bord"><div id="lifes"></div><ol id="ladder" aria-label="Snorrenladder"></ol></aside>
@@ -81,18 +77,21 @@
     <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop">Geef cadeau</button><button type="button" class="knop licht" id="cadNiet">Geen cadeau</button></form>
     <div class="zeker" id="zeker" hidden><span id="zekerT"></span><button type="button" class="knop s" id="zJa">Ja, definitief</button><button type="button" class="knop s licht" id="zNee">Nee, wacht</button></div>
     <div id="stand"></div>
-    <div class="lijn" id="vraagL"><div class="ruit vraag"><span id="vraag" aria-live="polite"></span><b id="tijd" role="timer"></b></div></div>
+    <div id="vraagL"><div class="vraag"><i class="lampen"></i><span id="vraag" aria-live="polite"></span><b id="tijd" role="timer"></b></div></div>
     <div id="opts"></div>
     <button type="button" class="knop s" id="naarCad" hidden>Bekijk je cadeau</button>
     <button type="button" class="knop s" id="opnieuw" hidden>Terug naar de wachtkamer</button>
     <button type="button" class="vol" id="vol" aria-label="Volledig scherm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
   </section>
   <aside class="regie" id="regie" hidden>
-    <h2 id="regNiv">Regie</h2>
-    <button type="button" class="knop" id="groot"><span>Vergroot</span><span>Verklein</span></button>
-    <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
+    <h2 id="regNiv">Hostpaneel van Nabil</h2>
     <form id="extraV" hidden><b id="extraT"></b><label for="extraC">Regiecode<input type="password" id="extraC" autocomplete="off" required></label><button class="knop s">Toevoegen</button><p class="tip">Eén keer invullen. Daarna komen nieuwe vragen vanzelf in het spel.</p></form>
     <div id="knoppen"></div>
+    <div id="regBeeld" hidden></div>
+    <div id="modi" role="group" aria-label="Beeld kiezen" hidden></div>
+    <button type="button" class="knop s" id="losKnop">Hostpaneel openen</button>
+    <button type="button" class="knop s licht" id="groot"><span>Vergroot</span><span>Verklein</span></button>
+    <button type="button" class="knop s licht" id="telKnop">Telefoonversie openen</button>
     <div id="volBalk" hidden><label for="volM">Muziek<input type="range" id="volM" min="0" max="100"><output id="volMt"></output></label><label for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"><output id="volEt"></output></label></div>
     <div id="wacht"><b id="wTel"></b><ul id="rijen"></ul><p class="tip" id="nogUit"></p></div>
     <details id="cadInst" open><summary>Cadeaus vandaag</summary><div>
@@ -114,14 +113,14 @@
   </aside>
 </div>
 
-<script src="config.js?v=43"></script><script src="peerjs.min.js"></script><script src="shared.js?v=43"></script>
+<script src="config.js?v=47"></script><script src="peerjs.min.js"></script><script src="shared.js?v=47"></script>
 <script type="module">
 try {
-  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=43')).default(); }
+  if (new URLSearchParams(location.search).has('tel')) { (await import('./telefoon.js?v=47')).default(); }
   else {
   const { openSpel } = await import('../../js/kasmi.js?v=43');
   const spel = await openSpel();
-  const { default: begin } = await import(spel.host ? './host.js?v=43' : './speler.js?v=43');
+  const { default: begin } = await import(spel.host ? './host.js?v=47' : './speler.js?v=47');
   await begin(spel);
   }
 } catch (e) {

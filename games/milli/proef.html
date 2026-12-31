@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wie wil een Millie: nieuw ontwerp</title>
+<meta name="claude:search" content="Proefversie van het quizspel Wie wil een Millie in 3D-klei: een paarse spelshow met een toren van gouden munten, een publiek vol snorren en vier hulplijnen. Je speelt het hele spel zelf of bekijkt losse animaties, op het streamscherm, de telefoon van de speler en de TikTok-versie. Miljonairquiz, trivia, spelshow.">
+<link rel="stylesheet" href="milli.css?v=47"><link rel="stylesheet" href="proef.css?v=47">
+</head>
+<body class="proef">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="half" d="M0 6 C14 22 50 24 72 8 C84 -1 92 -9 92 -18 C92 -27 83 -30 78 -23 C85 -24 88 -15 81 -8 C70 2 52 -15 30 -15 C15 -15 6 -9 0 -3 Z"/>
+<g id="stache"><use href="#half"/><use href="#half" transform="scale(-1,1)"/></g></defs></svg>
+<div id="proef">
+  <main>
+    <div id="tabs" role="group" aria-label="Welk scherm"><button type="button" data-w="stream">Stream</button><button type="button" data-w="telefoon">Telefoon van de speler</button><button type="button" data-w="tiktok">TikTok</button></div>
+    <div id="vak">
+  <section class="stage" id="stage">
+    <canvas id="drie" aria-hidden="true"></canvas><div id="plek3d" aria-hidden="true"></div>
+    <img id="logoM" src="logo-nieuw.webp" alt="">
+    <div class="cam links" id="camS"><video id="vSpeler" autoplay playsinline muted></video><p id="pSpeler">Camera van de speler</p><b id="nSpeler">Sanne</b></div>
+    <div class="cam rechts" id="camN"><video id="vNabil" autoplay playsinline muted></video><p id="pNabil">Camera van Nabil</p><b class="tag"><img src="nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
+    <div class="plek" id="plekDono" hidden><span>Plek voor je dono goal</span></div>
+    <div class="plek" id="plekChat" hidden><span>Plek voor je chat</span><div id="chatIn"></div></div>
+    <div id="keuze" hidden></div>
+    <div id="nabilKies" role="group" aria-label="Jouw gok" hidden></div>
+    <div id="show" role="status" hidden></div>
+    <div id="hulp" hidden></div>
+    <aside class="bord"><div id="lifes"></div><ol id="ladder" aria-label="Snorrenladder"></ol></aside>
+    <div class="zeker" id="zeker" hidden><span id="zekerT"></span><button type="button" class="knop s" id="zJa">Ja, definitief</button><button type="button" class="knop s licht" id="zNee">Nee, wacht</button></div>
+    <div id="stand"></div>
+    <div id="vraagL"><div class="vraag"><i class="lampen"></i><span id="vraag" aria-live="polite"></span><b id="tijd" role="timer"></b></div></div>
+    <div id="opts"></div>
+    <button type="button" class="vol" id="vol" aria-label="Volledig scherm" hidden></button>
+  </section>
+    </div>
+  </main>
+  <aside id="paneel">
+    <section><h2 id="doeT">Speel het spel</h2><div id="doe"></div></section>
+    <section><h2>Bekijk een moment</h2><div class="rij2" id="momenten"></div></section>
+    <section><h2>Jingle per hulplijn</h2><p>Kies en luister. Zeg in de chat welke je wilt.</p><div id="jingles"></div></section>
+    <section><h2>Geluid</h2><label for="volM">Muziek<input type="range" id="volM" min="0" max="100"></label><label for="volE">Geluidjes<input type="range" id="volE" min="0" max="100"></label></section>
+    <section><p>Dit is een proefversie met voorbeeldvragen en lege camera's. In het echte spel staan je eigen vragen en echte camera's, en zitten de knoppen in het hostpaneel.</p></section>
+  </aside>
+</div>
+<script src="config.js?v=47"></script><script src="shared.js?v=47"></script><script src="proef.js?v=47"></script>
+</body>
+</html>

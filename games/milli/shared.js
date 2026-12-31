@@ -1,5 +1,6 @@
-// Gedeeld door speler en host: tekenen van de studio, geluid, camera.
-const $ = id => document.getElementById(id);
+// Gedeeld door speler en host: tekenen van het beeld, de 3D-studio, geluid, camera.
+// De bediening kan in een eigen venster staan (regie.html), daarom zoekt $ ook daar.
+let regieDoc = null; const $ = id => document.getElementById(id) || regieDoc?.getElementById(id) || null;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nl = n => Number(n).toLocaleString('nl-NL');
 const LET = ['A', 'B', 'C', 'D'];
@@ -7,39 +8,12 @@ const SNOR = '<svg class="snor" viewBox="-100 -34 200 64" aria-hidden="true"><us
 const CAD = '<svg class="cad" viewBox="0 0 24 24" role="img" aria-label="met cadeau"><path d="M2 7h20v5H2ZM3.5 13.5h7.3V22H3.5ZM13.2 13.5h7.3V22h-7.3Z"/><path d="M12 7C9 1 3.5 2 5 5.2 6 7 9 7 12 7Zm0 0c3-6 8.5-5 7-1.8C18 7 15 7 12 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 // Eigen knoplogo's voor de hulplijnen
 const ICO = {
-  ff: '<svg viewBox="0 0 64 44" aria-hidden="true"><text x="32" y="32" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" font-size="23" letter-spacing="-1.4">50:50</text></svg>',
-  chat: '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M7 3h31a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H20l-9 9v-9H7a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z"/><path d="M47 14h10a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5h-2v8l-9-8H31a5 5 0 0 1-5-5v-2h14a7 7 0 0 0 7-7Z" opacity=".8"/><g fill="#2a1109"><circle cx="13" cy="15.5" r="3"/><circle cx="22.5" cy="15.5" r="3"/><circle cx="32" cy="15.5" r="3"/></g></svg>',
-  nabil: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M32 2c11 0 18 8 18 20 0 14-8 25-18 25S14 36 14 22C14 10 21 2 32 2Z"/><g fill="#2a1109"><path d="M14 20C13 6 23 0 33 0s19 6 17 20c-3-7-7-9-18-9s-15 3-18 9Z"/><circle cx="25" cy="23" r="2.6"/><circle cx="39" cy="23" r="2.6"/><use href="#stache" transform="translate(32,34) scale(.21)"/></g></svg>',
+  ff: '<svg viewBox="0 0 64 44" aria-hidden="true"><text x="32" y="32" text-anchor="middle" font-family="Grand,Arial" font-weight="900" font-size="24" letter-spacing="-1">50:50</text></svg>',
+  chat: '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M7 3h31a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H20l-9 9v-9H7a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z"/><path d="M47 14h10a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5h-2v8l-9-8H31a5 5 0 0 1-5-5v-2h14a7 7 0 0 0 7-7Z" opacity=".8"/><g fill="#ffc02e"><circle cx="13" cy="15.5" r="3"/><circle cx="22.5" cy="15.5" r="3"/><circle cx="32" cy="15.5" r="3"/></g></svg>',
+  nabil: '<svg viewBox="0 0 64 48" aria-hidden="true"><use href="#stache" transform="translate(32,26) scale(.32)"/></svg>',
   pas: '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M10 22C12 11 21 5 32 5c8 0 14 3 18 8l6-5v18H38l6-6c-3-4-7-6-12-6-7 0-12 3-14 8Z"/><path d="M54 26C52 37 43 43 32 43c-8 0-14-3-18-8l-6 5V22h18l-6 6c3 4 7 6 12 6 7 0 12-3 14-8Z"/></svg>',
   stop: '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M36 3h22v42H36v-6h16V9H36Z"/><path d="M24 11v9h20v8H24v9L6 24Z"/></svg>'
 };
-// De gebogen vorm (tekening van Anas): een streep die open buigt, recht doorloopt en terugbuigt naar een streep
-const vormPad = (w, h, c) => { const m = h / 2, a = c * .4, b = c * .52, f = n => n.toFixed(1); return `M0 ${f(m)}C${f(a)} ${f(m)} ${f(b)} 0 ${f(c)} 0H${f(w - c)}C${f(w - b)} 0 ${f(w - a)} ${f(m)} ${f(w)} ${f(m)}C${f(w - a)} ${f(m)} ${f(w - b)} ${f(h)} ${f(w - c)} ${f(h)}H${f(c)}C${f(b)} ${f(h)} ${f(a)} ${f(m)} 0 ${f(m)}Z`; };
-function vormen() {
-  const s = $('stage').getBoundingClientRect(); if (!s.width) return;
-  const rechtopstaand = document.body.classList.contains('staand'), u = s.width / 100 * (rechtopstaand ? 1.7 : 1);
-  // Het logo staat midden tussen de camera's. Komt daar een vakje bij (stemmen, knoppen), dan schuift het logo eronder en valt er niets overheen
-  const lo = $('logoM').style, cam = $('camN');
-  if (rechtopstaand) lo.width = lo.left = lo.top = '';
-  else if (cam.offsetHeight || $('camS').offsetHeight) {
-    const c = cam.offsetHeight ? cam : $('camS'), vak = ['hulp', 'keuze', 'zeker', 'opnieuw', 'naarCad'].map($).filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight + .9 * u);
-    const top = Math.max(c.offsetTop, ...vak), onder = c.offsetTop + c.offsetHeight, d = Math.max(0, Math.min(15.8 * u, onder - top));
-    lo.width = d + 'px'; lo.left = 39.5 * u - d / 2 + 'px'; lo.top = (top + onder - d) / 2 + 'px';
-  }
-  for (const el of document.querySelectorAll('.ruit,#ladder :is(.now,.net),#nabilKies button')) {
-    const r = el.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) continue;
-    const ladder = el.tagName === 'LI', vraag = el.classList.contains('vraag'), p = (el.closest('.lijn') || el).getBoundingClientRect();
-    // De streep loopt door tot de rand van het beeld, of tot het antwoord ernaast
-    const L = !el.closest('.lijn') ? 0 : r.left - (p.left - s.left < s.width * .05 ? s.left : p.left), R = ladder ? parseFloat(getComputedStyle(el.closest('.bord')).paddingRight) || 0 : !el.closest('.lijn') ? 0 : (s.right - p.right < s.width * .05 ? s.right : p.right) - r.right;
-    const k = [w, h, L, R].map(n => n.toFixed(1)).join(); let v = el.querySelector(':scope>.vorm'); if (v?.dataset.k === k) continue;
-    const c = Math.min(h * .95, w * (vraag || el.classList.contains('naamb') ? .117 : ladder ? .1 : el.classList.contains('opt') ? .17 : .25)), d = vormPad(w, h, c), dik = Math.max(1.5, (vraag ? .34 : .29) * u), g = .6 * u;
-    if (!v) { v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('class', 'vorm'); v.setAttribute('aria-hidden', 'true'); el.prepend(v); }
-    v.dataset.k = k; v.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    v.innerHTML = `<path class="vs" d="M${-L} ${h / 2}H0M${w} ${h / 2}H${w + R}" stroke-width="${dik}"/><path class="vm" d="M0 ${h / 2}H${w}" stroke-width="${dik}"/><path class="vv" d="${d}"/>` +
-      (vraag ? `<clipPath id="vk"><path d="${d}"/></clipPath><g clip-path="url(#vk)"><rect class="vt" width="${w}" height="${h}"/></g>` : '') +
-      `<path class="vb" d="${vormPad(w - .6 * c, h - 2 * g, c * .74)}" transform="translate(${.3 * c},${g})" stroke-width="${Math.max(1, .09 * u)}"/><path class="vr" d="${d}" stroke="url(#zilver)" stroke-width="${dik}"/>`;
-  }
-}
 const LIFES = [['ff', '50-50'], ['chat', 'Vraag de chat'], ['nabil', 'Vraag Nabil'], ['pas', 'Pas']];
 const N = MILLI.ladder.length;
 
@@ -70,7 +44,7 @@ function drawBoard(S, role) {
     $('vraag').innerHTML = `<span></span><br><strong>${nl(S.score)} snorren ${SNOR}</strong>`;
     $('vraag').firstChild.textContent = S.prijs ? S.naam + ' wint: ' + S.prijs + '!' : S.won && S.how === 'stop' ? 'Gewonnen! Cadeau ' + S.right + ' is voor jou!' : t;
   } else $('vraag').textContent = q ? q.text : role === 'host' && S.naam ? `Welkom ${S.naam}!` : 'Ben je er klaar voor?';
-  $('vraag').parentNode.classList.toggle('lang', S.phase !== 'end' && !!q && q.text.length > 70);
+  $('vraag').parentNode.classList.toggle('lang', S.phase !== 'end' && !!q && q.text.length > 66);
 
   const sleutel = JSON.stringify([q, S.sel, S.phase, S.good, mine, S.riser, S.nabil?.pick, S.vote && !S.vote.open && S.vote.n]);
   if ($('opts').dataset.k !== sleutel) {
@@ -78,14 +52,13 @@ function drawBoard(S, role) {
     $('opts').innerHTML = q ? q.opts.map((o, i) => {
       let c = o === null ? 'weg' : ''; if (S.sel === i) c += S.riser ? ' sel spannend' : ' sel';
       if (S.phase === 'reveal' || S.phase === 'end') { if (i === S.good) c += ' ok'; else if (S.sel === i) c += ' no'; }
-      return `<div class="lijn"><button type="button" class="ruit opt ${c}${o?.length > (S.vote && !S.vote.open || S.nabil?.pick === i ? 13 : 20) ? ' lang' : ''}" data-i="${i}" ${mine && o !== null ? '' : 'disabled'}><i>${LET[i]}</i><span>${o === null ? '' : esc(o)}</span>${o !== null && S.nabil?.pick === i ? `<em class="tn" title="Nabils gok">${SNOR}</em>` : ''}${o !== null && S.vote && !S.vote.open && S.vote.total ? `<em class="pct">${Math.round(S.vote.n[i] / S.vote.total * 100)}%</em>` : ''}</button></div>`;
+      return `<div class="lijn"><button type="button" class="opt ${c}${o?.length > (S.vote && !S.vote.open || S.nabil?.pick === i ? 13 : 19) ? ' lang' : ''}" data-i="${i}" ${mine && o !== null ? '' : 'disabled'}><i>${LET[i]}</i><span>${o === null ? '' : esc(o)}</span>${o !== null && S.nabil?.pick === i ? `<em class="tn" title="Nabils gok">${SNOR}</em>` : ''}${o !== null && S.vote && !S.vote.open && S.vote.total ? `<em class="pct">${Math.round(S.vote.n[i] / S.vote.total * 100)}%</em>` : ''}</button></div>`;
     }).join('') : '';
   }
   $('opts').hidden = !q;
 
   // Hulplijnknoppen
   const stopMag = speler && cadHier && !S.busy && (S.phase === 'q' || S.phase === 'reveal');
-  flits(S.flits);
   $('lifes').innerHTML = LIFES.map(([k, t]) => `<button type="button" class="life ${S.lives[k] ? '' : 'op'}" data-k="${k}" ${mine && S.lives[k] ? '' : 'disabled'}><i>${ICO[k]}</i><span>${t}</span></button>`).join('') +
     `<button type="button" class="life${speler && !stopMag ? ' uit' : ''}" data-k="stop" ${stopMag ? '' : 'disabled'}><i>${ICO.stop}</i><span>Stoppen</span></button>`;
 
@@ -102,36 +75,76 @@ function drawBoard(S, role) {
   const t0 = Date.now(), f = () => {
     const d = Date.now() - t0;
     if (S.vote?.open && $('tik')) $('tik').textContent = Math.max(0, Math.ceil((S.vote.left - d) / 1000)) + 's';
-    if (S.timer) { const l = Math.max(0, S.timer.left - (S.timer.run ? d : 0)); $('tijd').textContent = Math.ceil(l / 1000); $('vraagL').style.setProperty('--t', 1 - Math.min(1, l / MILLI.seconds / 1000)); $('vraagL').classList.toggle('bijna', kl && S.timer.run && l < 10000); }
+    if (S.timer) { const l = Math.max(0, S.timer.left - (S.timer.run ? d : 0)); $('tijd').textContent = Math.ceil(l / 1000); $('vraagL').style.setProperty('--t', 1 - Math.min(1, l / MILLI.seconds / 1000)); const bijna = kl && S.timer.run && l < 10000; $('vraagL').classList.toggle('bijna', bijna); if (W3 && bijna !== W3.stand.bijna) W3.zet({ ...W3.stand, bijna }); }
   };
-  toonShow(S); vormen(); f(); if (S.vote?.open || S.timer?.run) tikT = setInterval(f, 100);
+  studio(S, role); toonShow(S); f(); if (S.vote?.open || S.timer?.run) tikT = setInterval(f, 100);
 }
-const vormKijk = new ResizeObserver(vormen); for (const k of ['stage', 'vraagL', 'opts', 'ladder', 'nabilKies', 'hulp', 'keuze', 'zeker', 'opnieuw', 'naarCad']) vormKijk.observe($(k));
-let tikT, flitsNu = null;
-// Openingsshow en de laatste vraag, over het hele beeld. Alle tijden staan in milli.css (vanaf --s0) en lopen gelijk met geluid/intro1 en geluid/laatste1
+let tikT;
+
+/* ---------- de 3D-studio (map drie). Zonder 3D-kaart blijft de foto van de studio staan ---------- */
+let W3 = null, w3Oud = null, w3Wacht = null, w3Film = 0; const DRIE = { hulp: 3.6 };
+const kortSter = n => { let h = 0; for (const c of String(n || '')) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
+const wStand = S => ({ fase: S.phase, naam: S.naam || '', right: S.phase === 'end' && (S.how === 'fout' || S.how === 'tijd') ? S.right >= 7 ? 7 : S.right >= 3 ? 3 : 0 : S.right, sel: S.sel, riser: !!S.riser, how: S.how, denk: !!S.nabil || !!S.vote, bijna: false });
+/* wat verandert er? Daar hoort een animatie bij */
+function wMoment(S, p) {
+  if (S.show) return p?.show === S.show.k + S.nr ? null : [S.show.k, Math.max(0, MILLI.showSeconds - S.show.left / 1000)];
+  if (p?.show && !S.show) return ['stop'];
+  if (S.flits) return p?.flits === S.flits ? null : p ? [S.flits, 0] : null;
+  if (!p || p.phase === S.phase && p.nr === S.nr) return null;
+  if (S.phase === 'reveal') return ['goed', 0];
+  if (S.phase === 'end') return S.how === 'win' ? ['win', 0] : S.how === 'stop' ? ['stop1', 0, { cadeau: !!S.won }] : ['fout', 0, { van: S.right }];
+  return ['stop'];
+}
+function studio(S) {
+  const p = w3Oud, m = wMoment(S, p); w3Oud = { phase: S.phase, nr: S.nr, flits: S.flits, show: S.show && S.show.k + S.nr };
+  if (m && m[0] === 'win') { w3Film = performance.now() + 7100; setTimeout(() => film(), 7150); } if (S.phase !== 'end') w3Film = 0; film(S);
+  if (S.phase === 'reveal' && m?.[0] === 'goed') pop(S);
+  if (!W3) { w3Wacht = [S, m && m[0] !== 'stop' ? m : w3Wacht?.[1], performance.now()]; return; }
+  W3.zet(wStand(S)); if (m) m[0] === 'stop' ? W3.stop() : W3.speel(m[0] === 'stop1' ? 'stop' : m[0], m[1], m[2]); W3.begin = performance.now() - (m?.[1] || 0) * 1000;
+}
+/* tijdens een film gaan vraag, antwoorden en ladder weg en staan de camera's in de hoeken */
+let filmNu = '', filmS = null; function film(S = filmS) {
+  filmS = S; const st = $('stage'), k = !S ? '' : S.show ? S.show.k : S.flits ? 'hulp' : S.phase === 'end' && w3Film > performance.now() ? 'win' : ''; if (k !== filmNu) { filmNu = k; st.classList.toggle('film', !!k); } st.classList.toggle('fnabil', S?.flits === 'nabil');
+  const stil = S?.show?.k === 'start' && S.show.left > (MILLI.showSeconds - 3.1) * 1000; st.classList.toggle('stil', stil); if (stil) setTimeout(() => $('stage').classList.remove('stil'), S.show.left - (MILLI.showSeconds - 3.1) * 1000);
+  /* aan het eind van de openingsshow schuift het spel zelf al in beeld */
+  if (S?.show) { const ms = S.show.left - (MILLI.showSeconds - 5.15) * 1000, nr = S.show.k + S.nr; clearTimeout(filmT); filmT = setTimeout(() => { if (filmS?.show && filmS.show.k + filmS.nr === nr) { filmNu = 'x'; st.classList.remove('film'); } }, Math.max(0, ms)); }
+} let filmT;
+async function start3d() {
+  if (W3 || start3d.bezig) return; start3d.bezig = true; const doek = $('drie');
+  try {
+    const m = await import('./drie/wereld.js?v=47'), licht = document.body.classList.contains('tel') || matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('licht'); if (new URLSearchParams(location.search).has('geen3d')) throw Error('uitgezet');
+    const w = new m.Wereld(doek, { licht }); let vorig = 0, traag = 0, tel = 0; const rustig = 1000 / 31, snel = licht ? rustig : 1000 / 62, meet = () => { const b = $('stage').getBoundingClientRect(), q = $('plek3d').getBoundingClientRect(); if (!b.width) return; w.maat(b.width, b.height); if (q.height > 20) w.plek = { x: (q.left + q.width / 2 - b.left) / b.width, y: (q.top + q.height / 2 - b.top) / b.height, w: q.width / b.width, h: q.height / b.height }; };
+    w.meet = meet; new ResizeObserver(meet).observe($('stage')); new ResizeObserver(meet).observe($('plek3d')); W3 = w; if (w3Wacht) { const [S, mo, t] = w3Wacht, na = (performance.now() - t) / 1000; w.zet(wStand(S)); if (mo && mo[1] + na < 6) { w.speel(mo[0] === 'stop1' ? 'stop' : mo[0], mo[1] + na, mo[2]); w.begin = performance.now() - (mo[1] + na) * 1000; } } meet();
+    const lus = nu => {
+      requestAnimationFrame(lus); if (document.hidden || !doek.offsetParent) return; if (nu - vorig < (w.anim ? snel : rustig) - 4) return; const dt = Math.min(.25, (nu - vorig) / 1000 || .016); vorig = nu;
+      /* loopt het beeld achter op het geluid, dan springt de animatie bij */
+      if (w.anim) { const echt = (performance.now() - w.begin) / 1000; if (echt - w.anim.t > .14) w.anim.t = echt - dt; }
+      w.stap(dt); w.teken(dt); doek.classList.add('aan');
+      /* te zwaar voor deze computer? Dan minder scherp */
+      if (!w.anim && ++tel > 30) { traag = traag * .96 + dt * .04; if (traag > (licht ? .06 : .042) && w.p.pr > .7) { w.p.pr = Math.max(.7, w.p.pr * .8); w.p.maat(w.p.w, w.p.h); tel = -30; traag = 0; } }
+    }; requestAnimationFrame(lus);
+  } catch (e) { console.warn('3D staat uit:', e.message); start3d.bezig = false; W3 = null; }
+}
+/* goed: het bedrag springt boven de speler uit */
+function pop(S) { const el = $('show'); clearTimeout(pop.t); el.hidden = false; el.className = 'sgoed'; el.innerHTML = `<p class="kreet">${nl(MILLI.ladder[S.right - 1])}</p>${MILLI.safe.includes(S.right) ? '<p class="sub">Dit is van jou!</p>' : ''}`; pop.t = setTimeout(() => { if (el.className === 'sgoed') { el.hidden = true; el.innerHTML = ''; } }, 2600); }
+
+// De titels over de film heen. De tijden staan in milli.css en lopen gelijk met drie/wereld.js en met het geluid (intro1, laatste1, jingles)
 let showNu = '';
+
 function toonShow(S) {
-  const k = S.show ? S.show.k + S.nr : ''; if (k === showNu) return; showNu = k;
-  const el = $('show'), st = $('stage'); el.hidden = !k; st.classList.toggle('opkomst', !!k); st.classList.toggle('metlogo', S.show?.k === 'start'); if (!k) { el.innerHTML = ''; return; }
-  st.style.setProperty('--s0', (S.show.left / 1000 - MILLI.showSeconds) + 's');
-  const start = S.show.k === 'start', balk = t => `<div class="lijn shbalk"><div class="ruit naamb"><span>${t}</span></div></div>`;
-  const snorren = Array.from({ length: 26 }, (_, i) => { const h = i / 26 * 6.283 + Math.random() * .2, d = 26 + Math.random() * 34; return `<svg class="snor" viewBox="-100 -34 200 64" style="--x:${(Math.cos(h) * d).toFixed(1)};--y:${(Math.sin(h) * d * .8).toFixed(1)};--r:${Math.round(Math.random() * 500 - 250)}deg;--g:${(2.5 + Math.random() * 4).toFixed(1)};color:${['#ff9a45', '#ff7a1c', '#f6ece6'][i % 3]}"><use href="#stache"/></svg>`; }).join('');
-  el.className = start ? 'sstart' : 'slaatste';
-  el.innerHTML = `<div class="shk"><div class="shbg"></div><div class="nacht"></div>${[14, 86, 32, 68].map((x, i) => `<i class="straal" style="--i:${i};left:${x}%;--h:${[16, -16, 8, -8][i]}deg"></i>`).join('')}<div class="stralen"></div><i class="ring"></i><i class="ring r2"></i><i class="ring r3"></i><div class="knal">${snorren}</div></div>` + (start
-    ? `<img class="shlogo" src="logo.webp" alt="Wie wil een millie?" width="640" height="640">${balk(`<b>${esc(S.naam)}</b><em>wil een millie!</em>`)}`
-    : `<p class="woorden"><span>De</span> <span>laatste</span> <span>vraag</span></p><p class="miljoen">${nl(MILLI.ladder[N - 1])}</p>${balk(`<em>snorren</em>${SNOR}${S.cad?.[N - 1] ? '<em>en een cadeau</em>' + CAD : ''}`)}`) + '<i class="flitslicht"></i>';
+  const win = S.phase === 'end' && S.how === 'win', k = S.show ? S.show.k + S.nr : S.flits ? 'h' + S.flits + S.nr : win ? 'win' + S.naam : ''; if (k === showNu) return; const eerst = showNu === ''; showNu = k;
+  const el = $('show'), st = $('stage'); st.classList.toggle('opkomst', S.show?.k === 'start'); if (!k) { if (el.className !== 'sgoed') { el.hidden = true; el.innerHTML = ''; } return; } clearTimeout(pop.t);
+  el.hidden = false; if (win) { if (w3Film < performance.now()) { el.hidden = true; return; } el.className = 'swin'; el.innerHTML = `<p class="kreet">Millie!</p><p class="naamb"><b>${esc(S.naam)}</b><em>is millionair!</em></p>`; setTimeout(() => { if (el.className === 'swin') el.hidden = true; }, 7300); return; }
+  if (S.flits) { el.className = 'shulp'; el.innerHTML = `<p class="sub">Hulplijn</p><p class="kreet">${{ ff: '50-50', chat: 'Vraag de chat', nabil: 'Vraag Nabil', pas: 'Pas!' }[S.flits]}</p>`; return; }
+  el.style.setProperty('--s0', (S.show.left / 1000 - MILLI.showSeconds) + 's'); const start = S.show.k === 'start'; el.className = start ? 'sstart' : 'slaatste';
+  el.innerHTML = start ? `<img class="shlogo" src="${$('logoM').getAttribute('src')}" alt="Wie wil een millie?"><p class="naamb"><b>${esc(S.naam)}</b><em>wil een millie!</em></p>`
+    : `<p class="kreet woorden"><span>De</span> <span>laatste</span> <span>vraag</span></p><p class="kreet miljoen">${nl(MILLI.ladder[N - 1])}</p><p class="naamb"><em>snorren</em>${SNOR}${S.cad?.[N - 1] ? '<em>en een cadeau</em>' + CAD : ''}</p>`;
   requestAnimationFrame(vlucht); vlucht();
 }
 // Aan het eind vliegt het logo precies naar zijn plek tussen de camera's
 function vlucht() {
-  const l = document.querySelector('.shlogo'), d = $('logoM'); if (!l) return;
-  if (!d.offsetWidth) { l.classList.add('weg'); return; }
-  l.style.setProperty('--tx', d.offsetLeft + d.offsetWidth / 2 - l.offsetLeft - l.offsetWidth / 2 + 'px'); l.style.setProperty('--ty', d.offsetTop + d.offsetHeight / 2 - l.offsetTop - l.offsetHeight / 2 + 'px'); l.style.setProperty('--ts', d.offsetWidth / l.offsetWidth);
-}
-// Groot in beeld: hulplijn ingeschakeld
-function flits(k) {
-  if (k === flitsNu) return; flitsNu = k; $('flits').hidden = !k; if (!k) return;
-  $('flits').innerHTML = `<div class="stralen"></div><div class="fl"><p>Hulplijn ingeschakeld</p><i>${ICO[k]}</i><strong>${LIFES.find(l => l[0] === k)[1]}</strong></div>`;
+  const l = document.querySelector('.shlogo'), d = $('logoM'); if (!l) return; if (!d.offsetWidth) { l.classList.add('weg'); return; }
+  l.style.setProperty('--tx', d.offsetLeft + d.offsetWidth / 2 - l.offsetLeft - l.offsetWidth / 2 + 'px'); l.style.setProperty('--ty', d.offsetTop + d.offsetHeight / 2 - l.offsetTop - l.offsetHeight / 2 + 'px'); l.style.setProperty('--ts', Math.min(d.offsetWidth / l.offsetWidth, d.offsetHeight / l.offsetHeight));
 }
 $('vol').onclick = () => vergroot();
 // Rechtop (telefoon, of het staande venster voor TikTok) krijgt een eigen indeling
@@ -149,7 +162,7 @@ function vergroot(aan = !document.body.classList.contains('groot')) {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('groot'); });
 let muisT; const muis = () => { document.body.classList.add('muis'); clearTimeout(muisT); muisT = setTimeout(() => document.body.classList.remove('muis'), 2500); };
 addEventListener('mousemove', muis); addEventListener('touchstart', muis);
-let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearTimeout(mt); const d = document.createElement('div'); d.className = 'melding'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); mt = setTimeout(() => d.remove(), 6000); };
+let mt; const meld = t => { const doc = regieDoc || document; for (const q of [document, regieDoc]) q?.querySelector('.melding')?.remove(); clearTimeout(mt); const d = doc.createElement('div'); d.className = 'melding'; d.setAttribute('role', 'status'); d.textContent = t; doc.body.append(d); mt = setTimeout(() => d.remove(), 6000); };
 
 // Korte eigen geluidjes
 let ac;
@@ -201,7 +214,7 @@ function soundFor(S) {
     if (S.phase === 'reveal') effect('goed', 'ok');
     if (S.phase === 'end') { if (S.won) { effect('gewonnen', 'win'); snorRegen(); } else if (S.how === 'fout') effect('fout', 'no'); else if (S.how === 'stop') effect('goed', 'ok'); }
   } else if (S.riser && !p.ri) effect('riser', 'lock');
-  else if (S.flits && !p.fl) effect('hulp', 'lock');
+  else if (S.flits && !p.fl) effect(GEL['hulp_' + S.flits] ? 'hulp_' + S.flits : 'hulp', 'lock');
   else if (S.op && !p.op) effect('tijd', 'no');
   else if (S.sel != null && (S.sel !== p.sel || S.nr !== p.nr)) effect('klik', 'lock');
   else if (S.prijs && !p.pr) { if (!S.won) effect('gewonnen', 'win'); snorRegen(); }
@@ -210,7 +223,7 @@ function soundFor(S) {
 function snorRegen() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const d = document.createElement('div'); d.className = 'regen'; d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = Array.from({ length: 40 }, () => `<svg viewBox="-100 -34 200 64" style="left:${Math.random() * 100}%;width:${30 + Math.random() * 60}px;animation-delay:${Math.random() * 2.5}s;color:${['#ff9a45', '#ff7a1c', '#f6ece6', '#d44f00'][Math.random() * 4 | 0]}"><use href="#stache" fill="currentColor"/></svg>`).join('');
+  d.innerHTML = Array.from({ length: 40 }, () => `<svg viewBox="-100 -34 200 64" style="left:${Math.random() * 100}%;width:${30 + Math.random() * 60}px;animation-delay:${Math.random() * 2.5}s;color:${['#ffc02e', '#a56bff', '#fff3dc', '#ff7d1a'][Math.random() * 4 | 0]}"><use href="#stache" fill="currentColor"/></svg>`).join('');
   document.body.append(d); setTimeout(() => d.remove(), 7000);
 }
 

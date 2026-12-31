@@ -59,6 +59,19 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 - "Camera's" (toets C) zet het spel stil: `pauze()` in `regels.js` schuift alle tijden op. "Demp mij" is toets J.
 - `samenvatting()` telt per test wie op 1 stond. Hij gaat pas naar spelers na de onthulling, want er staat in wie de snor is.
 
+## Wie wil een Millie (`games/milli/`)
+
+1 speler tegen de klok, met de camera van Nabil erbij. Sinds 31 december 2026 in dezelfde 3D-kleistijl als de andere spellen: een tv-studio met publiek en een toren van munten. Bekijken zonder inloggen: `games/milli/proef.html`, met voorbeeldvragen.
+
+- `host.js` is de kant van Nabil (spelregels, klok, vragen trekken, verbindingen), `speler.js` die van de speler, `telefoon.js` het staande venster voor TikTok. `shared.js` tekent alles aan de hand van `S`, het beeld dat de host stuurt. Het goede antwoord gaat pas mee na de onthulling.
+- Het hostpaneel (`regie.html`) gaat altijd vanzelf open in een eigen venster. Het is zelf leeg: `host.js` zet `#regie` en het cadeaukaartje erin, en haalt ze terug als het venster dichtgaat. `$` in `shared.js` zoekt in allebei de vensters. Knoppen en vragen aan de host horen daar, nooit in het streambeeld.
+- `drie/`: het 3D-beeld (three.js). `wereld.js` bevat het decor en elke animatie. `three.js` en `modellen.js` (5 MB) nooit helemaal lezen. Lukt 3D niet, dan blijft de foto `studio.webp` staan.
+- Geen poppetjes voor de speler of de host: de camera's zijn de poppetjes. Het 3D-publiek blijft wel. Zo wil Anas het.
+- Bovenaan, boven de camera van Nabil, blijft een strook vrij voor de dono goal.
+- Vragen: `vragen.js` en `extra.js` zijn versleuteld, want deze repo is openbaar. Zet nooit leesbare vragen of de regiecode in de repo.
+- De versie zonder host, voor op de telefoon, staat in de repo `snorgames`. Die gebruikt eigen vragen, niet deze.
+- Er staat `?v=` achter elk bestand dat een ander bestand laadt, ook in `drie/`. Hoog dat overal tegelijk op.
+
 ## De Slimste Drerrie (`games/drerrie/`)
 
 3 spelers, 3 rondes, met de camera van Nabil erbij. Sinds 31 december 2026 in dezelfde 3D-kleistijl als de andere spellen: een bibliotheek (de denkzaal) met professor Drerrie. Bekijken zonder inloggen: `games/drerrie/?demo`, met testspelers en de telefoon van speler 1 ernaast.
