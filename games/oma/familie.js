@@ -1,10 +1,10 @@
 // ZONDER HOST: met de familie op één telefoon. Geen account, geen camera, geen verbinding. Alles draait op dit toestel.
-import { maakDeal } from './regels.js?v=44';
-import { maakTelefoon } from './telefoon.js?v=44';
-import { maakMomenten } from './momenten.js?v=44';
-import { maakRang } from './ranglijst.js?v=44';
-import * as KLANK from './klank.js?v=44';
-import { kast, kans, wakker } from './gedeeld.js?v=44';
+import { maakDeal } from './regels.js?v=45';
+import { maakTelefoon } from './telefoon.js?v=45';
+import { maakMomenten } from './momenten.js?v=45';
+import { maakRang } from './ranglijst.js?v=45';
+import * as KLANK from './klank.js?v=45';
+import { kast, kans, wakker } from './gedeeld.js?v=45';
 export default function () {
   const el = id => document.getElementById(id), ss = kast('sessionStorage'), SK = 'oma.familie', oud = ss.get(SK), bezig = () => !['lobby', 'einde'].includes(spel.S.fase); let vuil = true;
   const spel = maakDeal({ kans, wijzig: () => { vuil = true; }, S: oud?.S || null }), momenten = maakMomenten(); if (oud && bezig() && !spel.S.pauze) spel.S.pauze = oud.t;      // ververst? Dan staat het potje op pauze

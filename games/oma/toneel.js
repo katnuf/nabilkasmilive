@@ -1,7 +1,7 @@
 // Het beeld van de stream: oma's huis in 3D, met daaroverheen de camera's, de borden met bedragen, het briefje van oma en de titels. Alles in 160 bij 90 stukjes (--u).
-import { maak, borden, cheque, titel, rangbord, omaKiest } from './delen.js?v=44';
-import { DEAL } from './config.js?v=44';
-import { euro, RONDES } from './regels.js?v=44';
+import { maak, borden, cheque, titel, rangbord, omaKiest } from './delen.js?v=45';
+import { DEAL } from './config.js?v=45';
+import { euro, RONDES } from './regels.js?v=45';
 
 // waar staan de camera's: [x, y, breedte] van de speler en van de host, per moment
 const PLAN = {
@@ -48,7 +48,7 @@ export function maakToneel(box, { cam, host = 'Host' }) {
   return {
     hud, toon(nieuw) { v = nieuw; B.toon(v, v.fase === 'hand' && v.hand.open && !was.open ? 900 : 0); teken(); th?.toon(v); overgang(); },
     zetStand(s) { stand = { ...stand, ...s }; if (th) th.vorm_ = stand.vorm; teken(); }, effect(n) { th?.effect(n); }, maten() { th?.maat(box.clientWidth, box.clientHeight); },
-    async laad() { await document.fonts.load('40px Kop'); const { default: Theater } = await import('./podium.js?v=44'); const c = maak('canvas'); box.prepend(c); th = new Theater(c); if (box.clientWidth < 700) th.p.pr = Math.min(devicePixelRatio || 1, 2); th.maat(box.clientWidth, box.clientHeight); new ResizeObserver(() => th.maat(box.clientWidth, box.clientHeight)).observe(box); th.vorm_ = stand.vorm; if (v) th.toon(v); th.start(); return th; },
+    async laad() { await document.fonts.load('40px Kop'); const { default: Theater } = await import('./podium.js?v=45'); const c = maak('canvas'); box.prepend(c); th = new Theater(c); if (box.clientWidth < 700) th.p.pr = Math.min(devicePixelRatio || 1, 2); th.maat(box.clientWidth, box.clientHeight); new ResizeObserver(() => th.maat(box.clientWidth, box.clientHeight)).observe(box); th.vorm_ = stand.vorm; if (v) th.toon(v); th.start(); return th; },
     get th() { return th; }
   };
 }

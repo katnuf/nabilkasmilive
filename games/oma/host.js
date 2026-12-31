@@ -1,14 +1,14 @@
 // DE KANT VAN NABIL: de regels, het streambeeld, wie er speelt en de camera's. Eén of twee spelers, de rest zit in de wachtkamer.
 // De telefoon van de speler krijgt alleen de stand (beeld() uit regels.js) en tekent het spel zelf. Wat er in de koffers zit, gaat nooit de deur uit.
-import { maakDeal } from './regels.js?v=44';
-import { maakToneel } from './toneel.js?v=44';
-import { maakRegie } from './regie.js?v=44';
-import { maakMomenten } from './momenten.js?v=44';
-import { maakRang } from './ranglijst.js?v=44';
-import { maak } from './delen.js?v=44';
-import * as KLANK from './klank.js?v=44';
-import { kast, kans, openCam, camFout, begrens, speel, camTegel } from './gedeeld.js?v=44';
-import { VERBINDING as C } from './verbinding.js?v=44';
+import { maakDeal } from './regels.js?v=45';
+import { maakToneel } from './toneel.js?v=45';
+import { maakRegie } from './regie.js?v=45';
+import { maakMomenten } from './momenten.js?v=45';
+import { maakRang } from './ranglijst.js?v=45';
+import { maak } from './delen.js?v=45';
+import * as KLANK from './klank.js?v=45';
+import { kast, kans, openCam, camFout, begrens, speel, camTegel } from './gedeeld.js?v=45';
+import { VERBINDING as C } from './verbinding.js?v=45';
 export default async function (sessie) {
   const sid = sessie.sid, ss = kast('sessionStorage'), ls = kast('localStorage'), SK = 'oma.potje.' + sid, el = id => document.getElementById(id), Rg = el('regie'), rg = id => Rg.querySelector('#' + id), zegOp = (e, t) => { if (e.textContent !== t) e.textContent = t; }, zie = (e, a) => { if (e.hidden === !!a) e.hidden = !a; };
   /* ---------- het spel ---------- */

@@ -1,10 +1,10 @@
 // Het 3D-beeld van de stream: oma's huiskamer met een kast vol koffers, haar katten, en oma zelf achter de geraniums.
-import * as T from './three.js?v=44';
-import { Podium, V3, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd, verf, licht, mesh, blok, sliert, doek, snorTekening, schulp, smelt } from './kern.js?v=44';
-import { RIJEN, euro } from './regels.js?v=44';
-import { OMAS } from './omas.js?v=44';
-import { kat, KATTEN } from './katten.js?v=44';
-import { DEAL } from './config.js?v=44';
+import * as T from './three.js?v=45';
+import { Podium, V3, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd, verf, licht, mesh, blok, sliert, doek, snorTekening, schulp, smelt } from './kern.js?v=45';
+import { RIJEN, euro } from './regels.js?v=45';
+import { OMAS } from './omas.js?v=45';
+import { kat, KATTEN } from './katten.js?v=45';
+import { DEAL } from './config.js?v=45';
 
 const KB = 1.62, KH = 1.14, KD = .5;                          // maat van een koffer
 export const KLEUR = { koffer: '#a4683f', hoek: '#6e4127', creme: '#fff3dc', kast: '#f1e6d0', wand: '#a9c4b1', binnen: '#93b3a0', roze: '#e08a92', goud: '#e9b85c', inkt: '#4a2418' };

@@ -1,8 +1,8 @@
 // Het regiepaneel van de host: alle knoppen. Het werkt op één blok (Rg), zodat dat later naar een los venster kan verhuizen.
-import { euro } from './regels.js?v=44';
-import { maak } from './delen.js?v=44';
-import { DEAL } from './config.js?v=44';
-import * as KLANK from './klank.js?v=44';
+import { euro } from './regels.js?v=45';
+import { maak } from './delen.js?v=45';
+import { DEAL } from './config.js?v=45';
+import * as KLANK from './klank.js?v=45';
 /* rij() geeft wie er kan spelen: [{ naam, uid }]. begin([wie, wie]) start met één of twee spelers, begin(null) nog een keer met dezelfde.
    rang is de ranglijst (ranglijst.js). toestel(i) = speler i heeft een eigen telefoon. */
 export function maakRegie(Rg, { spel, toneel, rij, begin, klaar, rang = null, toestel = () => true, naRang = () => { } }) {

@@ -1,6 +1,6 @@
 // Kleine onderdelen die op de stream én op de telefoon staan: de borden met bedragen, het briefje van oma en het logo.
-import { BEDRAGEN, euro } from './regels.js?v=44';
-import { DEAL } from './config.js?v=44';
+import { BEDRAGEN, euro } from './regels.js?v=45';
+import { DEAL } from './config.js?v=45';
 export const maak = (tag, klas = '', tekst) => { const e = document.createElement(tag); if (klas) e.className = klas; if (tekst !== undefined) e.textContent = tekst; return e; };
 export function titel() { const i = maak('img', 'titel'); i.src = new URL('plaatjes/titel.webp', import.meta.url); i.alt = DEAL.naam; return i; }
 

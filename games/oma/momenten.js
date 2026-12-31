@@ -1,5 +1,5 @@
 // Welk geluid er klinkt bij welk moment van het spel. Eén plek, zodat elk geluid maar één keer afgaat, ook als stream en telefoon tegelijk open staan.
-import * as k from './klank.js?v=44';
+import * as k from './klank.js?v=45';
 export function maakMomenten() {
   let v = null, was = {}, belT = 0;
   setInterval(() => { if (v?.fase !== 'bel' || v.pauze) return belT = 0; const s = Math.floor((Date.now() - v.van) / 3000) + 1; if (s !== belT) { belT = s; k.snd('bel', { g: .8 }); } }, 60);

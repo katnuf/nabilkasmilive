@@ -184,7 +184,7 @@ function tekenToren(el,v,g,h,bij){if(!el)return;const k=g.i+'|'+g.blok.length;if
 let P=null,KIJK=null,speler=false,doe=()=>{},telId=1,U={},telSl='',wachtTekst='';
 const gezicht=id=>speler?`<span class="gz"><canvas data-mz="${id}"></canvas></span>`:'';
 const RANG=()=>P.spelers.filter(p=>!p.uit&&p.id!==P.ik.id);
-function telefoon(){const v=P,root=$('#scherm');if(!v?.ik||v.fase==='lobby'&&!v.pauze){telSl='';vul(root,{a:`<img src="${LOGO}" alt="De Snor" style="width:210px;align-self:center"><h2 style="text-align:center">${esc(wachtTekst)}</h2><p style="text-align:center">Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p>`,_a:'m wachtm'},'wacht');root.classList.remove('spel');return}
+function telefoon(){const v=P,root=$('#scherm');if(!v?.ik||v.fase==='lobby'&&!v.pauze){telSl='';vul(root,{a:`<img src="${LOGO}" alt="De Snor" style="width:270px;align-self:center"><h2 style="text-align:center">${esc(wachtTekst)}</h2><p style="text-align:center">Kijk je mee op Twitch? Zet daar het geluid uit, dan hoor je geen echo.</p>`,_a:'m wachtm'},'wacht');root.classList.remove('spel');return}
  const ik=v.ik,ikp=v.spelers.find(p=>p.id===ik.id),g=v.game,G=ik.g,sl=telId+'/'+sleutel(v);if(sl!==telSl){telSl=sl;U={l:[],k:0,vak:0,v:null}}
  const top=`<b>${esc(ikp.naam)}</b><span>${eur(v.pot)} <span class="klokje"></span></span><button class="oor" data-oor aria-label="${oorAan?'Geluidjes uitzetten':'Geluidjes aanzetten'}">${OORP[+oorAan]}</button>`,d={t:top,_t:'top'};root.style.setProperty('--k',ikp.kleur);root.classList.add('spel');
  const m=(h,c='m')=>{d.a=h;d._a=c};

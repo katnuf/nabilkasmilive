@@ -10,7 +10,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 #box{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--n)}
 #st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;letter-spacing:-.02em}
 #zaal{position:absolute;inset:0;width:100%;height:100%}
-#logo{position:absolute;left:112px;top:134px;width:232px}
+#logo{position:absolute;left:77px;top:142px;width:300px}
 #balk{position:absolute;inset:0 0 auto;height:122px;background:#02030f;border-bottom:5px solid var(--o)}
 .cam{position:relative;overflow:hidden;background:var(--n2)}.cam>svg,.cam>video,.cam>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #hostcam{position:absolute;left:50px;top:412px;width:354px;height:220px;border-radius:22px;box-shadow:0 0 0 5px var(--o)}
@@ -69,7 +69,7 @@ svg text{font-family:Mont,Arial;font-weight:800}
 .tip{font-size:14px;font-weight:500;color:#c5caff;margin:0}.check{display:flex;gap:12px;cursor:pointer;font-size:16px}.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--o)}.fout{background:#b3122c;color:#fff;border-radius:10px;padding:8px 14px}
 .melding{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);background:#fff;color:#080a26;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 8px 30px #000a}
 #camTerug{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30}
-@media(max-width:760px){.start{grid-template-columns:minmax(0,1fr);align-content:center}.start>img{max-width:200px;justify-self:center}.glas{padding:20px}}
+@media(max-width:760px){.start{grid-template-columns:minmax(0,1fr);align-content:center}.start>img{max-width:290px;justify-self:center}.glas{padding:20px}}
 /* ---- host: beeld met regie ernaast ---- */
 .zaal{display:flex;justify-content:center;align-items:center;min-height:100dvh}.zaal #box{flex:none;width:min(100vw - 330px,177.78dvh)}
 .regie{width:330px;align-self:stretch;height:100dvh;overflow:auto;padding:16px;background:#080a2e;display:flex;flex-direction:column;gap:12px;font-size:15px}.regie h2{margin:0;font:900 24px/1.1 Mont,Arial;letter-spacing:-.03em}.regie p{margin:0}
@@ -99,7 +99,7 @@ svg text{font-family:Mont,Arial;font-weight:800}
 .cv{background:#11154f;border-radius:10px;padding:7px 9px;font-size:14px}.cv b{font-size:18px}.cv small{display:block}.cv.f{background:var(--o);color:#080a26}.tel .klk{flex-flow:row wrap}.tel .klk b{font-size:30px;padding:10px 12px}.tel>div.klk{display:flex}
 /* ---- telefoonversie: staand 1080x1920 voor TikTok ---- */
 body.telv{background:#000;display:grid;place-items:center}.telv .zaal{display:block;min-height:0}.telv #box{width:min(100vw,56.25dvh);aspect-ratio:9/16}
-.telv #st{width:1080px;height:1920px}.telv #zaalD{height:1920px}.telv #balk{display:none}.telv #logo{left:52px;top:150px;width:270px}.telv #hostcam{left:380px;top:160px;width:650px;height:366px;border-radius:30px}.telv #pot{left:52px;top:462px;width:300px;height:80px}.telv #pot b{font-size:50px}
+.telv #st{width:1080px;height:1920px}.telv #zaalD{height:1920px}.telv #balk{display:none}.telv #logo{left:48px;top:158px;width:312px}.telv #hostcam{left:380px;top:160px;width:650px;height:366px;border-radius:30px}.telv #pot{left:52px;top:462px;width:300px;height:80px}.telv #pot b{font-size:50px}
 .telv #spiegel{left:40px;top:570px;width:1000px;height:455px;border-radius:30px}.telv #sch{width:1542px;transform:scale(.6485)}
 .telv #rij{left:40px;right:40px;top:1056px;height:auto;flex-wrap:wrap}.telv .sp{flex:0 0 325px;height:290px}.telv #rij:has(.sp:nth-child(7)) .sp{flex:0 0 240px;height:290px}.telv #rij.vol .sp{flex:0 0 190px;height:268px}
 /* ---- de uitslag: naam, spanning, en dan kleurt de vingerafdruk ---- */
@@ -215,7 +215,7 @@ body.telv{background:#000;display:grid;place-items:center}.telv .zaal{display:bl
 .zit #ikcam,#moz{position:fixed;left:0;top:0;right:auto;width:2px;height:2px;opacity:.01;pointer-events:none;box-shadow:none;z-index:0}
 /* liggend of op een computer: links de studio zoals de kijkers hem zien, rechts je eigen scherm */
 .spl.lig{--pw:clamp(280px,26vw,400px)}.lig #box{left:0;top:50%;transform:translateY(-50%);width:min(100vw - var(--pw),100dvh*2.0042);aspect-ratio:1920/958}.lig #box{left:max(0px,calc((100vw - var(--pw) - 100dvh*2.0042)/2))}.lig #balk{display:none}
-.lig #speel{left:auto;right:0;width:var(--pw);border-left:3px solid #1b2170;background:#04051a}.lig.filmt #speel{opacity:.35;transition:opacity .2s}.lig .wachtm img{width:120px!important}
+.lig #speel{left:auto;right:0;width:var(--pw);border-left:3px solid #1b2170;background:#04051a}.lig.filmt #speel{opacity:.35;transition:opacity .2s}.lig .wachtm img{width:150px!important}
 /* staand: bovenin iedereen, onderin je eigen scherm */
 .spl.sta #box{inset:0;width:100vw;height:100dvh;aspect-ratio:auto;background:none}.sta #speel{pointer-events:none}.sta #logo,.sta #pot,.sta #spiegel,.sta #weer,.sta #zaal,.sta .nevel,.sta[class] #decor::after{display:none!important}
 .sta #decor img{object-fit:cover;filter:brightness(.5) saturate(.9)}.sta #decor{background:#02030a}.sta #st[data-design=klassiek] #decor{display:block;background:radial-gradient(120% 60% at 50% 20%,#1420c8,#07095e 55%,#04051a)}.sta #st[data-design=klassiek] #decor img{display:none}

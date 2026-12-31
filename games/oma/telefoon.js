@@ -1,9 +1,9 @@
 // Het scherm van de speler, op zijn telefoon: oma's huis in 3D, met de knoppen eroverheen. Eén versie voor alle manieren van spelen:
 // met een host (dan staan de camera's bovenaan en wacht de telefoon op de host) of gewoon met de familie op één telefoon, zonder host.
 // Met twee spelers: v.ik zegt van welke speler deze telefoon is (0 of 1). Staat dat er niet in, dan spelen ze samen op dit scherm.
-import { maak, borden, cheque, titel, rangbord, plekZin, omaKiest } from './delen.js?v=44';
-import { euro, RONDES, TIJD } from './regels.js?v=44';
-import { DEAL } from './config.js?v=44';
+import { maak, borden, cheque, titel, rangbord, plekZin, omaKiest } from './delen.js?v=45';
+import { euro, RONDES, TIJD } from './regels.js?v=45';
+import { DEAL } from './config.js?v=45';
 const lees = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, tril = p => { try { navigator.vibrate?.(p); } catch { } };
 const UITLEG = 'Kies een koffer die dicht blijft. Maak daarna de andere koffers open. Na elke ronde belt oma met een bod. Zeg je ja, dan krijg je haar geld. Zeg je nee, dan speel je door.';
 const UITLEG2 = 'Kies allebei een koffer en maak om de beurt een andere open. Oma belt met een bod: wie het eerst ja zegt, krijgt het. Zegt niemand ja, dan mag één van jullie in de laatste twee koffers kijken. De ander kiest: houden of stelen?';
@@ -117,7 +117,7 @@ export function maakTelefoon(plek, { cam = null, doe, familie = null, wacht = ()
   const ro = new ResizeObserver(maten); ro.observe(vak); ro.observe(e);
   return {
     e, toon(n) { if (v && n.fase !== v.fase) zeker = null; const dichtgaan = v?.pauze && !n.pauze; v = n; B.toon(v, v.fase === 'hand' && v.hand.open && !was.open ? 1550 : 0); if (dichtgaan) toonMenu(false); if (v.fase !== was.fase) spiekt = false; teken(); overgang(); th?.toon(v); maten(); }, teken() { opnieuw(); },
-    async laad() { await document.fonts.load('40px Kop'); const { default: Theater } = await import('./podium.js?v=44'), c = maak('canvas'); e.prepend(c); try { th = new Theater(c, { staand: true }); } catch (x) { c.remove(); e.classList.add('zonder3d'); throw x; } c.setAttribute('aria-hidden', 'true'); maten(); if (v) th.toon(v); th.start(); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('met3d'))); return th; },
+    async laad() { await document.fonts.load('40px Kop'); const { default: Theater } = await import('./podium.js?v=45'), c = maak('canvas'); e.prepend(c); try { th = new Theater(c, { staand: true }); } catch (x) { c.remove(); e.classList.add('zonder3d'); throw x; } c.setAttribute('aria-hidden', 'true'); maten(); if (v) th.toon(v); th.start(); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('met3d'))); return th; },
     get th() { return th; }
   };
 }

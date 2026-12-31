@@ -1,5 +1,5 @@
 // De kern: rekenhulpjes, verf, vormen, beeld met gloed, en alles wat rondvliegt. Komt uit De Snitch basis, met eigen kleuren en vormen.
-import * as T from './three.js?v=44';
+import * as T from './three.js?v=45';
 export const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const klem = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
 export const lerp = (a, b, t) => a + (b - a) * t;

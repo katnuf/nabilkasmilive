@@ -1,10 +1,10 @@
 // DE KANT VAN EEN SPELER op de stream. Nabil bepaalt alles: je krijgt de stand en de camera's, en je telefoon tekent het spel zelf (telefoon.js).
-import { maakTelefoon } from './telefoon.js?v=44';
-import { maakMomenten } from './momenten.js?v=44';
-import { maak } from './delen.js?v=44';
-import * as KLANK from './klank.js?v=44';
-import { kast, openCam, camFout, begrens, speel, camTegel, wakker } from './gedeeld.js?v=44';
-import { VERBINDING } from './verbinding.js?v=44';
+import { maakTelefoon } from './telefoon.js?v=45';
+import { maakMomenten } from './momenten.js?v=45';
+import { maak } from './delen.js?v=45';
+import * as KLANK from './klank.js?v=45';
+import { kast, openCam, camFout, begrens, speel, camTegel, wakker } from './gedeeld.js?v=45';
+import { VERBINDING } from './verbinding.js?v=45';
 const el = id => document.getElementById(id);
 export default function (sessie) {
   let stream = null, peer, conn, call, hostId = null, laatst = 0, mag = true, inSpel = false, tm, maat = VERBINDING.speler, camBezig = false, tel = null, verschil = [];

@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Oma’s Koffer – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css?v=44"><link rel="stylesheet" href="site.css?v=44">
+<link rel="stylesheet" href="stijl.css?v=45"><link rel="stylesheet" href="site.css?v=45">
 </head>
 <body>
 <main id="open">
-  <h1 style="margin:0;display:contents"><img class="titel" src="plaatjes/titel.webp" alt="Oma’s Koffer" width="1320" height="960"></h1>
+  <h1 style="margin:0;display:contents"><img class="titel" src="plaatjes/titel.webp" alt="Oma’s Koffer" width="1200" height="1092"></h1>
   <div class="kaart" id="laden"><p id="ladenT" role="status">Oma zet de koffie klaar…</p><a class="knop goud" id="naarLogin" href="../../account.html" target="_top" hidden>Naar mijn account</a></div>
 
   <!-- speler op de stream -->
@@ -75,10 +75,10 @@
 const e$ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 try {
   if (q.has('demo')) location.replace('proef.html');
-  else if (!q.has('sid')) (await import('./familie.js?v=44')).default();
+  else if (!q.has('sid')) (await import('./familie.js?v=45')).default();
   else {
     const { openSpel } = await import('../../js/kasmi.js?v=43'), sessie = await openSpel();
-    await (await import(sessie.host ? './host.js?v=44' : './speler.js?v=44')).default(sessie);
+    await (await import(sessie.host ? './host.js?v=45' : './speler.js?v=45')).default(sessie);
   }
 } catch (e) {
   console.error(e); const login = /account|ingelogd/.test(e.message);

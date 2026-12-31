@@ -1,6 +1,6 @@
 // De katten van oma. kat({...}) bouwt er één; leeft() laat hem ademen, knipperen, met zijn staart zwaaien en meekijken met het spel.
-import * as T from './three.js?v=44';
-import { V3, lerp, klem, verf, licht, mesh, sliert, smelt } from './kern.js?v=44';
+import * as T from './three.js?v=45';
+import { V3, lerp, klem, verf, licht, mesh, sliert, smelt } from './kern.js?v=45';
 const bol = (r, a = 30, b = 22) => new T.SphereGeometry(r, a, b);
 function kneed(g, f) { const p = g.attributes.position, v = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
 /* houding: 'zit', 'lig' (als een broodje) of 'slaap' (opgerold). buik en pootjes krijgen de tweede kleur. */

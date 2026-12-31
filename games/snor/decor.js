@@ -5,7 +5,7 @@ const RUSTIG = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let design = '', donker = false, knipN = 0;
 
 // op het staande scherm van een speler staat niet de studiomuur, maar de ruimte zelf achter de camera's
-const decorPad = (id, l) => speler && opTel ? foto(id, l) : `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=43`;
+const decorPad = (id, l) => speler && opTel ? foto(id, l) : `decor/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=44`;
 function zetDesign(id) {
   if (!DESIGNS[id]) id = 'klassiek'; if (id === design) return; design = id;
   const st = $('#st'); st.dataset.design = id;

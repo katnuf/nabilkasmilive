@@ -1,13 +1,13 @@
 // De proefversie: telefoon, stream en regie op één pagina, zonder inloggen en zonder echte camera's.
 // Op nabilkasmilive.nl nemen host.js, speler.js en familie.js deze plek in. De rest van de bestanden is gelijk.
-import { maakDeal, maakBot, euro } from './regels.js?v=44';
-import { maakToneel } from './toneel.js?v=44';
-import { maakTelefoon } from './telefoon.js?v=44';
-import { maakRegie } from './regie.js?v=44';
-import { maakMomenten } from './momenten.js?v=44';
-import * as KLANK from './klank.js?v=44';
-import { maakRang } from './ranglijst.js?v=44';
-import { DEAL } from './config.js?v=44';
+import { maakDeal, maakBot, euro } from './regels.js?v=45';
+import { maakToneel } from './toneel.js?v=45';
+import { maakTelefoon } from './telefoon.js?v=45';
+import { maakRegie } from './regie.js?v=45';
+import { maakMomenten } from './momenten.js?v=45';
+import * as KLANK from './klank.js?v=45';
+import { maakRang } from './ranglijst.js?v=45';
+import { DEAL } from './config.js?v=45';
 const el = id => document.getElementById(id), kans = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 2 ** 32; };
 let vuil = true, laatste = ['Yasmin']; const NAMEN = ['Yasmin', 'Appie', 'Samira', 'Moes', 'Karim', 'Loes'].map(naam => ({ naam })), POP = { Yasmin: 2, Appie: 1, Samira: 2, Moes: 1, Karim: 3, Loes: 2 };
 const spel = maakDeal({ kans, wijzig: () => { vuil = true; } }), bot = maakBot(spel), momenten = maakMomenten();

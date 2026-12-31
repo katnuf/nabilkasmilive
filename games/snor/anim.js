@@ -7,19 +7,19 @@ try { animAan = JSON.parse(localStorage.getItem('snor.anim')) ?? !RUSTIG; } catc
 for (const k of ['snor', 'stoel']) { const v = KLIP[k] = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.className = 'klip'; }
 
 /* Een ruimte beeldvullend. Eigen foto's (map film), liggend en staand apart gemaakt, dus scherp en zonder het raam van de studio ervoor. */
-const foto = (id, l) => `film/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=43`, kamer = (id, l) => `<i class="kmr"><img src="${foto(id, l)}" alt="" decoding="sync"></i>`;
+const foto = (id, l) => `film/${id}-${opTel ? 'staand' : 'liggend'}-${l}.webp?v=44`, kamer = (id, l) => `<i class="kmr"><img src="${foto(id, l)}" alt="" decoding="sync"></i>`;
 /* alvast ophalen, dan staat elke plek er in de film meteen */
 const FOTO = []; let fotoS = '';
 function laadFilm() {
   const k = opTel ? 'staand' : 'liggend'; if (k === fotoS) return; fotoS = k; FOTO.length = 0;
-  if (speler) return laadIntro(k); for (const id of [...KAMER, 'steeg']) for (const l of ['aan', 'uit']) { const i = new Image(); i.src = foto(id, l); FOTO.push(i); } for (const n in KLIP) { KLIP[n].src = `clip/${n}${opTel ? '-s' : ''}.mp4?v=43`; KLIP[n].load(); } }
+  if (speler) return laadIntro(k); for (const id of [...KAMER, 'steeg']) for (const l of ['aan', 'uit']) { const i = new Image(); i.src = foto(id, l); FOTO.push(i); } for (const n in KLIP) { KLIP[n].src = `clip/${n}${opTel ? '-s' : ''}.mp4?v=44`; KLIP[n].load(); } }
 /* Bij een speler is de intro één kant-en-klaar filmpje (film/intro-*.mp4), met alleen de camera's van de spelers er los overheen. Alle foto's
    en lagen los afspelen kost een telefoon veel te veel geheugen: een iPhone sluit de pagina dan af. We halen het filmpje al in de wachtkamer op. */
 let introB = {};
 function laadIntro(k) {
   for (const n in KLIP) { KLIP[n].pause(); KLIP[n].removeAttribute('src'); KLIP[n].preload = 'none'; } const v = KLIP.intro ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true, className: 'klip' }); v.setAttribute('playsinline', '');
-  const recht = v.dataset.recht = new URL(`film/intro-${k}.mp4?v=43`, location.href).href, zet = () => { if (fotoS !== k || v.src === introB[k]) return; v.src = introB[k]; v.load(); setTimeout(() => { if (v.src === introB[k] && v.readyState < 1) { introB[k] = v.src = recht; v.load(); } }, 5000); }; if (introB[k]) return zet();
-  fetch(`film/intro-${k}.mp4?v=43`).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).then(b => { introB[k] = URL.createObjectURL(b); zet(); }).catch(() => { introB[k] = recht; zet(); });
+  const recht = v.dataset.recht = new URL(`film/intro-${k}.mp4?v=44`, location.href).href, zet = () => { if (fotoS !== k || v.src === introB[k]) return; v.src = introB[k]; v.load(); setTimeout(() => { if (v.src === introB[k] && v.readyState < 1) { introB[k] = v.src = recht; v.load(); } }, 5000); }; if (introB[k]) return zet();
+  fetch(`film/intro-${k}.mp4?v=44`).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).then(b => { introB[k] = URL.createObjectURL(b); zet(); }).catch(() => { introB[k] = recht; zet(); });
 }
 /* Camera van een speler groot in beeld: het getekende silhouet, met de echte camera eroverheen zodra die er is */
 const kop = (p, c = '') => `<div class="kop ${c}" data-kop="${p.id}" style="--k:${p.kleur}">${mens(p.kleur, p.id - 1).replaceAll(`l${p.id - 1}"`, `f${p.id}${c}"`).replaceAll(`#l${p.id - 1})`, `#f${p.id}${c})`)}<canvas ${speler ? `data-mz="${p.id}"` : ''}></canvas></div>`;
@@ -42,7 +42,7 @@ function film_(n, html, duur, van) {
   a.toon = (q, t, d) => (typeof q === 'string' ? f.querySelectorAll(q) : [q]).forEach(e => { const x = e.animate([{ visibility: 'visible' }, { visibility: 'visible' }], { delay: t, duration: d }); x.currentTime = van; });
   // korte flits. Zacht en niet vaker dan drie keer per seconde, dat is prettiger voor gevoelige ogen
   a.flits = (t, d = 140, o = .3) => { const e = f.querySelector('.fl'), x = e.animate([{ opacity: o }, { opacity: 0 }], { delay: t, duration: d }); x.currentTime = van; };
-  a.klip = (k, t, d, snel = 1) => { const v = KLIP[k]; if (!v.hasAttribute('src')) v.src = k === 'intro' ? introB[fotoS] || v.dataset.recht : `clip/${k}${opTel ? '-s' : ''}.mp4?v=43`; f.querySelector(`[data-klip=${k}]`)?.append(v); v.playbackRate = snel; v.currentTime = Math.max(0, van - t) / 1000 * snel; setTimeout(() => { if (filmNu === n) v.play().catch(() => { }); }, Math.max(0, t - van)); };
+  a.klip = (k, t, d, snel = 1) => { const v = KLIP[k]; if (!v.hasAttribute('src')) v.src = k === 'intro' ? introB[fotoS] || v.dataset.recht : `clip/${k}${opTel ? '-s' : ''}.mp4?v=44`; f.querySelector(`[data-klip=${k}]`)?.append(v); v.playbackRate = snel; v.currentTime = Math.max(0, van - t) / 1000 * snel; setTimeout(() => { if (filmNu === n) v.play().catch(() => { }); }, Math.max(0, t - van)); };
   a.f = f; return a;
 }
 const SLAM = [{ opacity: 0, transform: 'scale(2.3)', filter: 'blur(14px)' }, { opacity: 1, transform: 'scale(.97)', filter: 'blur(0)', offset: .7 }, { opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }];
@@ -86,7 +86,7 @@ const FILMS = {
   /* 1 seconde: het scheermes gaat door de naam en door de camera */
   weg(van, v) {
     const p = v.spelers.find(x => x.id === v.uitslag.nu.p[0]), t = $('#sp' + p.id + ' .cam'), r = $('#rij'), sp = $('#sp' + p.id), s = speler && opTel ? sp : $('#spiegel'), bx = `left:${r.offsetLeft + sp.offsetLeft}px;top:${r.offsetTop + sp.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;
-    const a = film_('weg', `<div class="helft h1_" style="${bx}">${kop(p, 'hb')}</div><div class="helft h2_" style="${bx}">${kop(p, 'ho')}</div><div class="snede" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i></i></div><img class="mes" src="clip/mes.webp?v=43" alt="" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i class="fl"></i>`, 1300, van), W = s.offsetWidth;
+    const a = film_('weg', `<div class="helft h1_" style="${bx}">${kop(p, 'hb')}</div><div class="helft h2_" style="${bx}">${kop(p, 'ho')}</div><div class="snede" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i></i></div><img class="mes" src="clip/mes.webp?v=44" alt="" style="left:${s.offsetLeft + s.offsetWidth / 2}px;top:${s.offsetTop + s.offsetHeight / 2}px"><i class="fl"></i>`, 1300, van), W = s.offsetWidth;
     filmDoek.forEach(c => { c.dataset.vast = 1; if (speler && !c._ok) tekenMoz(); });
     a('.mes', [{ transform: `translate(-50%,-50%) translate(${W * .85}px,${-W * .36}px) rotate(-23deg) scale(1.25)`, opacity: 1 }, { transform: `translate(-50%,-50%) translate(${-W * .95}px,${W * .40}px) rotate(-23deg) scale(1.25)`, opacity: 1, offset: .96 }, { opacity: 0 }], 0, 340, 'cubic-bezier(.5,0,.6,1)');
     a('.snede i', [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .3 }, { transform: 'scaleX(1) scaleY(.1)', opacity: 0 }], 150, 420, 'ease-out'); a.flits(300, 150, .28);

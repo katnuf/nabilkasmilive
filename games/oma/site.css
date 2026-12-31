@@ -1,6 +1,6 @@
 /* Oma's Koffer op de site: beginschermen, het streamvenster en het losse venster met knoppen. Het spel zelf staat in stijl.css. */
 #open{min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:18px;padding:20px 14px max(20px,env(safe-area-inset-bottom,0px));background:linear-gradient(#0000 60%,#0003),repeating-linear-gradient(90deg,#e58a82 0 18px,#d9786f 26px 34px,#e58a82 46px)}
-#open .titel{width:min(330px,78vw);height:auto;margin:0;filter:drop-shadow(0 8px 14px #0005)}
+#open .titel{width:min(300px,72vw);height:auto;margin:0;filter:drop-shadow(0 8px 14px #0005)}
 .kaart{color-scheme:light;width:min(440px,100%);background:var(--creme);color:var(--inkt);border-radius:18px;padding:20px 18px;display:grid;gap:13px;box-shadow:0 0 0 4px var(--hout),0 10px 26px #0006}.kaart h2{font-size:25px}.kaart p{line-height:1.42}.kaart .tip{color:#6b4a36;font-size:14.5px}.kaart .knop{min-height:54px;font-size:20px}.kaart a.knop{display:grid;place-items:center;text-decoration:none}
 .fout{color:#a51f38;font-weight:700}.vink{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.vink input{flex:none;width:27px;height:27px;margin:0;accent-color:var(--groen)}.vink span{font-weight:600;font-size:15px;line-height:1.35}
 .tekstknop{border:0;background:none;color:#6b4a36;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px}
