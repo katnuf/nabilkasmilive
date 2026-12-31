@@ -186,6 +186,26 @@ Goed om te weten:
 - De stijl: een rustig, cute oud oma-huis. Weinig spullen, effen vlakken, geen drukke patronen.
 - `three.js` nooit helemaal lezen.
 
+## Truth or Bluf (`games/truthorbluf/`)
+
+Een afvaltoernooi met 2, 4, 8 of 16 spelers. Elk duel is 1 tegen 1 en 1 potje, ook de finale: twee koffers, in één zit het geld. Het lot kiest wie stiekem in zijn eigen koffer kijkt. Die bluft, de ander kiest houden of ruilen. Een toernooi met 16 spelers duurt ongeveer 20 minuten.
+
+Drie manieren om te openen:
+- `?sid=...`: een stream met Nabil. Iedereen die geaccepteerd is komt in de wachtkamer. In het losse venster kiest Nabil wie er meedoen, vult hij aan met de computer of loot hij.
+- zonder iets erachter: **zonder host**, in een kamer met een code (`kamer.js`). Op afstand met camera's, of samen in één kamer zonder camera. Er is nog nergens op de site een link naartoe.
+- `?demo`: de proefversie (`proef.html`), met telefoon, stream en knoppen op één pagina.
+
+Goed om te weten:
+- `regels.js`: alle regels en tijden, zonder beeld. `S.geld` weet waar het geld zit: dat gaat nooit mee in `beeld()` voordat de koffers open zijn. `geheim(i)` vertelt het alleen aan de speler die mag kijken, `spiek()` alleen aan het losse venster van de host (en alleen als hij dat aanvinkt).
+- Elke ronde heeft een eigen plek (`WERELDEN`): saloon, spelshow, maffia, en de finale altijd in de kluis. Met 8 spelers valt de spelshow weg, met 4 ook de maffia.
+- `toneel.js`: al het beeld, liggend voor de stream (`lig`) en rechtop voor een telefoon (`sta`). Een telefoon krijgt alleen de stand en tekent het spel zelf. Kijk wijzigingen dus op allebei na.
+- De decors, koffers en lijsten zijn foto's uit Blender (`plaatjes`), de kluisdeur is een filmpje (`film`). Een koffer is een vel met 23 beelden: dicht, 11 keer open met goud, 11 keer open en leeg. `-s` is de kleine versie voor telefoons.
+- Wie bluft kan op zijn telefoon officieel zeggen wat erin zit. Bij het openen zie je dan TRUTH of BLUF.
+- Tijdens een duel zijn alleen de twee spelers en Nabil te horen. Nabil kan dat uitzetten bij Beeld en stem.
+- `host.js` en `speler.js` werken zoals bij De Letterkapper: alles loopt via de computer van Nabil, spelers krijgen nooit elkaars IP-adres. Tijdens een duel gaan alleen de twee spelers en Nabil in het mozaïek, dan zijn ze scherp.
+- `kamer.js`: hier maken telefoons wel rechtstreeks verbinding. De twee spelers sturen hun beeld naar elkaar en naar `direct` meekijkers (`config.js`), en die geven het door. Wie niet speelt is een foto die elke 3,5 seconden ververst.
+- Geluid: eigen werk, met vrije opnames (VSCO 2 CE en VCSL, CC0). Op de telefoon staat het tijdens een stream eerst uit, anders komt het via de microfoon dubbel op de stream.
+
 ## Verhalen van kijkers (`verhalen/`)
 
 Geen gewoon spel: het loopt altijd. Kijkers sturen in op `verhalen/`. Launch op de accountpagina opent twee vensters:

@@ -1,0 +1,17 @@
+// De poppetjes voor wie geen camera aan heeft, en voor de computer. Allemaal met een snor, en ze knipperen en praten.
+const HUID = ['#f0c49c', '#c98d5f', '#8f5a38', '#e8b088', '#a86f47', '#f6d3b0'], HAAR = ['#2b1a12', '#5b3216', '#1a1416', '#a8541c', '#d9a441', '#6b6b72'], JAS = ['#c8322e', '#2466c9', '#e08a1e', '#1f8a63', '#7a3fb0', '#d64d86', '#2b2f45', '#8a5a2a'];
+const FOND = [['#5a86e8', '#24408f'], ['#ee7a55', '#a32c26'], ['#f2b84b', '#b86a14'], ['#4fb596', '#17604c'], ['#a07be0', '#4d2f92'], ['#ef8ab0', '#a33a68'], ['#7f8fb8', '#37415f'], ['#c99a62', '#6d4520']];
+const SNOR = [
+  'M0-5C10-12 24-10 34-1C41 5 50 3 52-6C58 6 48 17 34 14C20 11 8 9 0 3C-8 9-20 11-34 14C-48 17-58 6-52-6C-50 3-41 5-34-1C-24-10-10-12 0-5Z',
+  'M0-9C14-12 32-4 40 12C28 12 14 9 0 6C-14 9-28 12-40 12C-32-4-14-12 0-9Z',
+  'M0-6C12-14 30-12 44-16C40 2 22 10 0 4C-22 10-40 2-44-16C-30-12-12-14 0-6Z',
+  'M0-7C10-9 30-8 33 0C35 14 37 26 33 32C27 24 25 12 17 6C10 3 4 4 0 4C-4 4-10 3-17 6C-25 12-27 24-33 32C-37 26-35 14-33 0C-30-8-10-9 0-7Z'];
+const HOED = [
+  '', '<path d="M60 74Q120 48 180 74Q186 84 170 84Q120 70 70 84Q54 84 60 74Z" fill="#6b3d1c"/><path d="M84 74Q88 30 104 34Q120 42 136 34Q152 30 156 74Q120 62 84 74Z" fill="#7d4a24"/><path d="M85 66Q120 55 155 66L156 74Q120 62 84 74Z" fill="#3a1f0d"/>',
+  '<path d="M58 82Q120 62 182 82Q180 92 120 82Q60 92 58 82Z" fill="#26262c"/><path d="M82 78Q84 36 100 38Q120 48 140 38Q156 36 158 78Q120 66 82 78Z" fill="#34343c"/><path d="M82 68Q120 56 158 68L158 78Q120 66 82 78Z" fill="#9b1c28"/>',
+  '<path d="M74 92Q72 48 120 46Q168 48 166 92Q150 78 120 78Q90 78 74 92Z" fill="#2466c9"/><path d="M116 78Q160 74 190 92Q170 98 124 90Z" fill="#1a4a96"/>'];
+export function pop(i) {
+  const e = document.createElement('div'); e.className = 'pop'; e.style.setProperty('--w', (i * 1.7 % 5).toFixed(1) + 's'); const k = l => l[(i * 5 + 1) % l.length], h = k(HAAR), hoed = i % 4, f = FOND[i % FOND.length], id = 'pf' + i + Math.random().toString(36).slice(2, 7);
+  e.innerHTML = `<svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}" cx=".5" cy=".35" r=".9"><stop stop-color="${f[0]}"/><stop offset="1" stop-color="${f[1]}"/></radialGradient></defs><rect width="240" height="180" fill="url(#${id})"/><g class="lijf"><path d="M52 190Q54 146 100 140L140 140Q186 146 188 190Z" fill="${JAS[(i * 3) % JAS.length]}"/><path d="M100 140L120 166L140 140Z" fill="#fff6e6"/><g class="hoofd"><path d="M106 122H134V146Q120 156 106 146Z" fill="${HUID[i % HUID.length]}" style="filter:brightness(.86)"/><path d="M78 88Q78 52 120 52Q162 52 162 88Q162 134 120 136Q78 134 78 88Z" fill="${HUID[i % HUID.length]}"/><circle cx="77" cy="96" r="9" fill="${HUID[i % HUID.length]}"/><circle cx="163" cy="96" r="9" fill="${HUID[i % HUID.length]}"/>${hoed ? '' : `<path d="M74 86Q70 42 122 42Q172 44 166 88Q158 66 138 66Q100 72 86 64Q78 72 74 86Z" fill="${h}"/>`}<g class="ogen"><ellipse cx="103" cy="92" rx="5" ry="6.5" fill="#1b1216"/><ellipse cx="137" cy="92" rx="5" ry="6.5" fill="#1b1216"/></g><path d="M92 79Q103 73 113 78M127 78Q137 73 148 79" stroke="${h}" stroke-width="5" stroke-linecap="round" fill="none"/><path class="mond" d="M108 122Q120 130 132 122Q120 126 108 122Z" fill="#6b1f22"/><path class="snor" transform="translate(120 113) scale(.72)" d="${SNOR[i % SNOR.length]}" fill="${h}"/>${HOED[hoed]}</g></g></svg>`;
+  return e;
+}

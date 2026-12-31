@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Truth or Bluf – proefversie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="stijl.css?v=1"><link rel="stylesheet" href="telefoon.css?v=1"><link rel="stylesheet" href="site.css?v=1"><link rel="stylesheet" href="proef.css?v=1">
+</head>
+<body class="proef">
+<header><img src="plaatjes/logo-heel.webp" alt="Truth or Bluf" width="1100" height="830"><nav role="group" aria-label="Wat wil je zien?"><button type="button" data-kijk="tel" id="tabTel">Telefoon</button><button type="button" data-kijk="stream" id="tabStream">Stream</button><button type="button" data-kijk="regie" id="tabRegie">Knoppen</button></nav></header>
+<main>
+  <section id="streamV" aria-label="Het beeld op de stream"><div id="pbox"></div></section>
+  <section id="telV" aria-label="Het scherm van een speler"><div id="ptel"></div></section>
+  <section id="opties"><div class="rij1"><label for="maatS">Spelers<select id="maatS"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label><label for="wieS">Jij bent<select id="wieS"><option value="0">Speler Anas</option><option value="bluft">Wie er bluft</option><option value="kiest">Wie er kiest</option><option value="kijkt">Een meekijker</option></select></label></div><div class="tegels"><button type="button" class="kl" id="naarFin">Spring naar de finale</button><button type="button" class="kl" id="samenK" aria-pressed="false">Samen in één kamer</button><button type="button" class="kl" id="geluidK" aria-pressed="true">Geluid</button></div><p class="tip">Dit is een proef: de poppetjes staan op de plek van de camera's en de computer speelt de anderen. Echte camera's werken straks op de site.</p></section>
+  <aside id="regie"></aside>
+</main>
+<script type="module" src="proef.js?v=1"></script>
+</body>
+</html>
