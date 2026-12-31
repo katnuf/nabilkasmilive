@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "clips": [
     {
       "id": "AlluringBadCheetahFrankerZ-Pk8e6gxqshFpbKKl",
       "url": "https://www.twitch.tv/nabilkasmilive/clip/AlluringBadCheetahFrankerZ-Pk8e6gxqshFpbKKl",
       "title": "nabil haalt geen kills",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/86aedbf5-5eac-4daa-a3a3-087f5b820b95/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 832,
+      "views": 835,
       "date": "2025-01-04",
       "duration": 30,
       "creator": "jaybotta99"
@@ -16,7 +16,7 @@
       "url": "https://www.twitch.tv/nabilkasmilive/clip/CourteousAcceptableTapirUWot-fiXKV1N1iCCLRhRH",
       "title": "yasser de zesty ahhhh",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/804ae845-1902-4d02-b969-fea0dbd0296e/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 788,
+      "views": 791,
       "date": "2026-04-12",
       "duration": 8,
       "creator": "jaybotta99"
@@ -26,7 +26,7 @@
       "url": "https://www.twitch.tv/nabilkasmilive/clip/AbnegatePricklyCourgetteFrankerZ-Piuv7v-GeVgLDJFp",
       "title": "nabil heeft pijn",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/cbe14ec2-472c-4296-aa63-487fee9586d4/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 694,
+      "views": 697,
       "date": "2026-02-16",
       "duration": 21,
       "creator": "sirinezbyr"
@@ -36,7 +36,7 @@
       "url": "https://www.twitch.tv/nabilkasmilive/clip/DreamyIronicPorpoiseFeelsBadMan-H49WUkqB6bzSX7vD",
       "title": "EERSTE STREAM MET NIEUWE SETUP!!!",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/de5599df-9a23-4cd4-83d1-3baad196f854/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 479,
+      "views": 485,
       "date": "2026-12-16",
       "duration": 30,
       "creator": "nabilkasmilive"
@@ -46,7 +46,7 @@
       "url": "https://www.twitch.tv/nabilkasmilive/clip/MistyDoubtfulFishKappaRoss-2CwfIm5B65HUuMTi",
       "title": "nabil doet backflip",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/cba155e6-a23f-466a-ae0b-6bf7dbd97c98/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 426,
+      "views": 427,
       "date": "2025-01-10",
       "duration": 21,
       "creator": "jaybotta99"
@@ -82,6 +82,16 @@
       "creator": "jaybotta99"
     },
     {
+      "id": "AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
+      "url": "https://www.twitch.tv/nabilkasmilive/clip/AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
+      "title": "kijker lacht",
+      "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/5fbdf793-cf66-4759-9e0d-d1532e1d8ee5/landscape/thumb/thumb-0000000000-480x272.jpg",
+      "views": 246,
+      "date": "2026-12-25",
+      "duration": 18,
+      "creator": "yk_3400"
+    },
+    {
       "id": "BombasticExpensiveDonkeyVoHiYo-hPCa_7w-5H2R461W",
       "url": "https://www.twitch.tv/nabilkasmilive/clip/BombasticExpensiveDonkeyVoHiYo-hPCa_7w-5H2R461W",
       "title": "jumpscare",
@@ -92,21 +102,11 @@
       "creator": "jayvxt1"
     },
     {
-      "id": "AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
-      "url": "https://www.twitch.tv/nabilkasmilive/clip/AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
-      "title": "kijker lacht",
-      "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/5fbdf793-cf66-4759-9e0d-d1532e1d8ee5/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 232,
-      "date": "2026-12-25",
-      "duration": 18,
-      "creator": "yk_3400"
-    },
-    {
       "id": "RichTrustworthyChoughPupper-oQz971ifj5IfEu0g",
       "url": "https://www.twitch.tv/nabilkasmilive/clip/RichTrustworthyChoughPupper-oQz971ifj5IfEu0g",
       "title": "aura dans",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/810935d2-bf0d-4a91-9913-760be0592b23/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 223,
+      "views": 224,
       "date": "2025-12-17",
       "duration": 15,
       "creator": "servaas13"
