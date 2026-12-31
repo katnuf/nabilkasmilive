@@ -17,13 +17,17 @@ const ICO = {
 const LIFES = [['ff', '50-50'], ['chat', 'Vraag de chat'], ['nabil', 'Vraag Nabil'], ['pas', 'Pas']];
 const N = MILLI.ladder.length;
 
-// Wat je houdt als je fout zit, en als je stopt.
-const vast = right => { let v = 0; for (const s of MILLI.safe) if (right >= s) v = MILLI.ladder[s - 1]; return v; };
+// Wat je houdt als je stopt. Fout of te laat is 0.
 const verdiend = right => right ? MILLI.ladder[right - 1] : 0;
 
 function drawBoard(S, role) {
   const q = S.q, speler = role === 'speler', mine = speler && S.phase === 'q' && !S.busy;
-  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < S.right ? 'ok' : ''}${i === S.level && S.naam && S.phase !== 'end' ? S.phase === 'reveal' ? ' net' : ' now' : ''}${MILLI.safe.includes(i + 1) ? ' safe' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
+  const eind = S.phase === 'end', haal = eind && S.how !== 'stop' && S.how !== 'win' ? 0 : S.right;   // verloren? Dan is de ladder leeg
+  $('ladder').innerHTML = MILLI.ladder.map((p, i) => `<li class="${i < haal ? 'ok' : ''}${i === S.level && S.naam && S.phase !== 'end' ? S.phase === 'reveal' ? ' net' : ' now' : ''}"><span>${i + 1}</span>${SNOR}<b>${nl(p)}</b>${S.cad?.[i] ? CAD : ''}</li>`).join('');
+  // Staand (telefoon en TikTok) zit de voortgang in de rand van de vraag: elf lampen, en een bordje met het bedrag
+  const lamp = MILLI.ladder.map((p, i) => i < haal ? 'aan' : i === S.level && S.naam && !eind && S.phase !== 'reveal' ? 'nu' : '');
+  if ($('lampjes').dataset.k !== lamp.join()) { $('lampjes').dataset.k = lamp.join(); $('lampjes').innerHTML = lamp.map(k => `<i class="${k}"></i>`).join(''); }
+  $('bedrag').hidden = eind || !S.naam; $('bedrag').innerHTML = `${nl(MILLI.ladder[S.level])} ${S.cad?.[S.level] ? CAD : SNOR}`;
   $('stand').textContent = S.phase === 'end' ? 'Afgelopen' : S.phase === 'intro' ? '' : `Vraag ${S.level + 1} van ${N} voor ${nl(MILLI.ladder[S.level])} snorren`;
 
   // Goed? Dan kiest de speler zelf: door of claimen
@@ -84,12 +88,12 @@ let tikT;
 /* ---------- de 3D-studio (map drie). Zonder 3D-kaart blijft de foto van de studio staan ---------- */
 let W3 = null, w3Oud = null, w3Wacht = null, w3Film = 0; const DRIE = { hulp: 3.6 };
 const kortSter = n => { let h = 0; for (const c of String(n || '')) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
-const wStand = S => ({ fase: S.phase, naam: S.naam || '', right: S.phase === 'end' && (S.how === 'fout' || S.how === 'tijd') ? S.right >= 7 ? 7 : S.right >= 3 ? 3 : 0 : S.right, sel: S.sel, riser: !!S.riser, how: S.how, denk: !!S.nabil || !!S.vote, bijna: false });
+const wStand = S => ({ fase: S.phase, naam: S.naam || '', right: S.phase === 'end' && (S.how === 'fout' || S.how === 'tijd') ? 0 : S.right, sel: S.sel, riser: !!S.riser, how: S.how, denk: !!S.nabil || !!S.vote, bijna: false });
 /* wat verandert er? Daar hoort een animatie bij */
 function wMoment(S, p) {
   if (S.show) return p?.show === S.show.k + S.nr ? null : [S.show.k, Math.max(0, MILLI.showSeconds - S.show.left / 1000)];
   if (p?.show && !S.show) return ['stop'];
-  if (S.flits) return p?.flits === S.flits ? null : p ? [S.flits, 0] : null;
+  if (S.flits) return p?.flits === S.flits ? null : p ? [S.flits, 0, { weg: S.halve }] : null;
   if (!p || p.phase === S.phase && p.nr === S.nr) return null;
   if (S.phase === 'reveal') return ['goed', 0];
   if (S.phase === 'end') return S.how === 'win' ? ['win', 0] : S.how === 'stop' ? ['stop1', 0, { cadeau: !!S.won }] : ['fout', 0, { van: S.right }];
@@ -112,7 +116,7 @@ let filmNu = '', filmS = null; function film(S = filmS) {
 async function start3d() {
   if (W3 || start3d.bezig) return; start3d.bezig = true; const doek = $('drie');
   try {
-    const m = await import('./drie/wereld.js?v=47'), licht = document.body.classList.contains('tel') || matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('licht'); if (new URLSearchParams(location.search).has('geen3d')) throw Error('uitgezet');
+    const m = await import('./drie/wereld.js?v=48'), licht = document.body.classList.contains('tel') || matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('licht'); if (new URLSearchParams(location.search).has('geen3d')) throw Error('uitgezet');
     const w = new m.Wereld(doek, { licht }); let vorig = 0, traag = 0, tel = 0; const rustig = 1000 / 31, snel = licht ? rustig : 1000 / 62, meet = () => { const b = $('stage').getBoundingClientRect(), q = $('plek3d').getBoundingClientRect(); if (!b.width) return; w.maat(b.width, b.height); if (q.height > 20) w.plek = { x: (q.left + q.width / 2 - b.left) / b.width, y: (q.top + q.height / 2 - b.top) / b.height, w: q.width / b.width, h: q.height / b.height }; };
     w.meet = meet; new ResizeObserver(meet).observe($('stage')); new ResizeObserver(meet).observe($('plek3d')); W3 = w; if (w3Wacht) { const [S, mo, t] = w3Wacht, na = (performance.now() - t) / 1000; w.zet(wStand(S)); if (mo && mo[1] + na < 6) { w.speel(mo[0] === 'stop1' ? 'stop' : mo[0], mo[1] + na, mo[2]); w.begin = performance.now() - (mo[1] + na) * 1000; } } meet();
     const lus = nu => {
@@ -126,7 +130,7 @@ async function start3d() {
   } catch (e) { console.warn('3D staat uit:', e.message); start3d.bezig = false; W3 = null; }
 }
 /* goed: het bedrag springt boven de speler uit */
-function pop(S) { const el = $('show'); clearTimeout(pop.t); el.hidden = false; el.className = 'sgoed'; el.innerHTML = `<p class="kreet">${nl(MILLI.ladder[S.right - 1])}</p>${MILLI.safe.includes(S.right) ? '<p class="sub">Dit is van jou!</p>' : ''}`; pop.t = setTimeout(() => { if (el.className === 'sgoed') { el.hidden = true; el.innerHTML = ''; } }, 2600); }
+function pop(S) { const el = $('show'); clearTimeout(pop.t); el.hidden = false; el.className = 'sgoed'; el.innerHTML = `<p class="kreet">${nl(MILLI.ladder[S.right - 1])}</p>`; pop.t = setTimeout(() => { if (el.className === 'sgoed') { el.hidden = true; el.innerHTML = ''; } }, 2600); }
 
 // De titels over de film heen. De tijden staan in milli.css en lopen gelijk met drie/wereld.js en met het geluid (intro1, laatste1, jingles)
 let showNu = '';

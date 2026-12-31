@@ -1,6 +1,6 @@
 // Kant van Nabil: kiest spelers, trekt vragen en is de baas over het spel.
 export default async function (spel) {
-  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=47'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+  const laad = f => new Promise((ok, nee) => { const s = document.createElement('script'); s.src = f + '?v=48'; s.onload = ok; s.onerror = nee; document.head.append(s); });
   await laad('vragen.js'); await laad('extra.js').catch(e => console.error(e));
   const SK = 'milli.game.' + spel.sid;
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -79,7 +79,7 @@ export default async function (spel) {
   function openRegie(stil) {
     if (paneel && !paneel.closed) { paneel.focus(); return true; }
     const p = ls.get('milli.venster') || {}, b = p.w > 300 ? p.w : Math.min(980, screen.availWidth), h = p.h > 300 ? p.h : Math.min(860, screen.availHeight - 60);
-    let w = null; try { w = paneel = window.open('regie.html?v=47', 'milli-regie', `popup,width=${b},height=${h},left=${p.x ?? (screen.availLeft || 0) + 20},top=${p.y ?? (screen.availTop || 0) + 20}`); } catch { }
+    let w = null; try { w = paneel = window.open('regie.html?v=48', 'milli-regie', `popup,width=${b},height=${h},left=${p.x ?? (screen.availLeft || 0) + 20},top=${p.y ?? (screen.availTop || 0) + 20}`); } catch { }
     if (!w && !stil) meld('Je browser hield het venster tegen. Sta pop-ups toe voor deze site en klik op Hostpaneel openen.'); return !!w;
   }
   $('losKnop').onclick = () => openRegie();
@@ -159,7 +159,7 @@ export default async function (spel) {
 
   // Het spel
   const bezig = () => !!(G.vote?.open || (G.nabil && G.nabil.pick == null) || G.cam === false || G.op || G.flits || G.riser || G.show);
-  const beeld = () => ({ naam: G.naam, dicht: !zicht || undefined, cad: cadIs(), flits: G.flits || undefined, show: G.show ? { k: G.show.k, left: Math.max(0, G.show.end - Date.now()) } : undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
+  const beeld = () => ({ naam: G.naam, dicht: !zicht || undefined, cad: cadIs(), flits: G.flits || undefined, halve: G.flits === 'ff' ? G.halve : undefined, show: G.show ? { k: G.show.k, left: Math.max(0, G.show.end - Date.now()) } : undefined, riser: G.riser || undefined, won: G.won || undefined, vol: { m: volume.m, e: volume.e }, op: G.op || undefined, timer: G.q ? { left: G.tEnd ? Math.max(0, G.tEnd - Date.now()) : G.tLeft, run: !!G.tEnd } : null, phase: G.phase, level: G.level, right: G.right, nr: G.nr, sel: G.sel, lives: G.lives, how: G.how, score: G.score, prijs: G.prijs || undefined, busy: bezig(), q: G.q && { text: G.q.text, opts: G.q.opts }, good: G.phase === 'reveal' || G.phase === 'end' ? G.q?.good : undefined, nabil: G.nabil, vote: G.vote && { open: G.vote.open, n: G.vote.n, total: G.vote.total, left: Math.max(0, G.vote.end - Date.now()) } });
   // De klok loopt alleen als de speler echt kan antwoorden
   function klok() {
     const loop = G.phase === 'q' && G.sel == null && !bezig() && !G.pauze && !!act?.conn;
@@ -188,7 +188,7 @@ export default async function (spel) {
   function openTel(stil) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
-    tel = window.open(new URL('?tel=1&v=47', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = window.open(new URL('?tel=1&v=48', location.origin + location.pathname), 'milli-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en klik op Telefoonversie openen.');
     return !!tel;
   }
@@ -217,12 +217,13 @@ export default async function (spel) {
   // Eerst groot in beeld "Hulplijn ingeschakeld", daarna pas de hulplijn zelf
   function hulp(k) {
     if (k === 'chat' && (chatWs?.readyState !== 1 || !chatWs.klaar)) return meld('De Twitch-chat is niet verbonden. De hulplijn is niet verbruikt.');
+    if (k === 'ff') G.halve = schud([0, 1, 2, 3].filter(i => i !== G.q.good)).slice(0, 2).sort();   // al bekend bij het begin, want de animatie laat zien welke twee vallen
     G.lives[k] = false; G.flits = k; bij(); const g = G; setTimeout(() => { if (G === g && G.flits === k) zetHulp(k); }, MILLI.flitsSeconds * 1000);
   }
   function zetHulp(k) {
     G.flits = null;
     if (k === 'pas') trek();
-    if (k === 'ff') { const f = schud([0, 1, 2, 3].filter(i => i !== G.q.good)); G.q.opts[f[0]] = G.q.opts[f[1]] = null; if (G.q.opts[G.sel] === null) G.sel = null; G.nabil = G.nabil?.pick != null && G.q.opts[G.nabil.pick] === null ? null : G.nabil; }
+    if (k === 'ff') { for (const i of G.halve) G.q.opts[i] = null; if (G.q.opts[G.sel] === null) G.sel = null; G.nabil = G.nabil?.pick != null && G.q.opts[G.nabil.pick] === null ? null : G.nabil; }
     if (k === 'nabil') G.nabil = { pick: null };
     if (k === 'chat') {
       { G.vote = { open: true, by: {}, n: [0, 0, 0, 0], total: 0, end: Date.now() + MILLI.voteSeconds * 1000 }; clearTimeout(voteT); voteT = setTimeout(() => sluitStem(), MILLI.voteSeconds * 1000); }
@@ -249,7 +250,7 @@ export default async function (spel) {
     if (G.sel !== G.q.good) return einde('fout');
     G.right++; if (G.right === N) return einde('win'); G.phase = 'reveal'; bij();
   }
-  function einde(how) { sluitStem(true); G.flits = G.show = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? vast(G.right) : verdiend(G.right); G.phase = 'end'; const cv = cadVan(); G.won = how === 'win' || cv >= 0; bij(); if (cv >= 0) geefVast(cv); }
+  function einde(how) { sluitStem(true); G.flits = G.show = null; G.op = false; if (G.nabil?.pick == null) G.nabil = null; G.how = how; G.score = how === 'fout' || how === 'tijd' ? 0 : verdiend(G.right); G.phase = 'end'; const cv = cadVan(); G.won = how === 'win' || cv >= 0; bij(); if (cv >= 0) geefVast(cv); }
   // Na elk spel vult Nabil in wat de speler heeft gewonnen. Het cadeau komt op het account van de speler te staan.
   function vraagCadeau() {
     const oud = ls.get('milli.cadeaus') || []; $('cadEerder').replaceChildren(...oud.map(c => new Option(c)));

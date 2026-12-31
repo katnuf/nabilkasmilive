@@ -1,10 +1,10 @@
 // DE STUDIO VAN WIE WIL EEN MILLIE in 3D: de toren van reuzenmunten, het publiek, de lampen en alle animaties. Bewust geen poppetje voor de speler: de camera's zijn de spelers.
 // zet(stand) = hoe het nu is. speel(naam, sinds) = een animatie. plek = waar de toren in beeld staat (deel van het beeld, 0 tot 1).
-import * as T from './three.js?v=47';
-import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=47';
+import * as T from './three.js?v=48';
+import { Podium, V3, deel, verf, geo, klem, lerp, zacht, veer, uitrol, stuk, rnd, tijd } from './kern.js?v=48';
 export const DUUR = { start: 6.4, laatste: 6.4, ff: 3.6, chat: 3.6, nabil: 3.6, pas: 3.6, goed: 1.7, fout: 3.0, stop: 3.4, win: 8 };
-const H = .46, VEILIG = [3, 7], S = Math.sin, C = Math.cos, PI = Math.PI;
-const kl = new T.Color(), vast = r => r >= 7 ? 7 : r >= 3 ? 3 : 0;
+const H = .46, FEEST = [3, 7], S = Math.sin, C = Math.cos, PI = Math.PI;
+const kl = new T.Color();
 const stuiter = t => { t = klem(t); return t < .6 ? (t / .6) ** 2 : 1 - .16 * S((t - .6) / .4 * PI); };
 
 export class Wereld {
@@ -29,8 +29,9 @@ export class Wereld {
     // de muntentoren: gehaalde bedragen liggen op elkaar, de munt waar je nu voor speelt zweeft erboven
     this.toren = new T.Group(); g.add(this.toren); this.munten = []; for (let i = 0; i < 11; i++) { const q = new T.Group(); deel('munt_groot', q, verf({ envMapIntensity: 1.05 })); deel('bedrag' + i, q, m, false); q.visible = false; this.toren.add(q); this.munten.push(q); q.v = null; }
     // spullen voor de animaties
-    const D = this.D = {}, ding = (n, mt = m, naam = n) => { const o = D[naam] = new T.Group(); deel(n, o, mt); o.visible = false; g.add(o); return o; }, blink = verf({ envMapIntensity: 1.1 }); ding('millie', blink); ding('helftL', blink); ding('helftR', blink); ding('vraagblok'); ding('vraagblok', m, 'vraagblok2'); ding('goudsnor', blink); ding('gloeilamp', verf({ gloed: 1.2 }), 'lampL'); ding('gloeilamp', verf({ gloed: 1.2 }), 'lampR'); ding('doos'); ding('deksel');
-    this.blok = [0, 1, 2, 3].map(() => { const o = new T.Group(); deel('letterblok', o, m); o.visible = false; g.add(o); return o; });
+    const D = this.D = {}, ding = (n, mt = m, naam = n) => { const o = D[naam] = new T.Group(); deel(n, o, mt); o.visible = false; g.add(o); return o; }, blink = verf({ envMapIntensity: 1.1 }); ding('millie', blink); ding('goudsnor', blink); ding('gloeilamp', verf({ gloed: 1.2 }), 'lampL'); ding('gloeilamp', verf({ gloed: 1.2 }), 'lampR'); ding('doos'); ding('deksel');
+    this.letters = [...'ABCD'].map(l => { const o = new T.Group(); deel('lettermunt' + l, o, verf({ envMapIntensity: 1.05 })); o.visible = false; g.add(o); return o; });
+    this.luiken = [0, 1].map(() => { const o = new T.Group(), a = new T.Mesh(new T.CircleGeometry(.84, 40), new T.MeshBasicMaterial({ color: '#0b0322' })), b = new T.Mesh(new T.TorusGeometry(.86, .06, 8, 44), new T.MeshStandardMaterial({ color: '#ffbf3a', metalness: .6, roughness: .3 })); a.rotation.x = b.rotation.x = -PI / 2; b.position.y = .01; o.add(a, b); o.visible = false; g.add(o); return o; });
     { const k = D.gat = new T.Mesh(new T.CircleGeometry(1.35, 48), new T.MeshBasicMaterial({ color: '#0b0322' })); k.rotation.x = -PI / 2; k.position.y = .035; k.visible = false; g.add(k); }
     { const c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d'), gr = q.createRadialGradient(256, 256, 20, 256, 256, 256); gr.addColorStop(0, '#fffbe6'); gr.addColorStop(.3, '#ffd76abb'); gr.addColorStop(1, '#ffb01f00'); q.fillStyle = gr; for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; q.beginPath(); q.moveTo(256, 256); q.arc(256, 256, 256, a, a + PI / 16); q.fill(); } const x = new T.CanvasTexture(c); this.straal = new T.Mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ map: x, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0, fog: false })); g.add(this.straal); }
     this.van = V3(0, 2, 19); this.naar = V3(0, 2, 0); this.fov = 30; this.cx = .5; this.cy = .5; this.a = V3(); this.b = V3(); this.maat(640, 360); this.vers = true; this.zet({ fase: 'intro', right: 0 });
@@ -66,8 +67,8 @@ export class Wereld {
   /* begin een animatie; sinds = hoeveel seconden hij al bezig is (voor wie later binnenkomt) */
   speel(naam, sinds = 0, o = {}) { if (this.anim) this.klaar(true); this.opruimen(); this.anim = { naam, o, t: Math.max(0, sinds - .001) }; this.d = {}; if (naam === 'goed' || naam === 'win') this.bouw(this.stand.right - 1); if (naam === 'fout') this.bouw(o.van ?? this.n); this.komt = 0; }
   stop() { if (this.anim) this.klaar(); }
-  klaar(stil) { const a = this.anim; this.anim = null; this.opruimen(); if (a.naam === 'fout') this.bouw(vast(a.o.van ?? this.n)); else if (!stil || a.naam === 'goed') { const k = this.n === this.stand.right && a.naam !== 'start' ? this.komt : 1; this.bouw(this.stand.right || 0); this.komt = k; } }
-  opruimen() { for (const k in this.D) this.D[k].visible = false; for (const b of this.blok) b.visible = false; this.straal.material.opacity = 0; this.bord = 0; this.rood = 0; this.vuur = 0; this.aanlamp = 1; this.toren.visible = true; this.munten.forEach(m => m.scale.setScalar(1)); if (!this.licht) this.p.eind.uniforms.flits.value = 0; }
+  klaar(stil) { const a = this.anim; this.anim = null; this.opruimen(); if (a.naam === 'fout') this.bouw(0); else if (!stil || a.naam === 'goed') { const k = this.n === this.stand.right && a.naam !== 'start' ? this.komt : 1; this.bouw(this.stand.right || 0); this.komt = k; } }
+  opruimen() { for (const k in this.D) this.D[k].visible = false; for (const b of [...this.letters, ...this.luiken]) b.visible = false; this.radhoek = null; this.straal.material.opacity = 0; this.bord = 0; this.rood = 0; this.vuur = 0; this.aanlamp = 1; this.toren.visible = true; this.munten.forEach(m => m.scale.setScalar(1)); if (!this.licht) this.p.eind.uniforms.flits.value = 0; }
   op(wanneer, f) { const A = this.anim, k = wanneer + '_' + (this.dn++); if (A.t >= wanneer && !this.d[k]) { this.d[k] = 1; if (A.t - wanneer < .5) f(); } }
   flits(n = .5) { this.fl = n; }
   glans(x, y, z, s, a) { const q = this.straal; q.visible = a > .01; q.position.set(x, y, z); q.scale.setScalar(s); q.rotation.z = this.t * .45; q.material.opacity = a; }
@@ -97,7 +98,7 @@ export class Wereld {
       beeld = this.rustbeeld(); if (this.vers) snel = 0;
     }
     const k = 1 - Math.exp(-7 * dt); this.juich = lerp(this.juich, juich, k); this.donker = lerp(this.donker, donker, this.vers ? 1 : 1 - Math.exp(-9 * dt)); this.spanning = lerp(this.spanning, spanning, 1 - Math.exp(-2.4 * dt));
-    this.shot(beeld, dt, snel); this.lichtstap(dt); this.schijf.rotation.z -= dt * (.05 + this.vuur * .5 + this.spanning * .12); this.kijkerstap(); this.lampstap();
+    this.shot(beeld, dt, snel); this.lichtstap(dt); if (this.radhoek == null) this.schijf.rotation.z -= dt * (.05 + this.vuur * .5 + this.spanning * .12); this.kijkerstap(); this.lampstap();
     const c = this.p.cam, w = this.p.w, h = this.p.h; if (c.fov !== this.fov) c.fov = this.fov; c.setViewOffset(w, h, (.5 - this.cx) * w, (.5 - this.cy) * h, w, h); this.p.kijk(this.van, this.naar); this.vers = false;
   }
   lichtstap(dt) {
@@ -128,13 +129,20 @@ export class Wereld {
     else if (t < 2.7) beeld = this.baan(t - 1.8, [[0, [.3, y + 7 - slag, 4.4], [0, y - .8, 0], 46], [.9, [-.3, y + 6.4, 4.2], [0, y - .7, 0], 46]], this.laag(.6));
     else beeld = this.baan(t, [[2.7, [0, y + 1.6, 14.2], [0, y + 1.5, 0], 38], [5.0, [0, y + 1.8, 12.8], [0, y + 1.6, 0], 38], ...this.slot(t, 6.3, 9)], this.laag(.5)); return { beeld, juich: laat ? 1 : 0, donker: laat ? 0 : .72 };
   }
-  /* 50-50: vier blokken, een munt van 50:50 valt, breekt doormidden en plet er twee */
+  /* 50-50: vier reuzenmunten met A, B, C en D. Het licht gaat ze langs, onder de twee foute gaat een luik open. o.weg = welke twee */
   m_ff(t, dt) {
-    const v = this.p.vlieg, X = [-2.22, -.74, .74, 2.22], Z = 3.4, open = uitrol(stuk(t, 1.5, 1.92)), plet = t > 1.92; this.zweef(dt);
-    this.blok.forEach((b, i) => { const q = stuk(t, .05 + i * .11, .5 + i * .11), weg = i === 0 || i === 3; b.visible = t > .05 && !(weg && t > 2.0); const p = weg && plet ? Math.max(.06, 1 - (t - 1.92) * 14) : 1, h = !weg && plet ? Math.abs(S((t - 1.92) * 7)) * .8 * Math.exp(-(t - 1.92) * 1.7) : 0; b.position.set(X[i], lerp(8, .42 * p, stuiter(q)) + h, Z); b.scale.set(1 + (1 - p) * .5, p, 1 + (1 - p) * .5).multiplyScalar(.7); if (!weg) b.scale.multiplyScalar(Math.max(.001, 1 - stuk(t, 2.9, 3.2))); b.rotation.y = (1 - uitrol(q)) * 3 + (!weg && plet ? h * 1.2 : 0); b.rotation.z = t > .95 && t < 1.5 ? .05 * S(t * 60 + i) : 0; });
-    for (const [n, k] of [['helftL', -1], ['helftR', 1]]) { const o = this.D[n]; o.visible = t > .55; const q = stuk(t, .6, .92); let y = lerp(12, 3.05, q * q), x = 0, rz = 0; if (t > 1.5) { x = k * 2.3 * open; const f = stuk(t, 1.5, 1.94); y = 3.05 + S(f * PI) * 1.2 - f * f * 2.45; rz = -k * open * 1.57; if (t > 1.94) y = .6 + Math.abs(S((t - 1.94) * 9)) * .3 * Math.exp(-(t - 1.94) * 5); } o.position.set(x, y, Z + .1); o.rotation.set(0, 0, rz + (t > .92 && t < 1.5 ? .04 * S(t * 70) * (t - .92) * 2 : 0)); o.scale.setScalar(Math.max(.001, lerp(.9, .52, stuk(t, 1.5, 1.94)) * (1 - stuk(t, 2.85, 3.15)))); }
-    this.op(.92, () => { this.flits(.45); this.p.schok = .5; v.sterren(0, 3.05, Z + .6, 14, 8); }); this.op(1.5, () => { this.flits(.35); this.p.schok = .3; v.munten(0, 3.4, Z + .4, 26, 6, 0); v.sterren(0, 3.5, Z + .5, 12, 9); }); this.op(1.94, () => { this.p.schok = .65; for (const x of [-2.3, 2.3]) { v.wolk(x, .3, Z + .2, 16, .24, '#d9c2ff'); v.munten(x, .5, Z + .3, 9, 5, 0); } });
-    const B = { van: [0, 2.9, 16.4], naar: [0, 2.3, 1.5], fov: this.breed(34), cy: this.laag(.56) }; return { beeld: t < 2.85 ? this.heen(t, B, .45) : this.terug(t, 2.85, B), juich: t > 1.9 ? .9 : .1, donker: t < 1.5 ? .25 : 0 };
+    const v = this.p.vlieg, X = [-2.22, -.74, .74, 2.22], Z = 3.3, weg = this.anim.o.weg || [0, 3], blijft = [0, 1, 2, 3].filter(i => !weg.includes(i)); this.toren.visible = t < .2 || t > 3.1; const rij = [0, 2, 1, 3, 0, 1], k = t > .95 && t < 1.75 ? Math.floor((t - .95) / .1334) : -1, wijs = k >= 0 ? rij[k % 6] : -1;
+    this.letters.forEach((m, i) => {
+      const a = .05 + i * .12, q = stuk(t, a, a + .45), eruit = weg.includes(i), u = Math.max(.001, 1 - stuk(t, 2.92, 3.22)); let x = X[i], y = lerp(9, .82, stuiter(q)), ry = (1 - uitrol(q)) * 6.5 + .12 * S(t * 2.4 + i), rz = 0; m.visible = t > a;
+      if (i === wijs) y += .2 * S(((t - .95) / .1334 % 1) * PI); if (t > .95 && t < 1.94) rz = .035 * S(t * 55 + i * 2);
+      if (eruit && t > 1.76) { if (t < 1.94) { x += .05 * S(t * 90); y += .16; } else { const f = t - 1.94; y = .98 - f * f * 17; rz = (i % 2 ? 1 : -1) * f * 1.6; m.visible = y > -2.2; } }
+      if (!eruit && t > 2.02) { y += Math.abs(S((t - 2.02) * 7)) * .75 * Math.exp(-(t - 2.02) * 1.7); ry += 6.283 * zacht(stuk(t, 2.04, 2.6)); }
+      m.position.set(x, y, Z); m.rotation.set(-.04, ry, rz); m.scale.setScalar(.92 * (eruit ? 1 : u)); this.op(a + .27, () => { this.p.schok = .16; v.wolk(X[i], .08, Z + .4, 7, .16, '#d9c2ff'); });
+    });
+    this.luiken.forEach((g, j) => { const o = uitrol(stuk(t, 1.72, 1.86)) * (1 - stuk(t, 2.4, 2.6)); g.visible = o > .01; g.position.set(X[weg[j]], .035, Z); g.scale.setScalar(Math.max(.01, o)); });
+    if (wijs >= 0) this.volgdoel = [X[wijs], .8, Z]; else if (t > 1.7 && t < 2.1) this.volgdoel = [0, .8, Z];
+    this.op(.92, () => { this.flits(.35); this.p.schok = .35; v.sterren(0, 1.4, Z + .6, 12, 8); }); this.op(1.94, () => { this.p.schok = .6; for (const i of weg) { v.wolk(X[i], .2, Z + .3, 14, .24, '#d9c2ff'); v.munten(X[i], .5, Z + .2, 10, 5, 0); } }); this.op(2.14, () => { this.flits(.45); for (const i of blijft) v.sterren(X[i], 1.2, Z + .5, 14, 7); v.confetti(0, 3.6, Z - 1, 70); });
+    const B = { van: [0, 2.3, 16.2], naar: [0, 1.7, 1.5], fov: this.p.w > this.p.h * 1.1 ? 37 : this.breed(27.5), cy: this.laag(.56, .5) }; return { beeld: t < 2.85 ? this.heen(t, B, .45) : this.terug(t, 2.85, B), juich: t > 2.1 ? .95 : .1, donker: t < .9 ? .1 : t < 2.05 ? .97 : 0 };
   }
   /* de chat: het hele publiek steekt bordjes omhoog */
   m_chat(t, dt) {
@@ -147,23 +155,26 @@ export class Wereld {
     for (const [n, k, a, z] of [['lampL', -1, 1.3, 1.95], ['lampR', 1, 1.5, 2.25]]) { const o = this.D[n]; o.visible = t > a && t < z; o.position.set(X * k, Y + .1 * S(t * 30 + k), Z); o.rotation.z = -.16 * k + .08 * S(t * 34); o.scale.setScalar(Math.max(.01, veer(stuk(t, a, a + .35)) * (sm ? 1.1 : 1.75))); this.op(z, () => { this.flits(.35); this.p.schok = .4; v.sterren(X * k, Y + .8, Z + .4, 20, 7); v.wolk(X * k, Y + .7, Z, 10, .3, '#ffe9b8'); }); }
     this.volgdoel = [0, 2, 0]; this.bundelnaar = 1; this.bundelaan = () => .42; this.glans(0, 3, -2, 2.1, .5 * klem((t - .7) * 5) * (1 - stuk(t, 2.8, 3.1))); const B = this.baan(t, [[0, [0, 3.2, 16.5], [0, 3, 0], 38], [2.9, [0, 3, 15], [0, 3, 0], 38]]); return { beeld: t < 2.9 ? this.heen(t, B, .4) : this.terug(t, 2.9, B), juich: t > .9 && t < 1.5 ? .8 : .1, donker: t < .85 ? .7 : t < 2.25 ? .45 : .1 };
   }
-  /* pas: een reuzensnor veegt het vraagblok het beeld uit, er valt een nieuw blok neer */
-  m_pas(t) {
-    const v = this.p.vlieg, a = this.D.vraagblok, b = this.D.vraagblok2, N = this.D.goudsnor, Z = 3.0; this.toren.visible = t < .12 || t > 3.15; a.visible = t > .05 && t < 1.7; const q = stuiter(stuk(t, .05, .45)); let x = 0, y = lerp(9, 1.15, q), rz = 0; if (t > .9) { const f = t - .9; x = f * 17; y = 1.15 + f * 9 - f * f * 9; rz = -f * 11; } a.position.set(x, y, Z + (t > .9 ? (t - .9) * 3 : 0)); a.rotation.set(0, .22, rz);
-    const uith = zacht(stuk(t, .3, .68)), slag = stuk(t, .72, 1.02), na_ = stuk(t, 1.02, 1.6); N.visible = t > .25 && t < 1.6; N.position.set(lerp(lerp(-11, -4.6, uith), 1.2, slag * slag) + na_ * na_ * 13, 1.5 + .5 * S(slag * PI) + na_ * 3.2, Z + .9); N.rotation.set(0, .5 - 1.1 * slag, lerp(.55 * uith, -.6, slag) - na_ * 1.4);
-    b.visible = t > 1.35 && t < 3.25; const q2 = stuiter(stuk(t, 1.4, 1.92)); b.position.set(0, lerp(11, 1.15, q2), Z); b.rotation.set(0, (1 - uitrol(stuk(t, 1.4, 2.1))) * 5 + .15 * S(t * 2), 0); const pl = t > 1.72 ? .16 * S((t - 1.72) * 16) * Math.exp(-(t - 1.72) * 5) : 0; b.scale.set(1 + pl, 1 - pl, 1 + pl); b.scale.multiplyScalar(Math.max(.001, 1 - stuk(t, 2.95, 3.25)));
-    this.op(.9, () => { this.flits(.45); this.p.schok = .5; v.sterren(-.9, 1.4, Z + 1, 18, 9); }); this.op(1.72, () => { this.p.schok = .55; v.wolk(0, .2, Z + .4, 16, .26, '#d9c2ff'); v.confetti(0, 3, Z, 40); }); const B = this.baan(t, [[0, [0, 2.6, 15.5], [0, 2.1, 1.5], 34], [1.0, [.4, 2.2, 14], [.4, 2.0, 1.5], 34], [2.9, [0, 2.3, 13.2], [0, 2.0, 1.5], 34]], this.laag(.55)); return { beeld: t < 2.85 ? this.heen(t, B, .3) : this.terug(t, 2.9, B), juich: t > 1.7 ? .9 : .15 };
+  /* pas: de camera vliegt naar het grote rad. Het draait keihard rond en stopt met een knal, precies met de gouden snor recht */
+  m_pas(t, dt) {
+    const v = this.p.vlieg, N = this.D.goudsnor, R = [0, 5.1, -6.35], T1 = 2.12, q = stuk(t, .3, T1), rem = 1 - (1 - q) ** 2.4, na_ = Math.max(0, t - T1), hoek = -25.133 * (1 - rem) * (t < .3 ? 1 : 1) + (na_ ? .2 * S(na_ * 17) * Math.exp(-na_ * 5) : 0), groot = uitrol(stuk(t, .15, .5)) * (1 - stuk(t, 2.98, 3.25)), stoot = na_ ? .22 * Math.exp(-na_ * 6) * C(na_ * 14) : 0;
+    this.toren.visible = t < .3 || t > 3.1; N.visible = groot > .01; N.position.set(...R); N.rotation.set(0, 0, hoek); N.scale.setScalar(Math.max(.01, groot * (1.42 + stoot))); this.radhoek = this.radhoek ?? this.schijf.rotation.z; this.schijf.rotation.z = this.radhoek + hoek + 25.133; this.vuur = na_ && t < 3 ? 1 : 0;
+    /* munten en sterren vliegen van de rand af zolang hij draait */
+    if (t > .5 && t < 1.8) { this.rg = (this.rg || 0) + dt * 22 * (1 - q * .7); while (this.rg > 1) { this.rg--; const a = rnd(6.283); rnd() < .6 ? v.munten(S(a) * 5.4, 5.1 + C(a) * 5.4, -6, 2, 4, 0) : v.sterren(S(a) * 5.4, 5.1 + C(a) * 5.4, -6, 2, 5); } }
+    this.op(.9, () => { this.flits(.25); this.p.schok = .3; }); this.op(T1, () => { this.flits(.65); this.p.schok = .65; v.sterren(0, 5.1, -5.6, 30, 12); v.munten(0, 5.4, -5.4, 46, 9, 0); v.confetti(0, 8.5, -4.5, 90); });
+    this.glans(0, 5.1, -6.8, 1.35, na_ ? .75 * (1 - stuk(t, 2.8, 3.1)) : 0); this.bundelnaar = na_ ? 0 : 1; const K = this.baan(t, [[0, [0, 4.6, 12], [0, 4.7, -7], 41], [T1, [0, 4.9, 9.4], [0, 5.1, -7], 41], [2.35, [0, 4.9, 8.2], [0, 5.1, -7], 41], [3, [0, 4.9, 8.8], [0, 5.1, -7], 41]], this.laag(.52, .5));
+    return { beeld: t < 2.85 ? this.heen(t, K, .5) : this.terug(t, 2.88, K), juich: na_ ? 1 : .2, donker: na_ ? 0 : .3, spanning: na_ ? 0 : 1 };
   }
   /* goed: de zwevende munt komt even omhoog, draait rond en knalt op de toren */
   m_goed(t) {
-    const v = this.p.vlieg, A = this.anim, i = this.stand.right - 1, Q = this.munten[i], y = i * H, vl = VEILIG.includes(i + 1), op = uitrol(stuk(t, 0, .34)), neer = stuk(t, .36, .56); this.hs = lerp(y, y + H, zacht(stuk(t, .4, .9))); Q.visible = t < 1.5 || true; const pl = t > .56 ? .22 * S((t - .56) * 20) * Math.exp(-(t - .56) * 8) : 0;
+    const v = this.p.vlieg, A = this.anim, i = this.stand.right - 1, Q = this.munten[i], y = i * H, vl = FEEST.includes(i + 1), op = uitrol(stuk(t, 0, .34)), neer = stuk(t, .36, .56); this.hs = lerp(y, y + H, zacht(stuk(t, .4, .9))); Q.visible = t < 1.5 || true; const pl = t > .56 ? .22 * S((t - .56) * 20) * Math.exp(-(t - .56) * 8) : 0;
     Q.position.set(0, lerp(y + .62 + op * .9, y, neer * neer), 0); Q.rotation.set(.2 * (1 - neer) , op * 6.28, 0); Q.scale.set(1 + pl * .5, 1 - pl, 1 + pl * .5); this.toren.children.forEach((c, j) => { if (j < i && c.visible) c.scale.set(1 + pl * .25, 1 - pl * .3, 1 + pl * .25); }); this.vuur = 1;
     this.op(.56, () => { this.flits(vl ? .35 : .18); this.p.schok = vl ? .4 : .22; v.sterren(0, y + .5, 1.2, vl ? 20 : 12, 6); v.munten(0, y + H, .5, vl ? 46 : 22, 7); if (vl) { v.confetti(0, y + 4, 1, 90); for (let k = 0; k < 8; k++) v.briefjes(0, y + 4, .5, 3, 1.5, 1); } }); if (t > 1.05) { if (this.n !== i + 1) { this.n = i + 1; this.komt = 1; } this.zweef(1 / 60); }
     return { beeld: this.rustbeeld(), snel: 4.5, juich: 1 };
   }
-  /* fout: de zwevende munt en alle munten boven het laatste veilige bedrag schieten weg */
+  /* fout: alles kwijt, de hele toren schiet weg */
   m_fout(t, dt) {
-    const v = this.p.vlieg, A = this.anim, van = A.o.van ?? this.n, naar = vast(van), T0 = .5; this.rood = klem(t * 4) * (1 - stuk(t, 1.6, 2.6)); for (let i = naar; i <= Math.min(van, 10); i++) { const Q = this.munten[i], w = T0 + (van - i) * .05, zw = i === van; if (t < .02 && zw) { Q.visible = true; Q.position.set(0, van * H + .62, 0); Q.rotation.set(.2, 0, 0); } if (t > w) { Q.v ||= { x: (i % 2 ? 1 : -1) * rnd(5, 9), y: rnd(3, 7), z: rnd(1, 5), r: rnd(3, 8) * (i % 2 ? -1 : 1) }; Q.v.y -= 16 * dt; Q.position.x += Q.v.x * dt; Q.position.y += Q.v.y * dt; Q.position.z += Q.v.z * dt; Q.rotation.z += Q.v.r * dt; if (Q.position.y < -6) Q.visible = false; } else Q.position.x = .07 * S(t * 60 + i * 2) * klem(t * 3); }
+    const v = this.p.vlieg, A = this.anim, van = A.o.van ?? this.n, naar = 0, T0 = .5; this.rood = klem(t * 4) * (1 - stuk(t, 1.6, 2.6)); for (let i = naar; i <= Math.min(van, 10); i++) { const Q = this.munten[i], w = T0 + (van - i) * .05, zw = i === van; if (t < .02 && zw) { Q.visible = true; Q.position.set(0, van * H + .62, 0); Q.rotation.set(.2, 0, 0); } if (t > w) { Q.v ||= { x: (i % 2 ? 1 : -1) * rnd(5, 9), y: rnd(3, 7), z: rnd(1, 5), r: rnd(3, 8) * (i % 2 ? -1 : 1) }; Q.v.y -= 16 * dt; Q.position.x += Q.v.x * dt; Q.position.y += Q.v.y * dt; Q.position.z += Q.v.z * dt; Q.rotation.z += Q.v.r * dt; if (Q.position.y < -6) Q.visible = false; } else Q.position.x = .07 * S(t * 60 + i * 2) * klem(t * 3); }
     this.op(T0, () => { this.p.schok = .65; v.munten(0, van * H + .5, .5, 26, 8); v.wolk(0, van * H + .4, .6, 12, .18, '#d9c2ff'); }); this.hs = lerp(van * H, naar * H, zacht(stuk(t, T0 + .1, 1.7))); this.op(1.7, () => { if (naar) v.sterren(0, naar * H + .5, 1, 10, 4); }); return { beeld: this.rustbeeld(), snel: 5, donker: .35 * klem(t * 4) * (1 - stuk(t, 1.8, 2.6)), juich: 0, spanning: t < T0 ? 1 : 0 };
   }
   /* stoppen: een cadeau valt op de toren en springt open */

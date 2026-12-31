@@ -2,7 +2,7 @@
 window.MILLI = {
   channel: 'nabilkasmilive',   // Twitch-kanaal voor "Vraag de chat"
   ladder: [1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000],  // één vraag per bedrag
-  safe: [3, 7],                // veilige punten: na deze vragen zak je niet meer onder dat bedrag
+  // Geen veilige bedragen: fout of te laat is terug naar 0. Je houdt je snorren alleen als je op tijd stopt.
   seconds: 60,                 // bedenktijd per vraag
   extraSeconds: 30,            // extra tijd die Nabil kan geven
   voteSeconds: 45,             // hoe lang de chat kan stemmen
