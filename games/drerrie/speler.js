@@ -7,8 +7,8 @@ export default function (spel) {
   const nabil = t => { $('pNabil').textContent = t || ''; $('pNabil').hidden = !t; };
   const vertel = k => { try { parent.spelKlaar(k); } catch { } };
   if (spel.demo) {   // proefversie: dit scherm zit in een kader en praat met de pagina eromheen
-    $('start').hidden = true; $('zaal').hidden = false; $('stage').classList.add('spl'); $('popH').hidden = false; conn = { open: true, send: m => parent.drerrieDoe?.(m) }; DRERRIE.geluid = []; DRERRIE.muziek = {};
-    haalFilms(); window.proefOntvang = m => ontvang(m); parent.drerrieKlaar?.();
+    $('start').hidden = true; $('zaal').hidden = false; $('stage').classList.add('spl'); $('popH').hidden = false; conn = { open: true, send: m => parent.postMessage({ drerrie: m }, '*') }; DRERRIE.geluid = []; DRERRIE.muziek = {};
+    haalFilms(); addEventListener('message', e => { if (e.source === parent && e.data?.drerrie) ontvang(e.data.drerrie); }); parent.postMessage({ drerrie: { t: 'klaar' } }, '*');
   }
   $('laden').hidden = true; $('formS').hidden = !!spel.demo;
 

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>De Slimste Drerrie ter Wereld – NabilKasmiLive</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="drerrie.css?v=46">
+<link rel="stylesheet" href="drerrie.css?v=47">
 </head>
 <body>
 <main id="start" class="start">
@@ -44,6 +44,7 @@
   </form>
 </main>
 
+<nav id="tabs" role="tablist" hidden><button type="button" role="tab" id="tabS" aria-controls="zaal" aria-selected="true">Stream en knoppen</button><button type="button" role="tab" id="tabT" aria-controls="proef" aria-selected="false">Telefoon van speler 1</button></nav>
 <div class="zaal" id="zaal" hidden>
   <section class="stage" id="stage">
     <div id="achter" aria-hidden="true"></div>
@@ -52,7 +53,7 @@
     <button type="button" class="mic" id="micAlle" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="streep" d="M3 3l18 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
     <img id="logo" src="logo.webp" alt="De Slimste Drerrie ter Wereld" width="1100" height="842">
     <div id="wand"><div id="wandIn" aria-live="polite"></div></div>
-    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><img class="pop" id="popH" src="plaatjes/prof.webp?v=46" alt="" hidden><p id="pNabil" hidden></p></div><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
+    <div id="host"><div class="cam" id="camH"><video id="vNabil" autoplay playsinline></video><img class="pop" id="popH" src="plaatjes/prof.webp?v=47" alt="" hidden><p id="pNabil" hidden></p></div><b class="tag"><img src="../milli/nabilkasmilive.webp" width="1000" height="120" alt="nabilkasmilive op Twitch"></b></div>
     <form id="ctrl" hidden autocomplete="off">
       <b id="mijnT" role="timer" aria-label="Jouw seconden"></b>
       <p id="ctrlT"></p>
@@ -72,6 +73,12 @@
       <p id="zeg" role="status" hidden></p>
       <div id="knoppen"></div>
       <form id="cadeau" hidden><b id="cadWie"></b><input type="text" id="cadWat" maxlength="80" list="cadEerder" autocomplete="off" aria-label="Cadeau" placeholder="Typ het cadeau"><datalist id="cadEerder"></datalist><button class="knop">Geef cadeau</button><button type="button" class="knop s licht" id="cadNiet">Geen cadeau</button></form>
+    </section>
+    <section class="rk" id="proefK" hidden>
+      <h3>Zelf testen</h3>
+      <p class="tip">Dit blok staat alleen in de proefversie. Spring meteen naar een moment in het spel:</p>
+      <div class="vier" id="sprong"></div>
+      <label class="check" for="vanzelf"><input type="checkbox" id="vanzelf"><span>Het spel gaat vanzelf door. Uit = je klikt zelf, zoals in het echt.</span></label>
     </section>
     <section class="rk">
       <h3>Spelers</h3>
@@ -109,18 +116,18 @@
     </form></dialog>
   </aside>
 </div>
-<section id="proef" hidden><div id="toestel"><iframe id="proefF" title="Het scherm van een speler"></iframe></div><div class="uitleg"><h2>Zo ziet een speler het</h2><p>Dit is de telefoon van speler 1. Speel gerust mee: typ een antwoord of tik op de woorden. De andere twee worden door de computer gespeeld.</p><p>Dit is de proefversie, met een paar losse vragen en zonder echte camera’s.</p></div></section>
+<section id="proef" hidden><div id="toestel"><iframe id="proefF" title="Het scherm van een speler"></iframe></div><div class="uitleg"><h2>Zo ziet een speler het</h2><p>Dit is de telefoon van speler 1. Speel gerust mee: typ een antwoord of tik op de woorden. De andere twee worden door de computer gespeeld.</p><p>Dit is de proefversie, met een paar losse vragen. De poppetjes staan op de plek van de echte camera’s.</p></div></section>
 
-<script src="config.js?v=46"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=46"></script>
+<script src="config.js?v=47"></script><script src="../milli/peerjs.min.js"></script><script src="shared.js?v=47"></script>
 <script type="module">
 const zoek = new URLSearchParams(location.search);
 try {
-  if (zoek.has('tel')) { (await import('./telefoon.js?v=46')).default(); }
-  else if (zoek.has('demo')) { const spel = (await import('./demo.js?v=46')).default(zoek.has('speler')); await (await import(spel.host ? './host.js?v=46' : './speler.js?v=46')).default(spel); }
+  if (zoek.has('tel')) { (await import('./telefoon.js?v=47')).default(); }
+  else if (zoek.has('demo')) { const spel = (await import('./demo.js?v=47')).default(zoek.has('speler')); await (await import(spel.host ? './host.js?v=47' : './speler.js?v=47')).default(spel); }
   else {
     const { openSpel } = await import('../../js/kasmi.js?v=43');
     const spel = await openSpel();
-    const { default: begin } = await import(spel.host ? './host.js?v=46' : './speler.js?v=46');
+    const { default: begin } = await import(spel.host ? './host.js?v=47' : './speler.js?v=47');
     await begin(spel);
   }
 } catch (e) {

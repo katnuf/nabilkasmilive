@@ -84,6 +84,8 @@ Een iPhone sluit een pagina af die te veel geheugen gebruikt ("Er heeft zich her
 - De klappen in de filmpjes vallen gelijk met de geluiden in `geluid/`. De geluiden en muziek zijn door Anas gekozen: niet vervangen.
 - Plekken op de stream staan in `drerrie.css` als `--x --y --w --h` in procenten van de breedte, per moment (`data-f`) en per beeldkeuze (`data-m`). Bovenaan blijft tussen 48.7 en 77.2 een strook van 6.6 hoog vrij voor de dono goal.
 - Namen staan los op de onderrand van de camera, zonder balk erachter. Zo wil Anas het.
+- De proefversie heeft een blok Zelf testen om meteen naar een moment te springen. Anas test graag in de chat: `scripts/drerrie/proefpagina.py` maakt er een losse pagina van, het artefact "De Slimste Drerrie testen".
+- Op een telefoon of tablet draait het beeldvenster zonder live 3D, met de opgenomen filmpjes.
 - Vragen: `vragen.js` is versleuteld, want deze repo is openbaar. Zet nooit leesbare vragen of de regiecode in de repo. Een nieuwe lijst maak je met `scripts/drerrie-vragen.mjs`, en daarna gaat `VERSIE` in `host.js` omhoog. De vragen in `demo.js` zijn alleen voor de proefversie.
 - Er staat `?v=` achter elk bestand dat een ander bestand laadt, ook in `wereld/`. Hoog dat overal tegelijk op.
 

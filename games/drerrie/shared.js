@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Op de stream staat de professor echt in 3D boven het bord. Bij spelers en op de telefoonversie staat er een plaatje van hem in het bord. */
-const PROFIMG = houding => `<img class="wp" src="plaatjes/prof_${houding}.webp?v=46" alt="">`;
+const PROFIMG = houding => `<img class="wp" src="plaatjes/prof_${houding}.webp?v=47" alt="">`;
 const KLEUR = ['#ff6a14', '#3fa7ff', '#ffc93a'];   // de drie spelers, dezelfde kleuren als hun poppetje in wereld/figuur.js
 
 const MIC = $('micAlle').innerHTML;
@@ -12,7 +12,7 @@ const HART = '<svg class="hart" viewBox="0 0 24 22" aria-hidden="true"><path d="
 document.fonts?.load('20px Kop').catch(() => { }); const meet = document.createElement('canvas').getContext('2d'); const breed = t => { meet.font = '100px Kop'; return (meet.measureText(t).width / 100 + .25).toFixed(2); }, langst = t => Math.max(...t.split(/[ -]/).map(breed));
 
 // Drie spelers naast elkaar: camera met de seconden in beeld en de naam los op de onderrand.
-$('stoelen').innerHTML = [0, 1, 2].map(i => `<div class="stoel" id="s${i}" style="--k:${KLEUR[i]}"><div class="si"><div class="cam"><video id="v${i}" autoplay playsinline></video><img class="pop" src="plaatjes/p${i}.webp?v=46" alt="" hidden><p id="p${i}">Vrije plek</p><em class="pog" hidden></em><strong class="pasT">Pas</strong><span class="harten" hidden></span><i class="glans"></i><button type="button" class="mic" data-i="${i}" hidden>${MIC}</button></div>
+$('stoelen').innerHTML = [0, 1, 2].map(i => `<div class="stoel" id="s${i}" style="--k:${KLEUR[i]}"><div class="si"><div class="cam"><video id="v${i}" autoplay playsinline></video><img class="pop" src="plaatjes/p${i}.webp?v=47" alt="" hidden><p id="p${i}">Vrije plek</p><em class="pog" hidden></em><strong class="pasT">Pas</strong><span class="harten" hidden></span><i class="glans"></i><button type="button" class="mic" data-i="${i}" hidden>${MIC}</button></div>
   <div class="plint"><b class="tijd"></b></div><div class="naam"><span class="nm"></span></div></div></div>`).join('');
 
 // S komt altijd van de host. Hier wordt alleen getekend.
@@ -62,7 +62,7 @@ function zoeklicht() {
 const FILM = { open: [5.8, '', 3.95, '', 0], r1i: [3.4, 'Ronde 1', 1.55, 'De vragen', 2.02], r2i: [3.4, 'Ronde 2', 1.55, 'De puzzel', 2.02], r3i: [4.9, 'De finale', 2.4, 'Wat weet jij van…?', 3.1], weg: [4.2, '', 2.3, '', 0], einde: [4.4, '', .75, 'is de slimste drerrie!', 1.25] };
 let ZAAL = null, filmN = null, filmTm, filmK = 0;
 const filmNaam = (n, S) => n === 'r3i' ? 'r3i_' + ([0, 1, 2].filter(i => S.sp[i] && i !== S.eruit).slice(0, 2).join('') || '02') : n === 'weg' ? 'weg_' + Math.max(0, S.eruit) : n === 'einde' ? 'einde_' + Math.max(0, S.win) : n;
-const filmUrl = n => `film/${n}-${document.body.classList.contains('staand') ? 's' : 'l'}.mp4?v=46`;
+const filmUrl = n => `film/${n}-${document.body.classList.contains('staand') ? 's' : 'l'}.mp4?v=47`;
 const filmKast = {};   // al opgehaalde filmpjes, zodat ze meteen beginnen
 const haalFilm = n => { const u = filmUrl(n); return filmKast[u] ??= fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { console.warn('Film:', e); delete filmKast[u]; return null; }); };
 async function haalFilms() { for (const n of ['open', 'r1i', 'r2i', 'r3i_01', 'r3i_02', 'r3i_12', 'weg_0', 'weg_1', 'weg_2', 'einde_0', 'einde_1', 'einde_2']) await haalFilm(n); }
@@ -72,7 +72,7 @@ function filmUit() {
 }
 function filmAan(n) {
   const F = FILM[n]; if (!F || matchMedia('(prefers-reduced-motion:reduce)').matches) return; filmUit(); filmN = n; const k = ++filmK, i = n === 'weg' ? S.eruit : S.win, v = $('filmV');
-  const groot = n === 'open' ? '<img src="logo.webp?v=46" alt="">' : n === 'weg' ? `<strong>Dag ${nm(i)}!</strong>` : n === 'einde' ? `<strong>${nm(i)}</strong>` : `<strong>${F[1]}</strong>`, e = breed(n === 'weg' ? `Dag ${naamVan(i)}!` : n === 'einde' ? naamVan(i) : F[1]);
+  const groot = n === 'open' ? '<img src="logo.webp?v=47" alt="">' : n === 'weg' ? `<strong>Dag ${nm(i)}!</strong>` : n === 'einde' ? `<strong>${nm(i)}</strong>` : `<strong>${F[1]}</strong>`, e = breed(n === 'weg' ? `Dag ${naamVan(i)}!` : n === 'einde' ? naamVan(i) : F[1]);
   $('filmT').innerHTML = `<div class="ft" style="--a:${F[2]}s;--b:${F[4]}s;--e:${e}">${groot}${F[3] ? `<span>${F[3]}</span>` : ''}</div>`; $('film').hidden = false; $('stage').dataset.film = n;
   if (ZAAL) { v.hidden = true; ZAAL.na = 0; ZAAL.speel(n, { i, wie: [0, 1, 2].filter(j => S.sp[j] && !(n === 'r3i' && j === S.eruit)) }); }
   else { v.hidden = true; const t0 = performance.now(); haalFilm(filmNaam(n, S)).then(u => { if (!u || k !== filmK || filmN !== n) return; v.src = u; v.onloadeddata = () => { if (k !== filmK) return; const te = (performance.now() - t0) / 1000; if (te > .15) v.currentTime = Math.min(te, F[0] - .1); v.hidden = false; }; v.play().catch(() => { }); }); }
@@ -127,7 +127,7 @@ let mt; const meld = t => { document.querySelector('.melding')?.remove(); clearT
 // Geluid: losse geluidjes en muziek per ronde, uit de map geluid/
 let ac; const volume = (() => { try { return { ...DRERRIE.volume, ...JSON.parse(localStorage.getItem('drerrie.vol')) }; } catch { return { ...DRERRIE.volume }; } })();
 const bufs = {}; let muz = null, muzWil = null, muzStil = 0;
-const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=46').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
+const laadGeluid = n => bufs[n] ??= fetch('geluid/' + n + '.mp3?v=47').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { console.error('Geluid:', e); delete bufs[n]; return null; });
 const wakeAudio = () => { try { const nieuw = !ac; ac ||= new AudioContext(); ac.resume(); if (nieuw) { DRERRIE.geluid.forEach(laadGeluid); Object.values(DRERRIE.muziek).forEach(m => laadGeluid(m[0])); } } catch { } };
 function zetVolume(m, e) { volume.m = m; volume.e = e; try { localStorage.setItem('drerrie.vol', JSON.stringify(volume)); } catch { } muzSterkte(); }
 const muzSterkte = () => muz?.g.gain.setTargetAtTime(volume.m / 100 * (S?.klaar || S?.pauze ? .45 : 1), ac.currentTime, .15);

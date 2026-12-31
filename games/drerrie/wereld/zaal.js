@@ -1,7 +1,7 @@
 // De denkzaal: het 3D-decor van De Slimste Drerrie en alle filmpjes. Elk filmpje is een functie van de tijd (f = seconden sinds het begin).
-import * as T from './three.js?v=46';
-import { V3, Podium, deel, veel, verf, vlak, tijd, klem, lerp, zacht, veer, uitrol, stuk, rnd, rand } from './kern.js?v=46';
-import { Figuur, SPELERS, PROF } from './figuur.js?v=46';
+import * as T from './three.js?v=47';
+import { V3, Podium, deel, veel, verf, vlak, tijd, klem, lerp, zacht, veer, uitrol, stuk, rnd, rand } from './kern.js?v=47';
+import { Figuur, SPELERS, PROF } from './figuur.js?v=47';
 const S = Math.sin, C = Math.cos, PI = Math.PI;
 /* Zo lang duurt elk filmpje. De klappen vallen gelijk met het geluid (geluid/*.mp3): titel en ondertitel staan in FILM.titel in shared.js. */
 export const DUUR = { open: 5.8, r1i: 3.4, r2i: 3.4, r3i: 4.9, weg: 4.2, einde: 4.4 };

@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
 <script type=module>
-import { Zaal, DUUR } from '/games/drerrie/wereld/zaal.js?v=46'; import { tijd } from '/games/drerrie/wereld/kern.js?v=46';
+import { Zaal, DUUR } from '/games/drerrie/wereld/zaal.js?v=47'; import { tijd } from '/games/drerrie/wereld/kern.js?v=47';
 window.Zaal=Zaal;window.tijd=tijd;
 window.start=(w,h,pr=1)=>{const c=document.getElementById('c');window.z=new Zaal(c);z.p.pr=pr;z.maat(w,h)};
 window.naar=(naam,o,t,stap=1/30)=>{tijd.nu=5;z.speel(naam,o);let f=0;while(f<t-1e-6){const d=Math.min(stap,t-f);f+=d;tijd.nu+=d;const teken=z.p.teken;if(f<t-1e-6)z.p.teken=function(dt){this.vlieg.update(dt);this.schok=Math.max(0,this.schok-dt*1.6)};z.update(d);z.p.teken=teken}};

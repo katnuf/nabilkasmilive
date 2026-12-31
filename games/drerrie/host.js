@@ -22,7 +22,7 @@ export default async function (spel) {
   const maakBank = t => { const b = { r1: LEES.r1(t.r1 || ''), r2: LEES.r2(t.r2 || ''), r3: LEES.r3(t.r3 || '') }; return b.r1.length && b.r2.length && b.r3.length ? b : null; };
   // vragen.js is versleuteld. Openen kan met de regiecode, of vanzelf met de lijst die al in de database staat.
   async function open(sleutels) {
-    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=46'; s.onload = ok; s.onerror = nee; document.head.append(s); });
+    if (!window.DRERRIE_BANK) await new Promise((ok, nee) => { const s = document.createElement('script'); s.src = 'vragen.js?v=47'; s.onload = ok; s.onerror = nee; document.head.append(s); });
     const B = window.DRERRIE_BANK, b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let K = null;
     for (const [soort, w] of sleutels) { const D = B.k[soort]; try {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']);
@@ -261,7 +261,7 @@ export default async function (spel) {
     if (e.code === 'KeyM') dempAlle();
     if (/^Digit[1-3]$/.test(e.code)) verberg(+e.code.at(-1) - 1);
   };
-  addEventListener('keydown', toets);
+  addEventListener('keydown', toets); addEventListener('click', wakeAudio);   // iPhones geven geluid pas vrij bij een klik
 
   /* ---------- de knoppen in een los venster ---------- */
   let venster = null;
@@ -289,7 +289,7 @@ export default async function (spel) {
     if (tel && !tel.closed) { tel.focus(); return true; }
     const h = Math.min(960, screen.availHeight - 80), w = Math.round(h * 9 / 16);
     const van = stil ? window : Rg.ownerDocument.defaultView || window;   // een pop-up mag alleen vanuit het venster waarin geklikt is
-    tel = van.open(new URL('?tel=1&v=46', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
+    tel = van.open(new URL('?tel=1&v=47', location.origin + location.pathname), 'drerrie-tel', `popup,width=${w},height=${h},left=${Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 20)},top=${(screen.availTop || 0) + 10}`);
     if (!tel && !stil) meld('Je browser hield de telefoonversie tegen. Sta pop-ups toe voor deze site en probeer het opnieuw.'); return !!tel;
   }
   $('telKnop').onclick = () => { ls.set('milli.telOok', true); openTel(); };
@@ -338,7 +338,7 @@ export default async function (spel) {
     }
     if (f === 'uit') { t = 'Einde van ronde 2'; const m = mee(), l = laagste(m), gelijk = m.filter(i => Math.ceil(sp(i).t) === Math.ceil(sp(l).t)); if (gelijk.length > 1) { uitleg = 'Gelijkspel! Jij kiest wie eruit gaat.'; gelijk.forEach(i => b(w(i) + ' valt af', () => doe(() => valAf(i)), 'licht')); } else b('Laat zien wie eruit gaat', () => doe(() => valAf(l))); }
     if (f === 'zoek') { t = 'Spannend…'; } if (f === 'dag') { t = 'Afscheid'; b('Zwaai ' + w(G.eruit) + ' uit', () => doe(uitzwaaien)); } if (f === 'weg') t = 'Dag ' + w(G.eruit) + '!';
-    if (f === 'einde') { t = w(G.win) + ' wint!'; if (G.prijs === undefined && !sp(G.win).test) b('Geef een cadeau', vraagCadeau); b('Nieuwe spelers', () => nieuw(false), G.prijs === undefined && !sp(G.win).test ? 'licht' : ''); b('Zelfde spelers opnieuw', () => nieuw(true), 'licht'); }
+    if (f === 'einde') { t = w(G.win) + ' wint!'; if (G.prijs === undefined && (DEMO || !sp(G.win).test)) b('Geef een cadeau', vraagCadeau); b('Nieuwe spelers', () => nieuw(false), G.prijs === undefined && (DEMO || !sp(G.win).test) ? 'licht' : ''); b('Zelfde spelers opnieuw', () => nieuw(true), 'licht'); }
     if (!['intro', 'einde'].includes(f)) b(weg ? 'Zeker weten?' : 'Stop dit spel', () => { if (weg) { weg = false; nieuw(false); } else { weg = true; knoppen(); setTimeout(() => { weg = false; knoppen(); }, 4000); } }, 'licht');
     $('regT').textContent = t; const k = JSON.stringify([uitleg, L.map(x => [x[0], x[2]]), G.nr, G.id, f, G.beurt]); if (k === kK) return; kK = k;
     const u = document.createElement('b'); u.textContent = uitleg; $('knoppen').replaceChildren(...(uitleg ? [u] : []), ...L.map(a => knop(...a)));
@@ -388,7 +388,7 @@ export default async function (spel) {
   async function bouwZaal() {
     try {
       $('laadBalk').hidden = false; const stap = q => { $('laadBalk').value = q; return new Promise(r => setTimeout(r, 16)); }; await stap(.1);
-      const [{ Zaal }, { tijd }] = await Promise.all([import('./wereld/zaal.js?v=46'), import('./wereld/kern.js?v=46')]); await stap(.45);
+      const [{ Zaal }, { tijd }] = await Promise.all([import('./wereld/zaal.js?v=47'), import('./wereld/kern.js?v=47')]); await stap(.45);
       const doek = $('beeld3d'), z = new Zaal(doek), p = z.p; let scherp = 1; p.pr = 1; z.maat(480, 270); await stap(.6);
       // alles één keer klein tekenen, dan hapert er straks geen filmpje
       const L = ['open', 'r1i', 'r2i', 'r3i', 'weg', 'einde']; for (let i = 0; i < L.length; i++) { z.speel(L[i], { i: i % 3, wie: [0, 1, 2] }); for (const d of [.3, 1.4, 1]) { tijd.nu += d; z.update(d); } await stap(.6 + .06 * (i + 1)); } z.rust('spel');
@@ -405,18 +405,31 @@ export default async function (spel) {
 
   /* ---------- proefversie (?demo): speler 1 speel je zelf in het kader, de andere twee speelt de computer ---------- */
   function proef() {
-    document.body.classList.add('demo'); $('proef').hidden = false; $('popH').hidden = false; for (const id of ['telKnop', 'camInst', 'vrInst', 'openRegie']) $(id).hidden = true; $('chatAan').closest('label').hidden = true; $('plekChat').hidden = true; document.querySelector('.sts').hidden = true;
-    ['Appie', 'Samira', 'Moes'].forEach((naam, i) => zitten({ uid: 'test' + i, naam, test: true })); const F = $('proefF');
-    window.drerrieDoe = m => zet(0, m); window.drerrieKlaar = () => { F._klaar = true; naarKader(); }; F.src = '?demo&speler'; let oud = '', wacht = 0, nr = '';
-    const naarKader = () => { try { F.contentWindow?.proefOntvang?.({ t: 'S', S: beeld(0) }); } catch (e) { console.warn(e); } };
+    document.body.classList.add('demo'); for (const id of ['proef', 'popH', 'tabs', 'proefK']) $(id).hidden = false; for (const id of ['telKnop', 'camInst', 'vrInst', 'openRegie', 'plekChat']) $(id).hidden = true; $('chatAan').closest('label').hidden = true; Rg.querySelector('.sts').hidden = true;
+    const NAAM = ['Appie', 'Samira', 'Moes'], smal = matchMedia('(max-width:900px)'), F = $('proefF'); NAAM.forEach((naam, i) => zitten({ uid: 'test' + i, naam, test: true })); $('vanzelf').checked = smal.matches;
+    // Op een telefoon zie je de stream of het scherm van de speler, op een computer allebei
+    const tab = t => { document.body.classList.toggle('tabT', t); $('tabT').setAttribute('aria-selected', t); $('tabS').setAttribute('aria-selected', !t); scrollTo(0, 0); }; $('tabS').onclick = () => tab(false); $('tabT').onclick = () => tab(true);
+    // Meteen naar een moment springen
+    const spring = wat => { clearTimeout(afT); $('cadeau').hidden = true; doe(() => {
+      NAAM.forEach((naam, i) => { G.stoel[i] = { uid: 'test' + i, naam, t: [74, 41, 88][i], test: true }; }); Object.assign(G, { beurt: -1, vanaf: null, straks: 0, klaar: false, pauze: false, sel: [], gepast: [], gevonden: [], pog: null, eruit: -1, afval: null, win: -1, prijs: undefined, slot: undefined });
+      if (wat === 'open') return opening(); if (wat === 'r2i') { G.fase = 'r2i'; return fx('intro'); } if (wat === 'uit') { G.fase = 'uit'; return fx('vraag'); }
+      G.eruit = 1; G.afval = { uid: 'test1', naam: NAAM[1], test: true }; G.stoel[1] = null; if (wat === 'r3i') { G.fase = 'r3i'; return fx('intro'); } sp(2).t = 0; G.slot = { w: 'Snor', o: 'Professor Drerrie' }; wint(0);
+    }); rij(); };
+    $('sprong').replaceChildren(...[['open', 'De opening'], ['r2i', 'De puzzel'], ['uit', 'Wie valt af?'], ['r3i', 'De finale'], ['einde', 'De winnaar']].map(([k, t]) => knop(t, () => { wakeAudio(); spring(k); }, 'licht')));
+    let klaar = false, oud = '', wacht = 0, nr = '', stil = '', sinds = 0; const naarKader = () => { if (klaar) F.contentWindow.postMessage({ drerrie: { t: 'S', S: beeld(0) } }, '*'); };
+    addEventListener('message', e => { if (e.source !== F.contentWindow || !e.data?.drerrie) return; if (e.data.drerrie.t === 'klaar') { klaar = true; return naarKader(); } zet(0, e.data.drerrie); }); F.src = '?demo&speler';
     setInterval(() => {
       const b = beeld(0), k = JSON.stringify([b.fase, b.beurt, b.klaar, b.pauze, b.nr, b.v, b.sel, b.gepast, b.pog, b.hart, b.fx?.n, b.volgt, b.prijs, b.klok.run, b.vol, b.sp.map((p, i) => p && [p.naam, b.klok.run && b.beurt === i ? 0 : p.t])]); if (k !== oud) { oud = k; naarKader(); }
-      if (!bezig() || G.beurt < 1 || G.pauze || !G.vanaf) return; const nu = [G.nr, G.beurt, G.gevonden.length, G.pogingen?.length].join(); if (nu !== nr) { nr = nu; wacht = Date.now() + 1800 + rnd(3200); } if (Date.now() < wacht) return; nr = '';
-      const i = G.beurt, x = G.lijst[G.qi], q = G.nr, goed = rnd(100) < 62; if (!goed) return zet(i, rnd(2) && G.fase !== 'r2' ? { t: 'antw', v: ['Geen idee', 'Een snor?', 'Banaan', 'Mijn oma'][rnd(4)], q } : { t: 'pas', q });
+      const zelf = !smal.matches || document.body.classList.contains('tabT'); $('tabT').classList.toggle('stip', bezig() && G.beurt === 0 && !zelf);
+      // de computer als host: drukt na een tijdje zelf op de oranje knop
+      const st = [G.fase, G.klaar, G.nr, filmN].join(); if (st !== stil) { stil = st; sinds = Date.now(); }
+      if ($('vanzelf').checked && !filmN && !bezig() && !['intro', 'open', 'zoek', 'weg', 'einde'].includes(G.fase) && Date.now() - sinds > (G.klaar ? 3000 : 5000)) { stil = ''; return ($('knoppen').querySelector('.knop:not(.licht)') || $('knoppen').querySelector('.knop'))?.click(); }
+      if (!bezig() || G.beurt < (zelf ? 1 : 0) || G.pauze || !G.vanaf) return; const nu = [G.nr, G.beurt, G.gevonden.length, G.pogingen?.length].join(); if (nu !== nr) { nr = nu; wacht = Date.now() + 1800 + rnd(3200); } if (Date.now() < wacht) return; nr = '';
+      const i = G.beurt, x = G.lijst[G.qi], q = G.nr, goed = rnd(100) < 62; if (!goed) return zet(i, rnd(2) && G.fase !== 'r2' ? { t: 'antw', v: ['Geen idee', 'Een walrus?', 'Banaan', 'Mijn oma'][rnd(4)], q } : { t: 'pas', q });
       if (G.fase === 'r1') return zet(i, { t: 'antw', v: x.a[0], q }); const al = G.gevonden.map(g => g[0]), vrij = (G.fase === 'r2' ? [0, 1, 2] : [0, 1, 2, 3, 4]).filter(k => !al.includes(k)), g = vrij[rnd(vrij.length)];
       zet(i, G.fase === 'r2' ? { t: 'sel', w: G.groep.map((y, j) => y === g ? j : -1).filter(j => j >= 0), q } : { t: 'antw', v: x.a[g][0], q });
     }, 250);
-    addEventListener('pointerdown', wakeAudio, { once: true }); bij();
+    bij();
   }
 
   /* ---------- openen ---------- */
@@ -443,7 +456,7 @@ export default async function (spel) {
   if (!DEMO) G = ss.get(SK) || G;
   // Deze klik is ook nodig om het geluid van de spelers te mogen doorgeven en om de losse vensters te mogen openen
   if (!DEMO) await new Promise(ok => { toon('klaarK'); $('kOpen').focus(); $('klaarK').onsubmit = e => { e.preventDefault(); wakeAudio(); if (!mobiel) { openRegie(); ls.set('milli.telOok', $('telOok').checked); if ($('telOok').checked) openTel(true); } ok(); }; });
-  toon('laden'); $('ladenT').textContent = 'De denkzaal wordt opgebouwd…'; await bouwZaal();
+  toon('laden'); $('ladenT').textContent = 'De denkzaal wordt opgebouwd…'; if (mobiel) haalFilms(); else await bouwZaal();   // op een telefoon of tablet geen zwaar 3D-beeld, maar de opgenomen filmpjes
   G.vanaf = null; if (G.fase === 'open') G.fase = 'r1i'; if (G.fase === 'zoek') G.fase = 'dag'; if (bezig()) G.pauze = true;   // na verversen staat de klok stil tot Nabil hem weer aanzet
   $('vNabil').muted = true; $('vNabil').classList.add('spiegel'); $('start').hidden = true; $('zaal').hidden = $('regie').hidden = $('hoek').hidden = false; wakeAudio();
   $('stage').classList.add('hst'); zetStaand(); $('plekChat').hidden = false;

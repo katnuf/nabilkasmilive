@@ -1,6 +1,6 @@
 // De figuren: de professor en de drie spelers. Zelfde bouw als in De Snitch. Armen en benen buigen als rubber, de rest is los te bewegen.
-import * as T from './three.js?v=46';
-import { V3, geo, deel, verf, info, tijd, klem, lerp, rnd, matVerf as gedeeld } from './kern.js?v=46';
+import * as T from './three.js?v=47';
+import { V3, geo, deel, verf, info, tijd, klem, lerp, rnd, matVerf as gedeeld } from './kern.js?v=47';
 const MAAT = info('maten'), H = MAAT.heup;
 /* De drie spelers, elk met een eigen kleur, snor en haar. De professor is de quizmaster. */
 export const SPELERS = [
