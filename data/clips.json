@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "clips": [
     {
       "id": "AlluringBadCheetahFrankerZ-Pk8e6gxqshFpbKKl",
@@ -36,7 +36,7 @@
       "url": "https://www.twitch.tv/nabilkasmilive/clip/DreamyIronicPorpoiseFeelsBadMan-H49WUkqB6bzSX7vD",
       "title": "EERSTE STREAM MET NIEUWE SETUP!!!",
       "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/de5599df-9a23-4cd4-83d1-3baad196f854/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 513,
+      "views": 516,
       "date": "2026-12-16",
       "duration": 30,
       "creator": "nabilkasmilive"
@@ -72,6 +72,16 @@
       "creator": "krashh58"
     },
     {
+      "id": "AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
+      "url": "https://www.twitch.tv/nabilkasmilive/clip/AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
+      "title": "kijker lacht",
+      "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/5fbdf793-cf66-4759-9e0d-d1532e1d8ee5/landscape/thumb/thumb-0000000000-480x272.jpg",
+      "views": 307,
+      "date": "2026-12-25",
+      "duration": 18,
+      "creator": "yk_3400"
+    },
+    {
       "id": "FitDirtyPotatoTriHard-3_vIfvDdfbHmvIvg",
       "url": "https://www.twitch.tv/nabilkasmilive/clip/FitDirtyPotatoTriHard-3_vIfvDdfbHmvIvg",
       "title": "nabil flipt na zien van flits paal",
@@ -80,16 +90,6 @@
       "date": "2025-01-10",
       "duration": 16,
       "creator": "jaybotta99"
-    },
-    {
-      "id": "AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
-      "url": "https://www.twitch.tv/nabilkasmilive/clip/AwkwardFamousCheesecakeOhMyDog-I26ZRLNxKnVmteR5",
-      "title": "kijker lacht",
-      "thumb": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/5fbdf793-cf66-4759-9e0d-d1532e1d8ee5/landscape/thumb/thumb-0000000000-480x272.jpg",
-      "views": 298,
-      "date": "2026-12-25",
-      "duration": 18,
-      "creator": "yk_3400"
     },
     {
       "id": "BombasticExpensiveDonkeyVoHiYo-hPCa_7w-5H2R461W",
